@@ -4,7 +4,7 @@ import { andList, count } from './grammar.js'
 
 export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   line: 'Ekspor ruang kerja',
-  hint: 'Unduh semuanya sebagai satu file .zip. Tuff dapat mengimpornya di sini atau di server Anda sendiri.',
+  hint: 'Unduh semuanya sebagai satu file .zip. Taskalignly dapat mengimpornya di sini atau di server Anda sendiri.',
   exportEllipsis: 'Ekspor…',
   title: 'Ekspor ruang kerja',
   what: (projects: number, people: number) =>
@@ -23,9 +23,9 @@ export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   couldNotDownload: 'Tidak dapat mengunduh file. Coba lagi.',
 }
 
-export const IMPORT_TUFF: Words<typeof en.IMPORT_TUFF> = {
-  title: 'Ekspor Tuff',
-  where: 'Pilih file .zip yang dibuat Tuff saat ruang kerja diekspor. Tidak ada yang diimpor sampai Anda menekan Impor.',
+export const IMPORT_TASKALIGNLY: Words<typeof en.IMPORT_TASKALIGNLY> = {
+  title: 'Ekspor Taskalignly',
+  where: 'Pilih file .zip yang dibuat Taskalignly saat ruang kerja diekspor. Tidak ada yang diimpor sampai Anda menekan Impor.',
   hint: 'Setiap proyek datang dengan tugas, dokumen, file, acara, pengumuman, dan obrolannya, di alamat dan nomor yang sama.',
   choose: 'Pilih file',
   uploading: 'Mengunggah…',

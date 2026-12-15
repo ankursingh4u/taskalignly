@@ -1,5 +1,5 @@
 /**
- * Strings that look like secrets, masked in everything a run sends to Tuff:
+ * Strings that look like secrets, masked in everything a run sends to Taskalignly:
  * a step's title and its detail. A model narrates what it reads — a `.env`
  * it opened, a key it found in a config — and whatever reaches a step is
  * read by everybody who can see the task. This is a net under the rule
@@ -17,10 +17,10 @@ export const NOT_SENT = 'Not sent: a secrets file'
 const PEM = /-----BEGIN [A-Z0-9 ]+-----[\s\S]*?(?:-----END [A-Z0-9 ]+-----|$)/g
 
 /* Keys by their prefix: Anthropic and OpenAI, GitHub's tokens, Slack's,
-   AWS's access key ids, Tuff's own, GitLab's, Stripe's keys and webhook
+   AWS's access key ids, Taskalignly's own, GitLab's, Stripe's keys and webhook
    secrets, Google's API keys, npm's, Hugging Face's, SendGrid's, and
    anything JWT-shaped. Each with enough after the prefix that a word like
-   `sk-learn`, `tuff_agent` or `hf_hub` is left alone. */
+   `sk-learn`, `taskalignly_agent` or `hf_hub` is left alone. */
 const PREFIXED = new RegExp(
   [
     'sk-ant-[A-Za-z0-9_-]{8,}',
@@ -30,7 +30,7 @@ const PREFIXED = new RegExp(
     'xox[abposr]-[A-Za-z0-9-]{8,}',
     'xapp-[A-Za-z0-9-]{16,}',
     'AKIA[0-9A-Z]{16}',
-    'tuff_[A-Za-z0-9_-]{16,}',
+    'taskalignly_[A-Za-z0-9_-]{16,}',
     'tok_[A-Za-z0-9_-]{16,}',
     'glpat-[A-Za-z0-9_-]{16,}',
     '[sr]k_(?:live|test)_[A-Za-z0-9]{16,}',

@@ -4,7 +4,7 @@ import { andList, count } from './grammar.js'
 
 export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   line: '导出工作区',
-  hint: '将所有内容下载为一个 .zip 文件。Tuff 可以在这里或你自己的服务器上导入它。',
+  hint: '将所有内容下载为一个 .zip 文件。Taskalignly 可以在这里或你自己的服务器上导入它。',
   exportEllipsis: '导出…',
   title: '导出工作区',
   what: (projects: number, people: number) =>
@@ -23,9 +23,9 @@ export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   couldNotDownload: '无法下载文件。请重试。',
 }
 
-export const IMPORT_TUFF: Words<typeof en.IMPORT_TUFF> = {
-  title: 'Tuff 导出文件',
-  where: '选择导出工作区时 Tuff 生成的 .zip 文件。在你点击“导入”之前，不会导入任何内容。',
+export const IMPORT_TASKALIGNLY: Words<typeof en.IMPORT_TASKALIGNLY> = {
+  title: 'Taskalignly 导出文件',
+  where: '选择导出工作区时 Taskalignly 生成的 .zip 文件。在你点击“导入”之前，不会导入任何内容。',
   hint: '每个项目连同其任务、文档、文件、日程、公告和聊天一起迁移，地址和编号保持不变。',
   choose: '选择文件',
   uploading: '正在上传…',

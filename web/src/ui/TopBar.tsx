@@ -54,7 +54,7 @@ export function TopBar({
     workspace: { id: string; name: string; slug: string; domain_stopped?: boolean | undefined } & Omit<WorkspaceLook, 'id' | 'name'>
     role: string
     can?: string[]
-    /** On a workspace's own domain, what usetuff.com would allow — `doorsAway`. */
+    /** On a workspace's own domain, what taskalignly.com would allow — `doorsAway`. */
     can_off_host?: string[]
     /** Your own server's version, to its owners only. */
     server?: ServerVersion
@@ -808,7 +808,7 @@ export function WorkspaceMenu({
 }
 
 /**
- * A menu row that leaves for usetuff.com: a door a workspace's own domain
+ * A menu row that leaves for taskalignly.com: a door a workspace's own domain
  * keeps shut, opened there in a new tab.
  * The arrow says it leaves.
  */

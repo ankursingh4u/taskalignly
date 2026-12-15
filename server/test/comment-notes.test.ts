@@ -66,7 +66,7 @@ async function setUp() {
     name: 'Reviewer',
     project_ids: [project],
     reach: 'webhook',
-    url: 'https://93.184.215.14/tuff',
+    url: 'https://93.184.215.14/taskalignly',
   })
   assert.equal(hooked.status, 201, JSON.stringify(hooked.body))
   const t = await send('POST', `/api/projects/${project}/tasks`, boss.token, { title: 'Think it over' })

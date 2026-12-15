@@ -16,7 +16,7 @@ import { MAIL_SETTINGS as M } from '../words/mailSettings.js'
  * signed in by the one press that makes it; the app is what comes next.
  */
 
-const KEPT = 'tuff.setup-token'
+const KEPT = 'taskalignly.setup-token'
 
 /** Once, as the screen's code loads: from the address, else from this tab. */
 function takeToken(): string {

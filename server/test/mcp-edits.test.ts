@@ -268,17 +268,17 @@ test('the reader takes \\[, \\] and \\| as the characters, as CommonMark does, a
   )
 })
 
-/* A document shaped like Tuff's own doc 630: the Mac release's commands, the file names in code and in words. */
+/* A document shaped like Taskalignly's own doc 630: the Mac release's commands, the file names in code and in words. */
 const releaseDoc = (): Node =>
   doc(
     { type: 'heading', attrs: { level: 2 }, content: [t('Mac release')] },
-    p(t('Build both, then check '), t('Tuff-X-arm64.dmg', 'code'), t(' opens on an M-series Mac.')),
+    p(t('Build both, then check '), t('Taskalignly-X-arm64.dmg', 'code'), t(' opens on an M-series Mac.')),
     {
       type: 'codeBlock',
       attrs: { language: 'bash' },
       content: [
         t(
-          'pnpm --filter desktop dist\nls desktop/dist/Tuff-X-arm64.dmg desktop/dist/Tuff-X-x64.dmg\nshasum -a 256 desktop/dist/Tuff-X-arm64.dmg',
+          'pnpm --filter desktop dist\nls desktop/dist/Taskalignly-X-arm64.dmg desktop/dist/Taskalignly-X-x64.dmg\nshasum -a 256 desktop/dist/Taskalignly-X-arm64.dmg',
         ),
       ],
     },
@@ -286,24 +286,24 @@ const releaseDoc = (): Node =>
     {
       type: 'codeBlock',
       attrs: { language: 'bash' },
-      content: [t('gh release upload v0.1.8 desktop/dist/Tuff-X-arm64.dmg desktop/dist/Tuff-X-x64.dmg')],
+      content: [t('gh release upload v0.1.8 desktop/dist/Taskalignly-X-arm64.dmg desktop/dist/Taskalignly-X-x64.dmg')],
     },
     {
       type: 'bulletList',
-      content: [{ type: 'listItem', content: [p(t('Intel: '), t('Tuff-X-x64.dmg', 'bold'))] }],
+      content: [{ type: 'listItem', content: [p(t('Intel: '), t('Taskalignly-X-x64.dmg', 'bold'))] }],
     },
   )
 const renamed = (n: Node) =>
-  JSON.parse(JSON.stringify(n).replaceAll('Tuff-X-arm64.dmg', 'Tuff-arm64.dmg').replaceAll('Tuff-X-x64.dmg', 'Tuff-x64.dmg')) as Node
+  JSON.parse(JSON.stringify(n).replaceAll('Taskalignly-X-arm64.dmg', 'Taskalignly-arm64.dmg').replaceAll('Taskalignly-X-x64.dmg', 'Taskalignly-x64.dmg')) as Node
 
 test('the release names in code blocks: refused as several, then every one with all', () => {
   assert.match(
-    refusal(() => applyEdits(releaseDoc(), [{ old: 'Tuff-X-arm64.dmg', new: 'Tuff-arm64.dmg' }])),
+    refusal(() => applyEdits(releaseDoc(), [{ old: 'Taskalignly-X-arm64.dmg', new: 'Taskalignly-arm64.dmg' }])),
     /4 times/,
   )
   const out = applyEdits(releaseDoc(), [
-    { old: 'Tuff-X-arm64.dmg', new: 'Tuff-arm64.dmg', all: true },
-    { old: 'Tuff-X-x64.dmg', new: 'Tuff-x64.dmg', all: true },
+    { old: 'Taskalignly-X-arm64.dmg', new: 'Taskalignly-arm64.dmg', all: true },
+    { old: 'Taskalignly-X-x64.dmg', new: 'Taskalignly-x64.dmg', all: true },
   ])
   assert.equal(out.replaced, 7)
   assert.deepEqual(out.body, renamed(releaseDoc()))
@@ -552,7 +552,7 @@ test('edit_doc fixes the release names in a document shaped like doc 630, and no
     await refused(w.token, 'edit_doc', {
       doc_id: made.id,
       base_rev: file.rev,
-      edits: [{ old: 'Tuff-X-arm64.dmg', new: 'Tuff-arm64.dmg' }],
+      edits: [{ old: 'Taskalignly-X-arm64.dmg', new: 'Taskalignly-arm64.dmg' }],
     }),
     /4 times.*all: true/,
   )
@@ -560,8 +560,8 @@ test('edit_doc fixes the release names in a document shaped like doc 630, and no
     doc_id: made.id,
     base_rev: file.rev,
     edits: [
-      { old: 'Tuff-X-arm64.dmg', new: 'Tuff-arm64.dmg', all: true },
-      { old: 'Tuff-X-x64.dmg', new: 'Tuff-x64.dmg', all: true },
+      { old: 'Taskalignly-X-arm64.dmg', new: 'Taskalignly-arm64.dmg', all: true },
+      { old: 'Taskalignly-X-x64.dmg', new: 'Taskalignly-x64.dmg', all: true },
     ],
   })
   assert.equal(said.replaced, 7)

@@ -294,12 +294,12 @@ export const Action = z.enum([
    */
   'approval.take_back',
   /*
-   * Merging a task's pull request from Tuff — Approve & merge,
+   * Merging a task's pull request from Taskalignly — Approve & merge,
    * Whoever may change anybody's task on the
    * project: the owner, `manage` or `edit.any` there. In person: never an
    * agent, never through a token of any kind, never GitHub or an import
    * acting as somebody. GitHub is asked as well, with the person's own
-   * account: this says Tuff lets them, not that the branch does.
+   * account: this says Taskalignly lets them, not that the branch does.
    */
   'pull.merge',
   /*
@@ -351,7 +351,7 @@ export const Action = z.enum([
   'agent.connect',
   /*
    * Managing one agent once it is connected: its face, its name, a new
-   * token for it, how it is reached, signing Tuff's connector in as it.
+   * token for it, how it is reached, signing Taskalignly's connector in as it.
    * Whoever connected it, and nobody else — not the owner: every agent is
    * somebody's, and a new token for it is a way to read what it was given.
    */
@@ -1033,7 +1033,7 @@ export const NEVER_UNPROVED: readonly Action[] = [
 
 /*
  * What a session made on a workspace's own domain never does, at
- * usetuff.com or on the host. Whoever
+ * taskalignly.com or on the host. Whoever
  * controls that domain's DNS can read what the browser keeps there, so
  * nothing here: another workspace, money, the workspace itself, the domain,
  * a token for an agent, or anybody's token ended.

@@ -120,7 +120,7 @@ export const githubReturns = new Hono()
    with the person's session — so a link somebody else started cannot tie
    their GitHub to whoever happens to open it. */
 /* At this deployment's own address — `APP_URL`, which on the service is
-   https://usetuff.com — as Google's and Slack's are, and registered with
+   https://taskalignly.com — as Google's and Slack's are, and registered with
    the app as it is. The same on the way out and on the trade, which GitHub
    holds to. */
 const callback = (c: Context) => `${origin(c)}/auth/github/callback`
@@ -238,7 +238,7 @@ githubApi.post('/github/installs', async (c) => {
       {
         error: {
           code: 'link_first',
-          message: 'Connect your own GitHub in Account settings first, so Tuff can see this installation is yours.',
+          message: 'Connect your own GitHub in Account settings first, so Taskalignly can see this installation is yours.',
         },
       },
       400,
@@ -370,7 +370,7 @@ githubApi.put('/projects/:id/github', async (c) => {
   const row = await installed(ctx)
   if (!row) return c.json({ error: { code: 'invalid', message: 'Connect GitHub in the workspace’s settings first.' } }, 400)
   const repo = (await repositories(Number(row.installation_id))).find((r) => r.id === body.data.repo_id)
-  if (!repo) return c.json({ error: { code: 'invalid', message: 'The Tuff app can’t see that repository.' } }, 400)
+  if (!repo) return c.json({ error: { code: 'invalid', message: 'The Taskalignly app can’t see that repository.' } }, 400)
   /*
    * Somebody who is not the owner links only what they can see on GitHub
    * themselves. The installation is the workspace's, and its repositories

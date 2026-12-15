@@ -23,8 +23,8 @@ export const hostOf = (c: Context): Host | null => ((c as Context<any>).get('hos
 
 /**
  * Whether a signed-in context may be used on this request's host: on
- * usetuff.com, any; on a host, only a session made on that same host, in
- * its workspace — never a token, never a session from usetuff.com or from
+ * taskalignly.com, any; on a host, only a session made on that same host, in
+ * its workspace — never a token, never a session from taskalignly.com or from
  * another host.
  */
 export function usableHere(c: Context, ctx: { host?: string | undefined; workspaceId: string; tokenId?: string | undefined }): boolean {

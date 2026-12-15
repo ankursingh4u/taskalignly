@@ -3,12 +3,12 @@ import { api, Refused } from '../../data/api.js'
 import { ahead, known } from '../../data/ahead.js'
 import { RIGHTS } from '../../data/rights.js'
 import { IMPORT_FROM as F } from '../../words/importFrom.js'
-import { IMPORT_TUFF as W } from '../../words/workspaceMove.js'
+import { IMPORT_TASKALIGNLY as W } from '../../words/workspaceMove.js'
 import { Button, Hairline } from '../kit.jsx'
 import type { PanelProps } from './KeyImport.jsx'
 
 /**
- * Another Tuff's export brought in whole.
+ * Another Taskalignly's export brought in whole.
  *
  * The file is uploaded as it is and checked; the worker reads it through
  * for what it would add, and this shows that — each project with its
@@ -17,11 +17,11 @@ import type { PanelProps } from './KeyImport.jsx'
  * starts it. After it, the archive's people who are not here are invited
  * by a press of their own, never by the import.
  *
- * Its own list (`GET /api/import/tuff`), so the apps' list of imports keeps
+ * Its own list (`GET /api/import/taskalignly`), so the apps' list of imports keeps
  * the sources it decodes.
  */
 
-export const TUFF_IMPORTS = '/import/tuff'
+export const TASKALIGNLY_IMPORTS = '/import/taskalignly'
 
 type Project = {
   ref: string
@@ -80,7 +80,7 @@ export function behindSaid(left: Record<string, number>): string | null {
 }
 
 /** What a finished import brought and what stayed behind — "The report". */
-export function tuffReport(r: Record<string, number>): { came: string | null; left: string[] } {
+export function taskalignlyReport(r: Record<string, number>): { came: string | null; left: string[] } {
   const n = (k: string) => r[k] ?? 0
   const came = [
     n('projects') ? W.nProjects(n('projects')) : null,
@@ -103,9 +103,9 @@ export function tuffReport(r: Record<string, number>): { came: string | null; le
   return { came: came.length ? F.broughtAll(came) : null, left }
 }
 
-export function Tuff({ onStarted }: PanelProps) {
+export function Taskalignly({ onStarted }: PanelProps) {
   const input = useRef<HTMLInputElement>(null)
-  const [runs, setRuns] = useState<Run[]>(() => known<{ imports: Run[] }>(TUFF_IMPORTS)?.imports ?? [])
+  const [runs, setRuns] = useState<Run[]>(() => known<{ imports: Run[] }>(TASKALIGNLY_IMPORTS)?.imports ?? [])
   const [busy, setBusy] = useState<'uploading' | 'starting' | 'inviting' | null>(null)
   const [trouble, setTrouble] = useState<string | null>(null)
   const [invited, setInvited] = useState<number | null>(null)
@@ -113,7 +113,7 @@ export function Tuff({ onStarted }: PanelProps) {
   const [notSent, setNotSent] = useState(0)
 
   const load = useCallback(async () => {
-    setRuns((await ahead<{ imports: Run[] }>(TUFF_IMPORTS, true)).imports)
+    setRuns((await ahead<{ imports: Run[] }>(TASKALIGNLY_IMPORTS, true)).imports)
   }, [])
   useEffect(() => void load().catch(() => {}), [load])
 
@@ -141,7 +141,7 @@ export function Tuff({ onStarted }: PanelProps) {
     setBusy('uploading')
     try {
       /* Uploaded and checked, not started: the screen shows what it would add. */
-      await api('/import/tuff/archive', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: file })
+      await api('/import/taskalignly/archive', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: file })
       await load()
     } catch (e) {
       said(e, W.couldNotSend)
@@ -156,7 +156,7 @@ export function Tuff({ onStarted }: PanelProps) {
     setTrouble(null)
     setBusy('starting')
     try {
-      await api(`/import/tuff/${id}/start`, { method: 'POST', body: JSON.stringify({ confirm: true }) })
+      await api(`/import/taskalignly/${id}/start`, { method: 'POST', body: JSON.stringify({ confirm: true }) })
       await load()
       await onStarted()
     } catch (e) {
@@ -175,7 +175,7 @@ export function Tuff({ onStarted }: PanelProps) {
     setTrouble(null)
     setBusy('inviting')
     try {
-      const r = await api<{ invited: number; skipped: number; not_sent: number }>(`/import/tuff/${id}/invite`, {
+      const r = await api<{ invited: number; skipped: number; not_sent: number }>(`/import/taskalignly/${id}/invite`, {
         method: 'POST',
         body: JSON.stringify({ confirm: true }),
       })
@@ -195,12 +195,12 @@ export function Tuff({ onStarted }: PanelProps) {
   const stopped = (r: Run) => r.state === 'failed' && /^stopped\.?$/i.test(r.error ?? '')
   const ended =
     last && (last.state === 'done' || (last.state === 'failed' && !(stopped(last) && Object.keys(last.report).length === 0))) ? last : null
-  const report = ended ? tuffReport(ended.report) : null
+  const report = ended ? taskalignlyReport(ended.report) : null
   /* The archive's people who are not here, once it came, until they are invited. */
   const toInvite = ended?.state === 'done' && ended.invited === 0 && invited === null ? (ended.preview?.absent.length ?? 0) : 0
 
   return (
-    <div data-testid="import-tuff-panel">
+    <div data-testid="import-taskalignly-panel">
       <div className="flex flex-col gap-1 px-4 py-3">
         <span className="text-base text-ink">{W.title}</span>
         <span className="text-sm" style={{ color: trouble ? 'var(--danger)' : 'var(--ink-3)' }}>
@@ -214,7 +214,7 @@ export function Tuff({ onStarted }: PanelProps) {
             ref={input}
             type="file"
             accept=".zip,application/zip"
-            data-testid="import-tuff-file"
+            data-testid="import-taskalignly-file"
             className="sr-only"
             tabIndex={-1}
             onChange={(e) => {
@@ -222,18 +222,18 @@ export function Tuff({ onStarted }: PanelProps) {
               if (f) void picked(f)
             }}
           />
-          <Button data-testid="import-tuff-choose" disabled={busy !== null} onClick={() => input.current?.click()}>
+          <Button data-testid="import-taskalignly-choose" disabled={busy !== null} onClick={() => input.current?.click()}>
             {busy === 'uploading' ? W.uploading : W.choose}
           </Button>
         </div>
       )}
 
       {reading && last && (
-        <div data-testid="import-tuff-reading">
+        <div data-testid="import-taskalignly-reading">
           <Hairline inset={16} />
           <div className="flex min-h-[44px] items-center gap-3 px-4 py-2">
             <span className="min-w-px flex-1 text-sm text-ink-3">{W.reading}</span>
-            <Button data-testid="import-tuff-cancel" onClick={() => void stop(last.id)}>
+            <Button data-testid="import-taskalignly-cancel" onClick={() => void stop(last.id)}>
               {W.cancel}
             </Button>
           </div>
@@ -241,18 +241,18 @@ export function Tuff({ onStarted }: PanelProps) {
       )}
 
       {preview && last && (
-        <div data-testid="import-tuff-preview">
+        <div data-testid="import-taskalignly-preview">
           <Hairline inset={16} />
           <div className="flex flex-col gap-1 px-4 py-3">
             <span className="text-base text-ink">{W.from(preview.from)}</span>
             {preview.from_slug && (
-              <span data-testid="import-tuff-address" className="text-sm text-ink-3">
+              <span data-testid="import-taskalignly-address" className="text-sm text-ink-3">
                 {preview.from_slug === here ? W.sameAddress(preview.from_slug) : W.otherAddress(preview.from_slug)}
               </span>
             )}
           </div>
           {preview.projects.map((p) => (
-            <div key={p.ref} data-testid={`import-tuff-project-${p.ref}`} className="flex flex-col gap-1 px-4 pb-3">
+            <div key={p.ref} data-testid={`import-taskalignly-project-${p.ref}`} className="flex flex-col gap-1 px-4 pb-3">
               <span className="flex flex-wrap items-baseline gap-x-2 text-base text-ink">
                 <span>{p.name}</span>
                 <span className="text-sm text-ink-3">/{p.slug || W.newAddress}</span>
@@ -273,7 +273,7 @@ export function Tuff({ onStarted }: PanelProps) {
           {(preview.absent.length > 0 || preview.partial || behindSaid(preview.left_behind)) && (
             <div className="flex flex-col gap-1 px-4 pb-3 text-sm text-ink-3">
               {preview.absent.length > 0 && (
-                <span data-testid="import-tuff-absent">
+                <span data-testid="import-taskalignly-absent">
                   {W.notHere(
                     Math.max(preview.unmatched, preview.absent.length),
                     preview.absent
@@ -284,15 +284,15 @@ export function Tuff({ onStarted }: PanelProps) {
                 </span>
               )}
               {preview.partial && <span>{W.partial}</span>}
-              {behindSaid(preview.left_behind) && <span data-testid="import-tuff-behind">{behindSaid(preview.left_behind)}</span>}
+              {behindSaid(preview.left_behind) && <span data-testid="import-taskalignly-behind">{behindSaid(preview.left_behind)}</span>}
             </div>
           )}
           <Hairline inset={16} />
           <div className="flex justify-end gap-2 px-4 py-3">
-            <Button data-testid="import-tuff-cancel" disabled={busy !== null} onClick={() => void stop(last.id)}>
+            <Button data-testid="import-taskalignly-cancel" disabled={busy !== null} onClick={() => void stop(last.id)}>
               {W.cancel}
             </Button>
-            <Button tone="primary" data-testid="import-tuff-start" disabled={busy !== null} onClick={() => void start(last.id)}>
+            <Button tone="primary" data-testid="import-taskalignly-start" disabled={busy !== null} onClick={() => void start(last.id)}>
               {W.import}
             </Button>
           </div>
@@ -300,7 +300,7 @@ export function Tuff({ onStarted }: PanelProps) {
       )}
 
       {running && last && (
-        <div data-testid="import-tuff-running">
+        <div data-testid="import-taskalignly-running">
           <Hairline inset={16} />
           <div className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
             <span className="min-w-px flex-1 text-sm tabular-nums text-ink-3">{W.importing(last.done, last.of)}</span>
@@ -324,7 +324,7 @@ export function Tuff({ onStarted }: PanelProps) {
       )}
 
       {ended && report && (
-        <div data-testid={`import-tuff-report-${ended.id}`} data-state={ended.state}>
+        <div data-testid={`import-taskalignly-report-${ended.id}`} data-state={ended.state}>
           <Hairline inset={16} />
           <div className="flex flex-col gap-1 px-4 py-3 text-sm text-ink-3">
             <span style={{ color: ended.state === 'failed' ? 'var(--danger)' : undefined }}>
@@ -338,14 +338,14 @@ export function Tuff({ onStarted }: PanelProps) {
             )}
             {ended.preview && behindSaid(ended.preview.left_behind) && <span>{behindSaid(ended.preview.left_behind)}</span>}
             {((invited !== null && (invited > 0 || notSent === 0)) || ended.invited > 0) && (
-              <span data-testid="import-tuff-invited">{W.invited(invited ?? ended.invited)}</span>
+              <span data-testid="import-taskalignly-invited">{W.invited(invited ?? ended.invited)}</span>
             )}
-            {notSent > 0 && <span data-testid="import-tuff-not-sent">{W.notSent(notSent)}</span>}
+            {notSent > 0 && <span data-testid="import-taskalignly-not-sent">{W.notSent(notSent)}</span>}
           </div>
           {toInvite > 0 && (
             <div className="flex flex-wrap items-center gap-3 px-4 pb-3">
               <span className="min-w-px flex-1 text-sm text-ink-3">{W.inviteWho}</span>
-              <Button data-testid="import-tuff-invite" disabled={busy !== null} onClick={() => void invite(ended.id)}>
+              <Button data-testid="import-taskalignly-invite" disabled={busy !== null} onClick={() => void invite(ended.id)}>
                 {busy === 'inviting' ? W.inviting : W.invite(toInvite)}
               </Button>
             </div>

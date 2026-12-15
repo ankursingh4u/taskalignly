@@ -13,16 +13,16 @@
  * be the one that drifts.
  */
 export const CONTRACT = {
-  doc: 'https://github.com/usetuff/tuff/blob/main/docs/api.md',
-  mcpDoc: 'https://github.com/usetuff/tuff/blob/main/docs/api.md#mcp',
-  schema: 'https://raw.githubusercontent.com/usetuff/tuff/main/shared-schema/generated/api.schema.json',
+  doc: 'https://github.com/taskalignly/taskalignly/blob/main/docs/api.md',
+  mcpDoc: 'https://github.com/taskalignly/taskalignly/blob/main/docs/api.md#mcp',
+  schema: 'https://raw.githubusercontent.com/taskalignly/taskalignly/main/shared-schema/generated/api.schema.json',
 }
 
 /** RFC 9727's place for the list of APIs. */
 export const CATALOG = '/.well-known/api-catalog'
 /** The agent-skills discovery index, and the one skill in it. */
 export const SKILLS = '/.well-known/agent-skills/index.json'
-export const SKILL = '/.well-known/agent-skills/tuff/SKILL.md'
+export const SKILL = '/.well-known/agent-skills/taskalignly/SKILL.md'
 /** Agentic Resource Discovery's manifest, and the name it had before. */
 export const ARD = '/.well-known/ard.json'
 export const ARD_BEFORE = '/.well-known/ai-catalog.json'

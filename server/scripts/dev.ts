@@ -992,7 +992,7 @@ const tests = [
 ].join('\n')
 const STEPS: Said[] = [
   [0, 'thought', 'Reading the task and what Dev asked in the thread'],
-  [4, 'tool', 'mcp__tuff__read_task', 'mcp__tuff__read_task'],
+  [4, 'tool', 'mcp__taskalignly__read_task', 'mcp__taskalignly__read_task'],
   [11, 'tool', 'Bash — Find where the carousel is used', 'Bash', 'command'],
   [14, 'tool', 'Read', 'Read', 'read', 'src/home/Carousel.tsx'],
   [19, 'tool', 'Read', 'Read', 'read', 'src/home/Home.tsx'],
@@ -1011,9 +1011,9 @@ const STEPS: Said[] = [
   [196, 'tool', 'Bash — Screenshot the home page', 'Bash', 'command'],
   [205, 'tool', 'Read', 'Read', 'read', 'shots/home.png'],
   [218, 'text', 'The home page shows three case studies in a grid, and the carousel’s script is gone from the bundle.'],
-  [232, 'tool', 'mcp__tuff__comment', 'mcp__tuff__comment'],
+  [232, 'tool', 'mcp__taskalignly__comment', 'mcp__taskalignly__comment'],
   [251, 'tool', 'Bash — Commit the change', 'Bash', 'command'],
-  [266, 'tool', 'mcp__tuff__update_task', 'mcp__tuff__update_task'],
+  [266, 'tool', 'mcp__taskalignly__update_task', 'mcp__taskalignly__update_task'],
   [274, 'text', 'Cut the carousel. The home page now shows three case studies in a grid. Tests and the build pass.',
     null, null, null,
     'Cut the carousel. The home page now shows three case studies in a grid. Tests and the build pass.\n\n- Replaced Carousel with CaseGrid on the home page\n- Removed the carousel and its styles\n- Updated home.spec.ts to count three cards'],
@@ -1072,7 +1072,7 @@ for (const [weeksAgo, state, seconds, tokens, cost] of AUDITS) {
     [0, 'thought', 'Reading the task and last week’s comment'],
     [9, 'tool', 'Bash — Audit the dependencies', 'Bash', 'command', null, 'found 0 vulnerabilities'],
     [96, 'tool', 'Bash — Run the OWASP checks on the contact form', 'Bash', 'command'],
-    [301, 'tool', 'mcp__tuff__comment', 'mcp__tuff__comment'],
+    [301, 'tool', 'mcp__taskalignly__comment', 'mcp__taskalignly__comment'],
     [318, 'text', 'Nothing new since last week. The contact form still rate-limits and escapes what it is sent.'],
   ]
   for (const [i, [after, kind, title, tool, act, path, detail]] of said.entries()) {

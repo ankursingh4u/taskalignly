@@ -5,7 +5,7 @@
  * host is bound first, mailed, and only then marked delivered — and the mark
  * can fail (it is logged, never thrown) or not have landed yet when the
  * person clicks. Such an invitation has `mailed_domain` and no `mailed_to`:
- * the host sent it to usetuff.com, usetuff.com's preview named the host, and
+ * the host sent it to taskalignly.com, taskalignly.com's preview named the host, and
  * the page went back and forth for ever, the invitation taken nowhere.
  *
  * Binding asks an address (330), so a bound invitation is always one on its
@@ -49,7 +49,7 @@ begin
       and i.used_at is null and i.deleted_at is null and i.expires_at > now()
       and (i.mailed_domain is null or i.mailed_domain = p_domain)
       /* Mailed to its address by this server (330): a link with no address
-         is taken at usetuff.com and never on a host, so nobody is mailed a
+         is taken at taskalignly.com and never on a host, so nobody is mailed a
          code beside one here — the taker would choose the address. */
       and (i.mailed_to is not null or i.mailed_domain is not null)
       and lower(i.email::text collate "C") = lower(p_email::text collate "C");
@@ -89,7 +89,7 @@ create or replace function accept_invite(
   p_must_be_new boolean default false,
   p_pressed boolean default false,
   /* The domain the request came through, read from the Worker's signed
-     pair; null at usetuff.com. With it, the host's code: its browser's
+     pair; null at taskalignly.com. With it, the host's code: its browser's
      hash and the code's. */
   p_domain uuid default null,
   p_browser text default null,
@@ -140,8 +140,8 @@ begin
      * with no address lets its taker choose the address, so on a host it
      * would make a verified account at an address of the taker's — whoever
      * holds the domain's DNS reads the link there — with a membership that
-     * outlives the host: a reset or a provider at usetuff.com, and the seat
-     * is a full session's. Raised, so it stays open for usetuff.com.
+     * outlives the host: a reset or a provider at taskalignly.com, and the seat
+     * is a full session's. Raised, so it stays open for taskalignly.com.
      */
     if inv.mailed_to is null and inv.mailed_domain is null then
       raise exception 'invite_not_here' using errcode = 'check_violation';

@@ -6,7 +6,7 @@
  * projects who could assign tasks could set it going — assigning it,
  * mentioning it, moving a task into a list it takes — and a task written
  * to be read as an instruction then ran on somebody else's computer. What
- * Tuff calls "content is data" keeps a task from widening Tuff's rights; it
+ * Taskalignly calls "content is data" keeps a task from widening Taskalignly's rights; it
  * does nothing for the machine.
  *
  * So each agent says whom it takes work from: `connector` — its connector,

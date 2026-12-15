@@ -59,12 +59,12 @@ import { fits } from '../ceilings.js'
 import { Colour as LabelColour } from './labels.js'
 
 /**
- * A Tuff archive brought back in.
+ * A Taskalignly archive brought back in.
  *
  * A person uploads the archive and watches it; the worker brings it, a page
  * at a time, through the doors below with a token that names the import
  * (`via: 'import'`), as every import does (`linearImport.ts`). Every door
- * asks that the token is a running Tuff import's, and writes only into a
+ * asks that the token is a running Taskalignly import's, and writes only into a
  * project, a room or a row that same import made.
  *
  * An archive is a file anybody can edit, so nothing in it is trusted: every
@@ -74,7 +74,7 @@ import { Colour as LabelColour } from './labels.js'
  * kept as words, never as an account.
  */
 type Vars = { ctx: AuthContext }
-export const tuffImport = new Hono<{ Variables: Vars }>()
+export const taskalignlyImport = new Hono<{ Variables: Vars }>()
 
 /** As every import: a person, the owner, never a token. */
 function mayStart(ctx: AuthContext): string | null {
@@ -89,12 +89,12 @@ export const IMPORT_MAX_BYTES = wholeFromEnv(process.env.IMPORT_MAX_BYTES, 4 * 1
 const WORDS_ROOM = 256 * 1024 * 1024
 
 /** Why an archive is not read, in words — each written out whole so it has its French (`words.ts`). */
-export type Trouble = 'not_tuff' | 'unreadable' | 'newer' | 'missing'
+export type Trouble = 'not_taskalignly' | 'unreadable' | 'newer' | 'missing'
 export function troubleSaid(t: Trouble): string {
-  if (t === 'not_tuff') return 'That isn’t a Tuff archive.'
-  if (t === 'newer') return 'This archive is from a newer version of Tuff. Update this server and try again.'
+  if (t === 'not_taskalignly') return 'That isn’t a Taskalignly archive.'
+  if (t === 'newer') return 'This archive is from a newer version of Taskalignly. Update this server and try again.'
   if (t === 'missing') return 'Part of the archive is missing.'
-  return 'Couldn’t read that file. Choose the .zip Tuff made.'
+  return 'Couldn’t read that file. Choose the .zip Taskalignly made.'
 }
 
 /** Which archive this is: the SHA-256 of the file's own bytes, every one of them. */
@@ -110,19 +110,19 @@ export async function readArchive(path: string): Promise<{ manifest: Manifest; r
   try {
     reader = await ZipReader.open(path, { names: ENTRY_NAMES, ratio: 200 })
   } catch (e) {
-    return e instanceof ZipBad && e.message.startsWith('an entry this format') ? 'not_tuff' : 'unreadable'
+    return e instanceof ZipBad && e.message.startsWith('an entry this format') ? 'not_taskalignly' : 'unreadable'
   }
-  if (!reader.has('tuff-export.json')) return 'not_tuff'
+  if (!reader.has('taskalignly-export.json')) return 'not_taskalignly'
   let bytes: Buffer
   let raw: unknown
   try {
-    bytes = await reader.read('tuff-export.json', WHOLE_MOST.manifest)
+    bytes = await reader.read('taskalignly-export.json', WHOLE_MOST.manifest)
     raw = JSON.parse(bytes.toString('utf8'))
   } catch {
     return 'unreadable'
   }
   const format = z.object({ format: z.literal(FORMAT), version: z.number().int() }).safeParse(raw)
-  if (!format.success) return 'not_tuff'
+  if (!format.success) return 'not_taskalignly'
   if (format.data.version > VERSION) return 'newer'
   const manifest = Manifest.safeParse(raw)
   if (!manifest.success) return 'unreadable'
@@ -178,7 +178,7 @@ export const previewLimits = { bytes: 256 * 1024 * 1024 }
  * which project with which rights — its members by email, and whoever its
  * tasks are assigned to, who join with a member's ordinary rights — and
  * which projects are already here from the same archive. Read by the
- * worker (`tuffWork.ts`, `prepareWork`) before anything is written, for the
+ * worker (`taskalignlyWork.ts`, `prepareWork`) before anything is written, for the
  * screen to show; never in a request.
  */
 export async function previewOf(
@@ -266,7 +266,7 @@ export async function previewOf(
     const [made, taken] = await withActor(ctx.actorId, ctx.workspaceId, async (tx) => [
       (
         await tx<{ slug: string }[]>`
-        select slug::text as slug from project where imported_from = ${`tuff:${print}:${m.ref}`} and deleted_at is null limit 1`
+        select slug::text as slug from project where imported_from = ${`taskalignly:${print}:${m.ref}`} and deleted_at is null limit 1`
       )[0],
       want ? (await tx`select 1 from project where workspace_id = ${ctx.workspaceId} and slug = ${want} limit 1`).length > 0 : true,
     ])
@@ -311,19 +311,19 @@ let reserved = 0
  * arrives, checked, and put in storage for the worker. Never read whole.
  * Nothing is brought yet: the worker reads what it would add and to whom
  * (`prepareWork`), the screen shows it, and it starts only when the owner
- * presses Import (`/import/tuff/:id/start`).
+ * presses Import (`/import/taskalignly/:id/start`).
  */
-tuffImport.post('/import/tuff/archive', async (c) => {
+taskalignlyImport.post('/import/taskalignly/archive', async (c) => {
   const ctx = c.get('ctx')
   const no = mayStart(ctx)
   if (no) return c.json({ error: { code: 'forbidden', message: no } }, 403)
-  if (!(await spendOn(`tuff:start:${ctx.actorId}`, 10, 3600))) {
+  if (!(await spendOn(`taskalignly:start:${ctx.actorId}`, 10, 3600))) {
     return c.json({ error: { code: 'rate_limited', message: 'Too many attempts. Try again in a few minutes.' } }, 429)
   }
   const tooLarge = { error: { code: 'too_large', message: 'That archive is too large to import here.' } }
   const said = Number(c.req.header('content-length') ?? 0)
   /* Its size said first, so every ceiling is asked before a byte is kept. */
-  if (!Number.isFinite(said) || said <= 0) return c.json({ error: { code: 'invalid', message: 'Choose the .zip Tuff made.' } }, 411)
+  if (!Number.isFinite(said) || said <= 0) return c.json({ error: { code: 'invalid', message: 'Choose the .zip Taskalignly made.' } }, 411)
   const busy = { error: { code: 'conflict', message: 'An import is already running.' } }
   const facts = await withActor(ctx.actorId, ctx.workspaceId, async (tx) => {
     const [running] = await tx<{ on: boolean }[]>`select workspace_importing() as on`
@@ -336,13 +336,13 @@ tuffImport.post('/import/tuff/archive', async (c) => {
   const disk = await statfs(tmpdir()).catch(() => null)
   if (disk && disk.bavail * disk.bsize - reserved < said + DISK_KEPT) return c.json(tooLarge, 413)
   const body = c.req.raw.body
-  if (!body) return c.json({ error: { code: 'invalid', message: 'Choose the .zip Tuff made.' } }, 400)
+  if (!body) return c.json({ error: { code: 'invalid', message: 'Choose the .zip Taskalignly made.' } }, 400)
   const keys = [`ws:${ctx.workspaceId}`, `actor:${ctx.actorId}`]
   if (keys.some((k) => uploading.has(k))) return c.json(busy, 409)
   for (const k of keys) uploading.add(k)
   reserved += said
 
-  const path = join(tmpdir(), `tuff-upload-${uuidv7()}.zip`)
+  const path = join(tmpdir(), `taskalignly-upload-${uuidv7()}.zip`)
   let stored: string | null = null
   try {
     let size = 0
@@ -384,7 +384,7 @@ tuffImport.post('/import/tuff/archive', async (c) => {
       ctx.actorId,
       ctx.workspaceId,
       (tx) => tx`
-      select tuff_import_begin(${id}, ${sealSecret(stored!)}, ${stored!}, ${tx.json(teams as never)}, ${print})`,
+      select taskalignly_import_begin(${id}, ${sealSecret(stored!)}, ${stored!}, ${tx.json(teams as never)}, ${print})`,
     )
     /* The import's row has the archive now, and removes it when it ends. */
     stored = null
@@ -402,7 +402,7 @@ tuffImport.post('/import/tuff/archive', async (c) => {
  * which says it is the press (`confirm: true`) — never from the upload, a
  * link or anything kept in the browser.
  */
-tuffImport.post('/import/tuff/:id/start', async (c) => {
+taskalignlyImport.post('/import/taskalignly/:id/start', async (c) => {
   const ctx = c.get('ctx')
   const no = mayStart(ctx)
   if (no) return c.json({ error: { code: 'forbidden', message: no } }, 403)
@@ -411,11 +411,11 @@ tuffImport.post('/import/tuff/:id/start', async (c) => {
   if (!body.success || !z.uuid().safeParse(id).success) return c.json({ error: { code: 'invalid' } }, 400)
   const out = await withActor(ctx.actorId, ctx.workspaceId, async (tx) => {
     const [row] = await tx<{ progress: { preview?: Preview }; state: string }[]>`
-      select progress, state from linear_import where id = ${id} and source = 'tuff'`
+      select progress, state from linear_import where id = ${id} and source = 'taskalignly'`
     if (!row || row.state !== 'waiting') return 'missing' as const
     /* Not before the screen could show what it adds. */
     if (!row.progress.preview) return 'reading' as const
-    const [r] = await tx<{ ok: boolean }[]>`select tuff_import_start(${id}) as ok`
+    const [r] = await tx<{ ok: boolean }[]>`select taskalignly_import_start(${id}) as ok`
     return r?.ok ? (row.progress.preview ?? null) : ('busy' as const)
   })
   if (out === 'missing') return c.json({ error: { code: 'not_found' } }, 404)
@@ -440,12 +440,12 @@ export function previewShown(p: Preview | null | undefined): Preview | null {
 }
 
 /**
- * The person's last imports of a Tuff archive — its own door, so the
+ * The person's last imports of a Taskalignly archive — its own door, so the
  * apps' `ImportRun` keeps the sources it decodes. The preview, with the
  * names and addresses of the archive's people, only while they still own
  * the workspace.
  */
-tuffImport.get('/import/tuff', async (c) => {
+taskalignlyImport.get('/import/taskalignly', async (c) => {
   const ctx = c.get('ctx')
   if (ctx.viaMcp || ctx.viaGithub || ctx.viaImport) return c.json(forbidden, 403)
   const owner = allow(ctx, 'audit.read')
@@ -465,7 +465,7 @@ tuffImport.get('/import/tuff', async (c) => {
       }[]
     >`
     select id, state, error, created_at, finished_at, progress, teams, report
-    from linear_import where source = 'tuff' order by created_at desc limit 5`,
+    from linear_import where source = 'taskalignly' order by created_at desc limit 5`,
   )
   return c.json({
     imports: rows.map((r) => ({
@@ -493,7 +493,7 @@ const INVITES_A_PRESS = 100
  * plan's seats, the mail's limits and the inviter's rights hold. Once an
  * import; only from this request, which says it is the press.
  */
-tuffImport.post('/import/tuff/:id/invite', async (c) => {
+taskalignlyImport.post('/import/taskalignly/:id/invite', async (c) => {
   const ctx = c.get('ctx')
   const no = mayStart(ctx)
   if (no) return c.json({ error: { code: 'forbidden', message: no } }, 403)
@@ -502,9 +502,9 @@ tuffImport.post('/import/tuff/:id/invite', async (c) => {
   if (!body.success || !z.uuid().safeParse(id).success) return c.json({ error: { code: 'invalid' } }, 400)
   const facts = await withActor(ctx.actorId, ctx.workspaceId, async (tx) => {
     const [row] = await tx<{ progress: { preview?: Preview } }[]>`
-      select progress from linear_import where id = ${id} and source = 'tuff' and state = 'done'`
+      select progress from linear_import where id = ${id} and source = 'taskalignly' and state = 'done'`
     if (!row?.progress.preview) return null
-    const [once] = await tx<{ ok: boolean }[]>`select tuff_import_invite_once(${id}) as ok`
+    const [once] = await tx<{ ok: boolean }[]>`select taskalignly_import_invite_once(${id}) as ok`
     if (!once?.ok) return 'again' as const
     const projects = new Map(
       (
@@ -564,7 +564,7 @@ tuffImport.post('/import/tuff/:id/invite', async (c) => {
       if (r.status === 413 || r.status === 429 || r.status === 403) stop = true
     }
   }
-  await withActor(ctx.actorId, ctx.workspaceId, (tx) => tx`select tuff_import_invited(${id}, ${invited})`)
+  await withActor(ctx.actorId, ctx.workspaceId, (tx) => tx`select taskalignly_import_invited(${id}, ${invited})`)
   return c.json({ invited, skipped, not_sent: notSent })
 })
 
@@ -572,7 +572,7 @@ tuffImport.post('/import/tuff/:id/invite', async (c) => {
 
 type It = { ctx: AuthContext; id: string; print: string }
 
-/** The Tuff import a token speaks for, if it is one, still running, and the owner's — with which archive it is. */
+/** The Taskalignly import a token speaks for, if it is one, still running, and the owner's — with which archive it is. */
 async function theImport(c: { get: (k: 'ctx') => AuthContext }): Promise<It | null> {
   const ctx = c.get('ctx')
   if (!ctx.viaImport || !allow(ctx, 'audit.read')) return null
@@ -580,7 +580,7 @@ async function theImport(c: { get: (k: 'ctx') => AuthContext }): Promise<It | nu
     ctx.actorId,
     ctx.workspaceId,
     (tx) => tx<{ archive_print: string | null }[]>`
-    select archive_print from linear_import where id = ${ctx.viaImport!} and state = 'running' and source = 'tuff'`,
+    select archive_print from linear_import where id = ${ctx.viaImport!} and state = 'running' and source = 'taskalignly'`,
   )
   return row?.archive_print ? { ctx, id: ctx.viaImport, print: row.archive_print } : null
 }
@@ -597,7 +597,7 @@ async function itsRoom(tx: Tx, it: It, roomId: string): Promise<{ id: string; pr
   const [r] = await tx<{ id: string; project_id: string | null; import_id: string | null; ours: boolean }[]>`
     select cv.id, cv.project_id, p.import_id,
            exists (select 1 from import_origin o where o.kind = 'conversation' and o.object_id = cv.id
-                     and starts_with(o.origin, ${`tuff:${it.print}:`})) as ours
+                     and starts_with(o.origin, ${`taskalignly:${it.print}:`})) as ours
     from conversation cv left join project p on p.id = cv.project_id
     where cv.id = ${roomId} and cv.deleted_at is null`
   if (!r?.ours) return null
@@ -608,13 +608,13 @@ async function itsRoom(tx: Tx, it: It, roomId: string): Promise<{ id: string; pr
 /** What an import of this archive made of its rows, by their refs. */
 async function origins(tx: Tx, print: string, kind: string, refs: string[]): Promise<Map<string, string>> {
   if (!refs.length) return new Map()
-  const at = `tuff:${print}:`
+  const at = `taskalignly:${print}:`
   const rows = await tx<{ origin: string; object_id: string }[]>`
     select origin, object_id from import_origin where kind = ${kind} and origin = any(${refs.map((r) => `${at}${r}`)}::text[])`
   return new Map(rows.map((r) => [r.origin.slice(at.length), r.object_id]))
 }
 const remember = (tx: Tx, ctx: AuthContext, print: string, kind: string, ref: string, id: string) =>
-  tx`insert into import_origin (workspace_id, origin, kind, object_id) values (${ctx.workspaceId}, ${`tuff:${print}:${ref}`}, ${kind}, ${id})
+  tx`insert into import_origin (workspace_id, origin, kind, object_id) values (${ctx.workspaceId}, ${`taskalignly:${print}:${ref}`}, ${kind}, ${id})
      on conflict do nothing`
 
 /** The workspace's people by email — only its own, through the one function that reads a colleague's address. */
@@ -854,14 +854,14 @@ const tally = (tx: Tx, importId: string, add: Record<string, number>) => {
  * A thing's number in its project as the archive gave it, when it is free
  * there; otherwise the next one. An announcement, a file and an event share
  * the project's counter and are unique only each in its own table, so the
- * number is asked across all three first (`tuff_import_number_taken`), and
+ * number is asked across all three first (`taskalignly_import_number_taken`), and
  * the counter moved past it at once: the next one the database gives, to a
  * row of any of the three, is then never one an archive already used. Under
  * a savepoint, so a number somebody took meanwhile only costs the row its
  * number.
  */
 async function sharedNumberFree(tx: Tx, it: It, projectId: string, number: number): Promise<boolean> {
-  const [r] = await tx<{ taken: boolean }[]>`select tuff_import_number_taken(${it.id}, ${projectId}, ${number}) as taken`
+  const [r] = await tx<{ taken: boolean }[]>`select taskalignly_import_number_taken(${it.id}, ${projectId}, ${number}) as taken`
   return r?.taken === false
 }
 async function numbered<T>(
@@ -898,14 +898,14 @@ const ok = <T>(shape: { safeParse: (v: unknown) => { success: boolean; data?: T 
  * rights and does not bring an archived project back. A project another
  * archive names by the same id is not this one: it is made anew.
  */
-tuffImport.post('/import/tuff/project', async (c) => {
+taskalignlyImport.post('/import/taskalignly/project', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
   const body = z.object({ project: Project }).safeParse(await c.req.json().catch(() => ({})))
   if (!body.success) return c.json({ error: { code: 'invalid' } }, 400)
   const p = body.data.project
-  const from = `tuff:${it.print}:${p.ref}`
+  const from = `taskalignly:${it.print}:${p.ref}`
   const out = await withActor(ctx.actorId, ctx.workspaceId, async (tx) => {
     const [had] = await tx<{ id: string; import_id: string | null }[]>`
       select id, import_id from project where imported_from = ${from} and deleted_at is null
@@ -1085,7 +1085,7 @@ async function choose(tx: Tx, ctx: AuthContext, roomId: string, chosen: string[]
 }
 
 /** A channel outside every project, made once. */
-tuffImport.post('/import/tuff/channel', async (c) => {
+taskalignlyImport.post('/import/taskalignly/channel', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1109,7 +1109,7 @@ tuffImport.post('/import/tuff/channel', async (c) => {
 })
 
 /** Which of these rows this import already brought, so the worker sends nothing for them — not their files either. */
-tuffImport.post('/import/tuff/have', async (c) => {
+taskalignlyImport.post('/import/taskalignly/have', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1126,7 +1126,7 @@ tuffImport.post('/import/tuff/have', async (c) => {
  * A page of a project's tasks, with the numbers they had. One already
  * brought, or whose number is taken, is left as it is.
  */
-tuffImport.post('/import/tuff/tasks', async (c) => {
+taskalignlyImport.post('/import/taskalignly/tasks', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1267,7 +1267,7 @@ tuffImport.post('/import/tuff/tasks', async (c) => {
 })
 
 /** Its parts find their tasks, now that both are here — one level deep, as a part is here. */
-tuffImport.post('/import/tuff/parents', async (c) => {
+taskalignlyImport.post('/import/taskalignly/parents', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1303,7 +1303,7 @@ tuffImport.post('/import/tuff/parents', async (c) => {
 })
 
 /** A page of a project's announcements. */
-tuffImport.post('/import/tuff/posts', async (c) => {
+taskalignlyImport.post('/import/taskalignly/posts', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1417,7 +1417,7 @@ const DocIn = Doc.extend({
   later: z.boolean().optional(),
   fill: z.boolean().optional(),
 })
-tuffImport.post('/import/tuff/docs', async (c) => {
+taskalignlyImport.post('/import/taskalignly/docs', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1448,7 +1448,7 @@ tuffImport.post('/import/tuff/docs', async (c) => {
       if (d.fill) {
         const id = done.get(d.ref)
         if (!id || !projectId) continue
-        const filled = `tuff:${it.print}:${d.ref}:filled`
+        const filled = `taskalignly:${it.print}:${d.ref}:filled`
         const [was] = await tx`select 1 from import_origin where origin = ${filled}`
         if (was) continue
         const doc = await bodyOf(
@@ -1563,7 +1563,7 @@ tuffImport.post('/import/tuff/docs', async (c) => {
 })
 
 /** Files find their folders, now that both are here — four levels deep, as always. */
-tuffImport.post('/import/tuff/folders', async (c) => {
+taskalignlyImport.post('/import/taskalignly/folders', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1605,7 +1605,7 @@ tuffImport.post('/import/tuff/folders', async (c) => {
 })
 
 /** A page of a project's events, with the numbers they had and whoever of their people is here. */
-tuffImport.post('/import/tuff/events', async (c) => {
+taskalignlyImport.post('/import/taskalignly/events', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1702,7 +1702,7 @@ function eventTimes(e: z.infer<typeof Event>) {
 }
 
 /** A page of a room's messages, oldest first, each the importer's line under its writer's name. */
-tuffImport.post('/import/tuff/messages', async (c) => {
+taskalignlyImport.post('/import/taskalignly/messages', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it
@@ -1741,7 +1741,7 @@ tuffImport.post('/import/tuff/messages', async (c) => {
 })
 
 /** A project's last page is in: archived again if it was. */
-tuffImport.post('/import/tuff/finish', async (c) => {
+taskalignlyImport.post('/import/taskalignly/finish', async (c) => {
   const it = await theImport(c)
   if (!it) return c.json(forbidden, 403)
   const { ctx } = it

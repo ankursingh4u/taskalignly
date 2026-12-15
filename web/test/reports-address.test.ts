@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
  * the list a press opened in `?view=`, and whose — a person, or nobody — in
  * `who` wherever the list can be narrowed.
  */
-;(globalThis as { location?: unknown }).location = new URL('https://usetuff.test/')
+;(globalThis as { location?: unknown }).location = new URL('https://taskalignly.test/')
 const { format, known, parse } = await import('../src/data/route.js')
 
 const A = '0190a000-0000-7000-8000-0000000000aa'

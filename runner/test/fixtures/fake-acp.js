@@ -43,7 +43,7 @@ const record = (dir, m) => {
   if (cfg.record)
     appendFileSync(
       cfg.record,
-      `${JSON.stringify({ dir, m, argv: process.argv.slice(2), pid: process.pid, cwd: process.cwd(), env: { tuff: process.env.TUFF_TOKEN ?? null, agent: process.env.TUFF_AGENT_TOKEN ?? null, claudeMcps: process.env.GROK_CLAUDE_MCPS_ENABLED ?? null, own: Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(GROK|CURSOR|OPENCODE)_/.test(k))) } })}\n`,
+      `${JSON.stringify({ dir, m, argv: process.argv.slice(2), pid: process.pid, cwd: process.cwd(), env: { taskalignly: process.env.TASKALIGNLY_TOKEN ?? null, agent: process.env.TASKALIGNLY_AGENT_TOKEN ?? null, claudeMcps: process.env.GROK_CLAUDE_MCPS_ENABLED ?? null, own: Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(GROK|CURSOR|OPENCODE)_/.test(k))) } })}\n`,
     )
 }
 const send = (m) => {
@@ -68,7 +68,7 @@ const update = (u) => send({ jsonrpc: '2.0', method: 'session/update', params: {
 /* As Grok Build reports connecting the agent's own server alone. */
 const MCP_OK = [
   { notify: '_x.ai/mcp/init_progress', params: { total: 1, connected: 0 } },
-  { notify: '_x.ai/mcp/server_status', params: { name: 'tuff_agent', status: 'ready' } },
+  { notify: '_x.ai/mcp/server_status', params: { name: 'taskalignly_agent', status: 'ready' } },
   { notify: '_x.ai/mcp_initialized', params: { mcpToolCount: 1 } },
 ]
 

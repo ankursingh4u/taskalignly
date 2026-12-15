@@ -25,7 +25,7 @@ create table slack_connection (
   deleted_at timestamptz
 );
 create unique index slack_connection_per_workspace on slack_connection (workspace_id) where deleted_at is null;
-/* One Tuff workspace a Slack workspace: a bot token is the app's in that
+/* One Taskalignly workspace a Slack workspace: a bot token is the app's in that
    Slack, and two workspaces holding it would revoke it for each other. */
 create unique index slack_connection_once on slack_connection (team_id) where deleted_at is null;
 alter table slack_connection enable row level security;
@@ -326,7 +326,7 @@ grant execute on function slack_token() to tracker_app;
 
 /*
  * Connected, by the owner, to the Slack workspace `oauth.v2.access` named.
- * Refused when that Slack workspace is another Tuff workspace's — asked
+ * Refused when that Slack workspace is another Taskalignly workspace's — asked
  * here, where every workspace's rows can be seen. Connecting again to the
  * same Slack, after a token went bad, keeps the projects' channels.
  */

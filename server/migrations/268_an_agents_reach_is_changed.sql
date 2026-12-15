@@ -44,7 +44,7 @@ declare
 begin
   if not agent_may_be_managed(p_agent) or p_reach not in ('mcp', 'webhook')
      or (p_reach = 'webhook') <> (p_url is not null)
-     or (p_reach = 'webhook' and (p_shape is null or p_shape not in ('tuff', 'claude_routine'))) then
+     or (p_reach = 'webhook' and (p_shape is null or p_shape not in ('taskalignly', 'claude_routine'))) then
     return;
   end if;
   select a.reach into g from agent a

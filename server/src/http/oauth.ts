@@ -28,7 +28,7 @@ export const oauthApi = new Hono<{ Variables: { ctx: AuthContext } }>()
 /* A week, renewed by a refresh token that lasts ninety days from its last
    use — `oauth_token_bind`. */
 const ACCESS_DAYS = 7
-const SCOPE = 'tuff'
+const SCOPE = 'taskalignly'
 
 /* The address the world reaches this server at, which is what the metadata
    names: the one function every link reads — `APP_URL` in production, never
@@ -45,7 +45,7 @@ const resource = (c: Context) =>
     authorization_servers: [origin(c)],
     scopes_supported: [SCOPE],
     bearer_methods_supported: ['header'],
-    resource_name: 'Tuff',
+    resource_name: 'Taskalignly',
   })
 oauth.get('/.well-known/oauth-protected-resource', resource)
 oauth.get('/.well-known/oauth-protected-resource/mcp', resource)

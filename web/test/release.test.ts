@@ -19,7 +19,7 @@ const v = (over: Partial<ServerVersion> = {}): ServerVersion => ({
 })
 const latest = (security: boolean) => ({
   version: '1.3.0',
-  url: 'https://github.com/usetuff/tuff/releases/tag/v1.3.0',
+  url: 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0',
   published_at: '2026-11-10T12:00:00Z',
   security,
 })
@@ -39,13 +39,13 @@ test('the version row says whether the check runs, or that this build is not a r
   assert.equal(checkState(v({ current: '0.0.0', check: false })), 'unreleased')
 })
 
-test('the notes link is only ever a page under usetuff/tuff’s releases', () => {
-  assert.equal(releaseLink('https://github.com/usetuff/tuff/releases/tag/v1.3.0'), 'https://github.com/usetuff/tuff/releases/tag/v1.3.0')
+test('the notes link is only ever a page under taskalignly/taskalignly’s releases', () => {
+  assert.equal(releaseLink('https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0'), 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0')
   for (const bad of [
     'javascript:alert(1)',
-    'https://evil.example.com/usetuff/tuff/releases/tag/v1.3.0',
-    'https://github.com/usetuff/tuff/issues/1',
-    'https://github.com/usetuff/tuff/releases/tag/v1.3.0"><x',
+    'https://evil.example.com/taskalignly/taskalignly/releases/tag/v1.3.0',
+    'https://github.com/taskalignly/taskalignly/issues/1',
+    'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0"><x',
     '',
   ]) {
     assert.equal(releaseLink(bad), null, bad)
@@ -62,7 +62,7 @@ test('the notice after an update says where the backup is, or why there is none'
     migrations: 0,
     notes: null,
   } as const
-  assert.equal(backupState({ ...u, backup: '/backups/tuff-1.2.0-m301-20261120-101500.dump', migrations: 3 }), 'taken')
+  assert.equal(backupState({ ...u, backup: '/backups/taskalignly-1.2.0-m301-20261120-101500.dump', migrations: 3 }), 'taken')
   assert.equal(backupState(u), 'unchanged', 'nothing migrated: no backup needed')
   for (const why of ['skipped', 'no_folder', 'not_a_volume', 'postgres_newer'] as const) {
     assert.equal(backupState({ ...u, migrations: 2, no_backup: why }), why)

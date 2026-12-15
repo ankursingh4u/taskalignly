@@ -22,7 +22,7 @@ import type { Context } from 'hono'
  * into a real one and then appends to it, in the order Hono expects. An
  * earlier version made the answer again and handed it to `c.res`, and the
  * setter's copy of the old headers put back only the handler's own cookies:
- * an answer that set one — linking a way in sets `__Host-tuff_link` — lost
+ * an answer that set one — linking a way in sets `__Host-taskalignly_link` — lost
  * the file cookie.
  *
  * `@hono/node-server` 2 keeps an appended cookie (`afterward.test.ts` says

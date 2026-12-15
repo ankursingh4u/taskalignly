@@ -11,8 +11,8 @@
  * differs.
  *
  * It is let go when the file is as it was again — put back, or the planted
- * one removed — or with `tuff-runner release`. It is kept in a file
- * (`~/.config/tuff/held.json`, mode 600), so a restart does not let it go
+ * one removed — or with `taskalignly-runner release`. It is kept in a file
+ * (`~/.config/taskalignly/held.json`, mode 600), so a restart does not let it go
  * quietly: a restart is the first thing somebody tries. A file that cannot
  * be read holds every folder, rather than none, until `release` resets it.
  *
@@ -28,7 +28,7 @@ import { lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSy
 import { dirname, join } from 'node:path'
 
 /** Where it is kept: beside the settings file every runner of this user reads. */
-export const heldFile = (home) => join(home, '.config', 'tuff', 'held.json')
+export const heldFile = (home) => join(home, '.config', 'taskalignly', 'held.json')
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 
@@ -120,7 +120,7 @@ export function stillHeld(home, folders) {
   return keep.filter((h) => folders.some((f) => within(f, h.folder) || within(h.path, f)))
 }
 
-/** `tuff-runner release`: let go of everything held, answering what it was, and whether the file could be read at all. */
+/** `taskalignly-runner release`: let go of everything held, answering what it was, and whether the file could be read at all. */
 export function release(home) {
   const read = readHeld(home)
   rmSync(heldFile(home), { force: true })

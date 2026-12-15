@@ -1,6 +1,6 @@
 /**
- * Settings: `~/.config/tuff/runner.json`, then the environment's
- * `TUFF_TOKEN`, then flags, each over the one before. Nothing the server
+ * Settings: `~/.config/taskalignly/runner.json`, then the environment's
+ * `TASKALIGNLY_TOKEN`, then flags, each over the one before. Nothing the server
  * sends is read here: the preset, the folder, the CLI, its path and whether
  * output is sent are the machine's.
  *
@@ -28,7 +28,7 @@ export const MAX_RUNS = 8
 /** Each CLI's own copy, as the file names it: checked here and written by install, one list for both. */
 export const PATH_KEYS = ['claude_path', 'codex_path', 'agy_path', 'grok_path', 'cursor_path', 'opencode_path']
 
-export const configPath = (home = homedir()) => join(home, '.config', 'tuff', 'runner.json')
+export const configPath = (home = homedir()) => join(home, '.config', 'taskalignly', 'runner.json')
 
 export const FLAGS = {
   server: { type: 'string' },
@@ -54,7 +54,7 @@ export function parseFlags(args) {
   try {
     return parseArgs({ args, options: FLAGS, allowPositionals: true, strict: true })
   } catch (e) {
-    throw new SettingsError(`${e.message}. See tuff-runner --help.`)
+    throw new SettingsError(`${e.message}. See taskalignly-runner --help.`)
   }
 }
 
@@ -92,10 +92,10 @@ export function load({ values = {}, env = process.env, home = env.HOME || homedi
   const s = {
     file,
     server: values.server ?? f.server ?? DEFAULT_SERVER,
-    token: values.token ?? env.TUFF_TOKEN ?? f.token ?? null,
+    token: values.token ?? env.TASKALIGNLY_TOKEN ?? f.token ?? null,
     cli: values.cli ?? f.cli ?? 'claude',
     dir: values.dir ?? f.dir ?? cwd,
-    /* As many at once as Tuff lets this agent take — its "How many at
+    /* As many at once as Taskalignly lets this agent take — its "How many at
        once", which the server holds its claims to — unless this machine
        says fewer. One at a time made a long conversation hold a task back. */
     max: values.max ?? f.max ?? MAX_RUNS,
@@ -136,7 +136,7 @@ export function load({ values = {}, env = process.env, home = env.HOME || homedi
   s.server = url.origin
 
   if (typeof s.token !== 'string' || !s.token.trim()) {
-    throw new SettingsError(`No token. Set TUFF_TOKEN, or put "token" in ${file}. The agent's page in Tuff gives it.`)
+    throw new SettingsError(`No token. Set TASKALIGNLY_TOKEN, or put "token" in ${file}. The agent's page in Taskalignly gives it.`)
   }
   s.token = s.token.trim()
 

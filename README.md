@@ -1,27 +1,27 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
-  <img alt="Tuff. Tasks, docs and chat for your team and its AI agents. Beside it, a project's board and an AI agent asking which way to go, with three choices." src="docs/readme/banner-light.png">
+  <img alt="Taskalignly. Tasks, docs and chat for your team and its AI agents. Beside it, a project's board and an AI agent asking which way to go, with three choices." src="docs/readme/banner-light.png">
 </picture>
 
 <h1 align="center">The open-source, self-hosted alternative<br>to Linear, ClickUp, Asana and Basecamp</h1>
 
 <p align="center">
-  Tuff puts tasks, docs and chat in one place for your team and its AI agents.<br>
+  Taskalignly puts tasks, docs and chat in one place for your team and its AI agents.<br>
   Agents connect over MCP and take tasks next to everyone else.<br>
   Run it on your own server with no limit on people or projects,<br>
-  or use it on usetuff.com for one price for the whole workspace.
+  or use it on taskalignly.com for one price for the whole workspace.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
-  <a href="https://github.com/usetuff/tuff/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/usetuff/tuff?sort=semver"></a>
-  <a href="https://github.com/usetuff/tuff/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/usetuff/tuff/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/taskalignly/taskalignly/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/taskalignly/taskalignly?sort=semver"></a>
+  <a href="https://github.com/taskalignly/taskalignly/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/taskalignly/taskalignly/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
 
 <p align="center">
   <a href="#quick-start"><img alt="Self-host with Docker" src="docs/readme/button-docker.png" height="44"></a>&nbsp;
-  <a href="https://usetuff.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/button-try-dark.png"><img alt="Try it on usetuff.com" src="docs/readme/button-try-light.png" height="44"></picture></a>
-  <a href="https://railway.com/deploy/tuff?referralCode=ncZYV6"><img alt="Deploy on Railway" src="docs/readme/button-railway.png" height="44"></a>
+  <a href="https://taskalignly.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/button-try-dark.png"><img alt="Try it on taskalignly.com" src="docs/readme/button-try-light.png" height="44"></picture></a>
+  <a href="https://railway.com/deploy/taskalignly?referralCode=ncZYV6"><img alt="Deploy on Railway" src="docs/readme/button-railway.png" height="44"></a>
 </p>
 
 <p align="center">
@@ -130,7 +130,7 @@ Narrow it to one kind or one project.
 
 ### On your phone
 
-Install Tuff from the browser as an app on your phone or computer. It sends
+Install Taskalignly from the browser as an app on your phone or computer. It sends
 push notifications.
 
 <br>
@@ -179,31 +179,31 @@ account as the server's owner. No commands after that.
 You need Docker (Docker Desktop on a Mac), `git`, `openssl` and `curl`.
 
 ```bash
-git clone https://github.com/usetuff/tuff.git
-cd tuff
+git clone https://github.com/taskalignly/taskalignly.git
+cd taskalignly
 scripts/setup.sh --try
 ```
 
-It finds a free port, makes the passwords, starts Tuff and opens
+It finds a free port, makes the passwords, starts Taskalignly and opens
 `http://localhost:<port>/setup?token=…` in your browser, where you create
-your account. No domain, no certificate. Between releases it builds Tuff
+your account. No domain, no certificate. Between releases it builds Taskalignly
 from source first, which takes a few minutes the first time.
 
 Run it again to start the same install with your data;
 `scripts/setup.sh --try --fresh` deletes it and starts over. It keeps to
 itself (`.env.try` and Docker volumes of its own) and answers only on this
-computer, so it isn't a way to run Tuff for a team.
+computer, so it isn't a way to run Taskalignly for a team.
 
 ### On Railway
 
-<a href="https://railway.com/deploy/tuff?referralCode=ncZYV6"><img alt="Deploy on Railway" src="docs/readme/button-railway.png" height="44"></a>
+<a href="https://railway.com/deploy/taskalignly?referralCode=ncZYV6"><img alt="Deploy on Railway" src="docs/readme/button-railway.png" height="44"></a>
 
 One click makes the app, the worker, Postgres and a bucket for files on
-your Railway account, with every secret generated, and gives Tuff an
+your Railway account, with every secret generated, and gives Taskalignly an
 address on Railway. When the first deploy finishes, open the
-**tuff** service's deploy log and find *Nobody owns this server yet*: its
+**taskalignly** service's deploy log and find *Nobody owns this server yet*: its
 link is your setup link. Turn on backups for the Postgres service on
-Railway. Tuff takes none of its own there.
+Railway. Taskalignly takes none of its own there.
 
 ### On a server
 
@@ -213,15 +213,15 @@ it with ports 80 and 443 open. Caddy, part of the stack, gets the HTTPS
 certificate by itself.
 
 ```bash
-git clone https://github.com/usetuff/tuff.git
-cd tuff
+git clone https://github.com/taskalignly/taskalignly.git
+cd taskalignly
 git checkout "$(git tag --sort=-v:refname | head -1)"   # the latest release
-scripts/setup.sh tuff.example.com you@example.com
+scripts/setup.sh taskalignly.example.com you@example.com
 docker compose up -d
 ```
 
 `setup.sh` writes `.env` with random passwords and the release to run, and
-ends by printing a **setup link**, `https://tuff.example.com/setup?token=…`.
+ends by printing a **setup link**, `https://taskalignly.example.com/setup?token=…`.
 `docker compose up -d` pulls the image and starts Postgres, the app, the
 worker and Caddy. Then open the setup link to set up email and create your
 account. You're signed in as the server's owner straight away, with no
@@ -235,7 +235,7 @@ and the image match. `main` is where development happens between releases.
 The setup link has two steps:
 
 1. **Email**: your SMTP server or a Resend API key, and the address mail
-   comes from, with a button that sends a test email. Or skip it: Tuff then
+   comes from, with a button that sends a test email. Or skip it: Taskalignly then
    says what won't work (invitations, notifications and password resets by
    email), and you set it up later in Server settings.
 2. **Your account**: name, email and password. If you gave `setup.sh` an
@@ -258,7 +258,7 @@ from the command line if you ever need it.
 
 ## Mail
 
-Tuff sends sign-up links, password resets, invitations and digests. Set up
+Taskalignly sends sign-up links, password resets, invitations and digests. Set up
 email on the setup screen, or later in **Server settings → Email**: your
 SMTP server (TLS on 465, or STARTTLS on 587) or a
 [Resend](https://resend.com) API key, the address mail comes from, and a
@@ -268,14 +268,14 @@ Or put it in `.env` and run `docker compose up -d`:
 
 ```bash
 SMTP_URL=smtps://user:password@smtp.example.com:465
-MAIL_FROM=Tuff <tuff@example.com>
+MAIL_FROM=Taskalignly <taskalignly@example.com>
 ```
 
 Set in `.env` (`SMTP_URL` or `RESEND_API_KEY`), it wins: Server settings
-shows it and can't change it. `MAIL_FROM` is then required: Tuff has no
+shows it and can't change it. `MAIL_FROM` is then required: Taskalignly has no
 sender of its own on your server, and won't start without one.
 
-**Without mail you can still invite people:** Tuff shows you each
+**Without mail you can still invite people:** Taskalignly shows you each
 invitation link instead of emailing it. Copy it and send it yourself. It
 works once, only with that email, and expires in a week. A forgotten
 password does need mail, so set it up when you can.
@@ -298,7 +298,7 @@ scripts/update.sh 1.2.0
 
 Checking out the tag brings the compose file and the scripts that go with
 that release; the app itself comes from the image. `update.sh` shows what
-changed, sets `TUFF_VERSION` in `.env`, restarts, and waits until the new
+changed, sets `TASKALIGNLY_VERSION` in `.env`, restarts, and waits until the new
 version is healthy. If it isn't, it prints the commands to go back. Without
 a version it takes the latest release.
 
@@ -317,13 +317,13 @@ on the same disk, so take your own as well. The database:
 
 ```bash
 mkdir -p -m 700 backups
-(umask 077; docker compose exec -T postgres pg_dump -U tracker -d tracker --format=custom > backups/tuff-$(date +%F).dump)
+(umask 077; docker compose exec -T postgres pg_dump -U tracker -d tracker --format=custom > backups/taskalignly-$(date +%F).dump)
 ```
 
 The attached files, unless you keep them in a bucket:
 
 ```bash
-docker compose cp app:/data/storage backups/tuff-files-$(date +%F)
+docker compose cp app:/data/storage backups/taskalignly-files-$(date +%F)
 ```
 
 And `.env`, which holds the database passwords. Copy all three off the
@@ -348,36 +348,36 @@ browsers, apps, agents ──HTTPS──▶ Caddy ──▶ app ──▶ Postgr
 - **Caddy**: HTTPS with automatic certificates, and the only service open
   to the internet.
 
-The app and the worker are one image, `ghcr.io/usetuff/tuff`, for
+The app and the worker are one image, `ghcr.io/taskalignly/taskalignly`, for
 `linux/amd64` and `linux/arm64`. Each release is signed with cosign and
 comes with build provenance and an SBOM. [The self-hosting guide](docs/self-hosting.md)
-shows how to verify them, and how to run Tuff behind your own proxy, keep
+shows how to verify them, and how to run Taskalignly behind your own proxy, keep
 files in an S3 bucket, set up push and sign-in providers, and build from
 source.
 
 ## Connect an agent
 
-Agents work in Tuff through MCP. Each acts as someone, an agent of its own
+Agents work in Taskalignly through MCP. Each acts as someone, an agent of its own
 or you, with exactly that one's permissions, and what it does shows in
 Activity under that name. The MCP server is part of the app, at
 `https://<your domain>/mcp`.
 
 **An agent with its own name and face.** In **Members → Agents**, choose
 **Connect an agent**, pick the projects it may work in, and copy the token
-it shows once. Tuff then shows the setup for Claude Code, Codex or Cursor;
+it shows once. Taskalignly then shows the setup for Claude Code, Codex or Cursor;
 for Claude Code it is:
 
 ```bash
-claude mcp add --transport http tuff-agent https://tuff.example.com/mcp \
+claude mcp add --transport http taskalignly-agent https://taskalignly.example.com/mcp \
   --header "Authorization: Bearer <token>"
 ```
 
-Tuff also gives the prompt that tells the agent how to take its tasks and
+Taskalignly also gives the prompt that tells the agent how to take its tasks and
 report back. Then give it a task, or mention it in a chat.
 
 **An agent that works as you.** ChatGPT, Claude on the web and other
 clients that support MCP connectors take the address,
-`https://tuff.example.com/mcp`, and sign in through OAuth: you approve them
+`https://taskalignly.example.com/mcp`, and sign in through OAuth: you approve them
 on a page of your own server, and nothing has to be copied. For a client
 that wants a token instead, make one in **Account → Tokens**.
 
@@ -420,17 +420,17 @@ through production.
 
 [The architecture](docs/architecture.md) is the map of the code. The
 packages and the database are called `tracker`, the product's name before
-it was Tuff: renaming them would sign everyone out and break every agent's
+it was Taskalignly: renaming them would sign everyone out and break every agent's
 configuration for a word nobody sees.
 
-## Tuff and usetuff.com
+## Taskalignly and taskalignly.com
 
-[usetuff.com](https://usetuff.com) is Tuff as a hosted service, built from
+[taskalignly.com](https://taskalignly.com) is Taskalignly as a hosted service, built from
 the same code by the same person. This repository is all of it except the
 service's billing and its website. There's no paid edition of self-hosted
-Tuff and no limit on people or projects.
+Taskalignly and no limit on people or projects.
 
-The iPhone and Android apps only connect to usetuff.com. On your own
+The iPhone and Android apps only connect to taskalignly.com. On your own
 server, install the web app instead: it works as an app on phones and
 computers, with push notifications.
 
@@ -442,13 +442,13 @@ sign-in or GIFs. The full list is in
 
 ## License, support and contributing
 
-Tuff is licensed under [AGPL-3.0-only](LICENSE). **The name Tuff and its
+Taskalignly is licensed under [AGPL-3.0-only](LICENSE). **The name Taskalignly and its
 logo aren't covered by the license**: if you offer a changed version to
 others, please give it another name.
 
-There's no paid support or SLA for self-hosted Tuff. Questions go to
-[Discussions](https://github.com/usetuff/tuff/discussions), bugs and ideas
-to [Issues](https://github.com/usetuff/tuff/issues), and they're answered
+There's no paid support or SLA for self-hosted Taskalignly. Questions go to
+[Discussions](https://github.com/taskalignly/taskalignly/discussions), bugs and ideas
+to [Issues](https://github.com/taskalignly/taskalignly/issues), and they're answered
 as soon as we can. Pull requests aren't merged:
 [CONTRIBUTING.md](CONTRIBUTING.md) explains why. Report security problems
 privately, as [SECURITY.md](SECURITY.md) says.

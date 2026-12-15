@@ -733,5 +733,5 @@ test('the local server’s address loses every slash at its end, and nothing els
   assert.equal(siteOf('https://x.example'), 'https://x.example')
   assert.equal(siteOf('https://x.example/'), 'https://x.example')
   assert.equal(siteOf('https://x.example//'), 'https://x.example')
-  assert.equal(siteOf('https://x.example/tuff/'), 'https://x.example/tuff')
+  assert.equal(siteOf('https://x.example/taskalignly/'), 'https://x.example/taskalignly')
 })

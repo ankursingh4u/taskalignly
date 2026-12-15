@@ -50,7 +50,7 @@ if (process.env.DATABASE_URL_AUTH) process.env.DATABASE_URL_AUTH = at(process.en
 process.env.GITHUB_SIGNIN_CLIENT_ID = 'signin-id'
 process.env.GITHUB_SIGNIN_CLIENT_SECRET = 'signin-secret'
 process.env.OIDC_ISSUER = 'https://sso.invalid/realms/acme'
-process.env.OIDC_CLIENT_ID = 'tuff'
+process.env.OIDC_CLIENT_ID = 'taskalignly'
 process.env.OIDC_CLIENT_SECRET = 'oidc-secret'
 
 const { edition } = await import('../src/edition.js')
@@ -773,13 +773,13 @@ test('a provider never claims a server nobody owns: not a new account, not an ap
 function nameOwner(email: string, yes = true) {
   return spawnSync(process.execPath, ['--import', 'tsx', join(serverDir, 'src', 'instanceOwner.ts'), email, ...(yes ? ['--yes'] : [])], {
     cwd: serverDir,
-    env: { ...process.env, APP_URL: 'https://tuff.example.com' },
+    env: { ...process.env, APP_URL: 'https://taskalignly.example.com' },
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 }
 const resetLink = (out: string) => {
-  const m = /https:\/\/tuff\.example\.com\/reset\/(\S+)/.exec(out)
+  const m = /https:\/\/taskalignly\.example\.com\/reset\/(\S+)/.exec(out)
   assert.ok(m, `no reset link in: ${out}`)
   return decodeURIComponent(m[1]!)
 }
@@ -931,7 +931,7 @@ test('OWNER_EMAIL is read as one address, trimmed and lowercased; empty is unset
     'a@b',
     'a b@example.com',
     'a@example.com, b@example.com',
-    'Tuff <a@example.com>',
+    'Taskalignly <a@example.com>',
     'a..b@example.com',
     '.a@example.com',
     'a@example.c',
@@ -1240,12 +1240,12 @@ test('owners hear of a newer release on Server settings and /api/me; nobody else
     })
 
     /* What the worker heard — a security release. */
-    await owner`select instance_release_heard('1.3.0', 'https://github.com/usetuff/tuff/releases/tag/v1.3.0',
+    await owner`select instance_release_heard('1.3.0', 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0',
                   '2026-11-10T12:00:00Z'::timestamptz, true)`
     assert.equal((await owner<{ due: boolean }[]>`select instance_release_due() as due`)[0]!.due, false, 'asked: not due for a day')
     read = await call('/api/instance', { token })
     assert.equal(read.body.version.latest.version, '1.3.0')
-    assert.equal(read.body.version.latest.url, 'https://github.com/usetuff/tuff/releases/tag/v1.3.0')
+    assert.equal(read.body.version.latest.url, 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0')
     assert.equal(read.body.version.latest.security, true)
     assert.ok(Date.parse(read.body.version.latest.published_at) === Date.parse('2026-11-10T12:00:00Z'))
     /* Every answer of the screen carries it, a write's too. */
@@ -1287,20 +1287,20 @@ test('owners hear of a newer release on Server settings and /api/me; nobody else
     await owner`select instance_release_heard(null, null, null, null)`
     assert.equal((await owner<{ v: string }[]>`select release_version as v from instance_setting`)[0]!.v, '1.3.0')
 
-    /* The database keeps only a plain version and a page under usetuff/tuff's releases. */
+    /* The database keeps only a plain version and a page under taskalignly/taskalignly's releases. */
     await assert.rejects(
-      owner`select instance_release_heard('1.4.0', 'https://evil.example.com/usetuff/tuff/releases/tag/v1.4.0', null, false)`,
+      owner`select instance_release_heard('1.4.0', 'https://evil.example.com/taskalignly/taskalignly/releases/tag/v1.4.0', null, false)`,
       /check constraint/,
     )
     await assert.rejects(
-      owner`select instance_release_heard('v1.4.0', 'https://github.com/usetuff/tuff/releases/tag/v1.4.0', null, false)`,
+      owner`select instance_release_heard('v1.4.0', 'https://github.com/taskalignly/taskalignly/releases/tag/v1.4.0', null, false)`,
       /check constraint/,
     )
     /* And the application role cannot write it at all: the worker's alone. */
     await assert.rejects(
       withActor(
         mine.actor_id,
-        (tx) => tx`select instance_release_heard('9.9.9', 'https://github.com/usetuff/tuff/releases/tag/v9.9.9', null, true)`,
+        (tx) => tx`select instance_release_heard('9.9.9', 'https://github.com/taskalignly/taskalignly/releases/tag/v9.9.9', null, true)`,
       ),
       /permission denied/,
     )
@@ -1329,7 +1329,7 @@ test('owners are told of an update, where its backup is, and dismiss it; nobody 
   await owner`insert into instance_owner (actor_id) values (${mine.actor_id}) on conflict do nothing`
   const token = await bearerOf(mine.actor_id)
   const other = await script()
-  const dump = '/backups/tuff-1.2.0-20261120-101500.dump'
+  const dump = '/backups/taskalignly-1.2.0-20261120-101500.dump'
   try {
     /* A first start remembers its version and tells nobody anything. */
     await noteVersion(owner, edition, '1.2.0')
@@ -1349,7 +1349,7 @@ test('owners are told of an update, where its backup is, and dismiss it; nobody 
     assert.equal(u.backup, dump)
     assert.equal(u.no_backup, null)
     assert.equal(u.migrations, 3)
-    assert.equal(u.notes, 'https://github.com/usetuff/tuff/releases/tag/v1.3.0')
+    assert.equal(u.notes, 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0')
     assert.ok(Date.parse(u.at) > Date.now() - 60_000)
     const me = await call('/api/me', { token })
     assert.equal(me.body.server.updated.backup, dump)
@@ -1558,14 +1558,14 @@ const { readdir } = await import('node:fs/promises')
 const { resolve } = await import('node:path')
 
 test('APP_URL is compared with the page by origin alone, and an empty one is unset', () => {
-  assert.equal(sameAddress('https://tuff.example.com', 'https://tuff.example.com'), 'same')
-  assert.equal(sameAddress('https://tuff.example.com/', 'https://tuff.example.com'), 'same')
-  assert.equal(sameAddress('https://tuff.example.com', 'https://tuff.example.com:443'), 'same')
-  assert.equal(sameAddress('https://tuff.example.com', 'http://tuff.example.com'), 'other')
-  assert.equal(sameAddress('https://tuff.example.com', 'https://old.example.com'), 'other')
-  assert.equal(sameAddress('https://tuff.example.com', undefined), 'other')
-  assert.equal(sameAddress('https://tuff.example.com', 'not a url'), 'other')
-  assert.equal(sameAddress('', 'https://tuff.example.com'), 'unset')
+  assert.equal(sameAddress('https://taskalignly.example.com', 'https://taskalignly.example.com'), 'same')
+  assert.equal(sameAddress('https://taskalignly.example.com/', 'https://taskalignly.example.com'), 'same')
+  assert.equal(sameAddress('https://taskalignly.example.com', 'https://taskalignly.example.com:443'), 'same')
+  assert.equal(sameAddress('https://taskalignly.example.com', 'http://taskalignly.example.com'), 'other')
+  assert.equal(sameAddress('https://taskalignly.example.com', 'https://old.example.com'), 'other')
+  assert.equal(sameAddress('https://taskalignly.example.com', undefined), 'other')
+  assert.equal(sameAddress('https://taskalignly.example.com', 'not a url'), 'other')
+  assert.equal(sameAddress('', 'https://taskalignly.example.com'), 'unset')
 })
 
 test('owners read whether the server is working; a member, another workspace and a token get 404, nobody signed in is stopped; nothing secret, no file left', async () => {

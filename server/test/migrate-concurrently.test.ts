@@ -21,7 +21,7 @@ const url = (() => {
   u.pathname = `/${DB}`
   return u.href
 })()
-const files = mkdtempSync(join(tmpdir(), 'tuff-concurrently-'))
+const files = mkdtempSync(join(tmpdir(), 'taskalignly-concurrently-'))
 const db = postgres(url, { max: 1, onnotice: () => {} })
 after(async () => {
   await db.end()

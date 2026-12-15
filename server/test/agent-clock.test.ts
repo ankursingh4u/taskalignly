@@ -52,7 +52,7 @@ async function setUp(reach: 'runner' | 'webhook' = 'runner') {
     boss.token,
     reach === 'runner'
       ? { name: 'Clerk', project_ids: [project], reach }
-      : { name: 'Clerk', project_ids: [project], reach, url: 'https://93.184.215.14/tuff' },
+      : { name: 'Clerk', project_ids: [project], reach, url: 'https://93.184.215.14/taskalignly' },
   )
   assert.equal(made.status, 201, JSON.stringify(made.body))
   const agent = { id: made.body.agent_id as string, token: made.body.token as string }
@@ -110,14 +110,14 @@ test('a webhook’s wake carries the zone, and the time there as it is sent; a r
   const data = withClock('agent.assigned', d!.payload, at) as Record<string, unknown>
   assert.equal(data.now_local, 'Monday, 7 December 2026, 08:30')
   assert.ok(!('now_local' in (withClock('agent.stopped', { zone: 'Asia/Tokyo' }, at) as object)), 'only on a wake')
-  const text = routineText('agent.assigned', d!.payload, 'https://usetuff.com', at).split('\n')
+  const text = routineText('agent.assigned', d!.payload, 'https://taskalignly.com', at).split('\n')
   assert.equal(
     text[1],
     'Now, where the person who gave you this work is: Monday, 7 December 2026, 08:30 (Asia/Tokyo). Read today, due dates and days of the week by this.',
   )
   // One queued before it, with no zone, says UTC and says so.
   assert.equal(
-    routineText('agent.mentioned', { object_type: 'task' }, 'https://usetuff.com', at).split('\n')[1],
+    routineText('agent.mentioned', { object_type: 'task' }, 'https://taskalignly.com', at).split('\n')[1],
     'Now: Sunday, 6 December 2026, 23:30 (UTC). The time zone of the person who gave you this work is not known, so this is UTC.',
   )
 })

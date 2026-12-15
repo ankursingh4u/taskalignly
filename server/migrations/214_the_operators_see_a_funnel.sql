@@ -19,10 +19,10 @@ language sql immutable parallel safe as $$
   /* Matched by `like`, not a regular expression: over every account in
      twelve weeks the expression was most of the query's time. */
   select split_part(lower(p_email), '@', 2)
-           in ('example.com', 'example.net', 'example.org', 'usetuff.com', 'appsumo.com')
+           in ('example.com', 'example.net', 'example.org', 'taskalignly.com', 'appsumo.com')
       or split_part(lower(p_email), '@', 2)
            like any (array['%.example.com', '%.example.net', '%.example.org',
-                           '%.usetuff.com', '%.appsumo.com',
+                           '%.taskalignly.com', '%.appsumo.com',
                            '%.example', '%.test', '%.invalid', '%.localhost'])
 $$;
 grant execute on function funnel_left_out(text) to tracker_app;

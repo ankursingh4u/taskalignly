@@ -45,9 +45,9 @@ test('the community edition asks once, a week after this browser first opened th
 
   const card = page.getByTestId('star-card')
   await expect(card).toBeVisible()
-  await expect(card).toContainText('Tuff is open source. A star on GitHub helps others find it.')
+  await expect(card).toContainText('Taskalignly is open source. A star on GitHub helps others find it.')
   const link = page.getByTestId('star-card-star')
-  await expect(link).toHaveAttribute('href', 'https://github.com/usetuff/tuff')
+  await expect(link).toHaveAttribute('href', 'https://github.com/taskalignly/taskalignly')
   await expect(link).toHaveAttribute('target', '_blank')
 
   /* Below the list, not in it: closing it moves nothing in the column. */
@@ -75,7 +75,7 @@ test('the community edition: pressing the button puts the card away too, and the
   const opened = context.waitForEvent('page')
   await page.getByTestId('star-card-star').click()
   const tab = await opened
-  expect(tab.url()).toMatch(/^(about:blank|https:\/\/github\.com\/usetuff\/tuff)/)
+  expect(tab.url()).toMatch(/^(about:blank|https:\/\/github\.com\/taskalignly\/taskalignly)/)
   await tab.close()
   await expect(card).toHaveCount(0)
   await page.reload()
@@ -148,10 +148,10 @@ test('the owner’s screen ends with the line and the link, and asks GitHub noth
   await page.getByTestId('nav-instance').click()
   await expect(page.getByTestId('instance-version')).toBeVisible({ timeout: 15_000 })
   const line = page.getByTestId('instance-star')
-  await expect(line).toContainText('Tuff is open source. A star on GitHub helps others find it.')
+  await expect(line).toContainText('Taskalignly is open source. A star on GitHub helps others find it.')
   const link = page.getByTestId('instance-star-link')
   await expect(link).toHaveText('Star on GitHub')
-  await expect(link).toHaveAttribute('href', 'https://github.com/usetuff/tuff')
+  await expect(link).toHaveAttribute('href', 'https://github.com/taskalignly/taskalignly')
   await expect(link).toHaveAttribute('target', '_blank')
   /* The last thing on the screen, under the version. */
   const [version, star] = await Promise.all([page.getByTestId('instance-version').boundingBox(), line.boundingBox()])

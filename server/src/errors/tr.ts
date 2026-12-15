@@ -17,23 +17,23 @@ export const ERRORS_TR: ErrorWords = {
   exact: {
     /* A whole workspace moved. */
     'An export is already being made.': 'Zaten bir dışa aktarma hazırlanıyor.',
-    'Choose the .zip Tuff made.': 'Tuff’un oluşturduğu .zip dosyasını seçin.',
-    'Couldn’t read that file. Choose the .zip Tuff made.': 'Bu dosya okunamadı. Tuff’un oluşturduğu .zip dosyasını seçin.',
+    'Choose the .zip Taskalignly made.': 'Taskalignly’un oluşturduğu .zip dosyasını seçin.',
+    'Couldn’t read that file. Choose the .zip Taskalignly made.': 'Bu dosya okunamadı. Taskalignly’un oluşturduğu .zip dosyasını seçin.',
     'Only the owner can export the workspace.': 'Çalışma alanını yalnızca sahibi dışa aktarabilir.',
     'Part of the archive is missing.': 'Arşivin bir kısmı eksik.',
     'That archive is too large to import here.': 'Bu arşiv buraya içe aktarılamayacak kadar büyük.',
-    'That isn’t a Tuff archive.': 'Bu bir Tuff arşivi değil.',
+    'That isn’t a Taskalignly archive.': 'Bu bir Taskalignly arşivi değil.',
     'The file is still being read. Try again in a moment.': 'Dosya hâlâ okunuyor. Birazdan tekrar deneyin.',
     'There’s nothing in that archive to import.': 'Bu arşivde içe aktarılacak bir şey yok.',
     'These people were already invited.': 'Bu kişiler zaten davet edildi.',
-    'This archive is from a newer version of Tuff. Update this server and try again.':
-      'Bu arşiv Tuff’un daha yeni bir sürümünden. Bu sunucuyu güncelleyip tekrar deneyin.',
+    'This archive is from a newer version of Taskalignly. Update this server and try again.':
+      'Bu arşiv Taskalignly’un daha yeni bir sürümünden. Bu sunucuyu güncelleyip tekrar deneyin.',
     'You can export three times a day. Try again tomorrow.': 'Günde üç kez dışa aktarabilirsiniz. Yarın tekrar deneyin.',
     'One to five hundred room ids': '1 ile 500 arasında sohbet kimliği girin.',
-    'A schedule’s time is set by a person, in Tuff.': 'Bir zamanlamanın saatini Tuff’ta bir kişi belirler.',
+    'A schedule’s time is set by a person, in Taskalignly.': 'Bir zamanlamanın saatini Taskalignly’ta bir kişi belirler.',
     'Passwords aren’t used here. Sign in with a code sent to your email.':
       'Burada şifre kullanılmaz. E-postanıza gönderilen bir kodla giriş yapın.',
-    'Open Tuff at usetuff.com to change this.': 'Bunu değiştirmek için Tuff’ı usetuff.com adresinde açın.',
+    'Open Taskalignly at taskalignly.com to change this.': 'Bunu değiştirmek için Taskalignly’ı taskalignly.com adresinde açın.',
     'This page doesn’t exist.': 'Bu sayfa yok.',
     'This page is paused. Try again later.': 'Bu sayfa duraklatıldı. Daha sonra tekrar deneyin.',
     'Send your request from the page.': 'İsteğinizi sayfadan gönderin.',
@@ -51,7 +51,7 @@ export const ERRORS_TR: ErrorWords = {
       'Bu sayfanın önceki adresi 30 gün boyunca buraya yönlendirmeye devam eder. Ondan sonra yeniden değiştirebilirsiniz.',
     'Use 3 to 40 lowercase letters, numbers and dashes.': '3 ile 40 arasında küçük harf, rakam ve tire kullanın.',
     'Enter a code from your authenticator app.': 'Kimlik doğrulama uygulamanızdan bir kod girin.',
-    'That didn’t send. Write to hello@usetuff.com.': 'Gönderilemedi. hello@usetuff.com adresine yazın.',
+    'That didn’t send. Write to hello@taskalignly.com.': 'Gönderilemedi. hello@taskalignly.com adresine yazın.',
     'Connected tools can’t import.': 'Bağlı araçlar içe aktarma yapamaz.',
     'That doesn’t look like a Linear API key.': 'Bu bir Linear API anahtarına benzemiyor.',
     'Linear didn’t accept that key.': 'Linear bu anahtarı kabul etmedi.',
@@ -141,8 +141,8 @@ export const ERRORS_TR: ErrorWords = {
     'Connected tools can’t join workspaces.': 'Bağlı araçlar çalışma alanlarına katılamaz.',
     'Enter your name.': 'Adınızı girin.',
     'Connected tools can’t change your password.': 'Bağlı araçlar şifrenizi değiştiremez.',
-    'You can only manage your calendar link from Tuff itself, signed in.':
-      'Takvim bağlantınızı yalnızca Tuff’ın kendisinden, oturum açarak yönetebilirsiniz.',
+    'You can only manage your calendar link from Taskalignly itself, signed in.':
+      'Takvim bağlantınızı yalnızca Taskalignly’ın kendisinden, oturum açarak yönetebilirsiniz.',
     'Fill in both passwords.': 'İki şifreyi de girin.',
     'Use at least 12 characters.': 'En az 12 karakter kullanın.',
     'Your account doesn’t have a password yet.': 'Hesabınızın henüz şifresi yok.',
@@ -184,10 +184,10 @@ export const ERRORS_TR: ErrorWords = {
     'You are no longer in this workspace.': 'Artık bu çalışma alanında değilsiniz.',
     'Connected tools can’t change how you sign in.': 'Bağlı araçlar giriş yönteminizi değiştiremez.',
     'This sign-in method isn’t set up.': 'Bu giriş yöntemi ayarlanmamış.',
-    'Only the Tuff app can do this.': 'Bunu yalnızca Tuff uygulaması yapabilir.',
+    'Only the Taskalignly app can do this.': 'Bunu yalnızca Taskalignly uygulaması yapabilir.',
     'Start again.': 'Baştan başlayın.',
     'This took too long. Try again.': 'Çok uzun sürdü. Tekrar deneyin.',
-    'That account already signs in to another Tuff account.': 'Bu hesap zaten başka bir Tuff hesabına giriş yapıyor.',
+    'That account already signs in to another Taskalignly account.': 'Bu hesap zaten başka bir Taskalignly hesabına giriş yapıyor.',
     'This is how you sign in. Set a password before removing it.': 'Giriş yolunuz bu. Kaldırmadan önce bir şifre belirleyin.',
     'Enter a valid email address.': 'Geçerli bir e-posta adresi girin.',
     'That’s already your email address.': 'Bu zaten sizin e-posta adresiniz.',
@@ -289,30 +289,30 @@ export const ERRORS_TR: ErrorWords = {
     'Slack isn’t set up on this server.': 'Bu sunucuda Slack ayarlanmamış.',
     'That link has run out. Connect Slack again.': 'Bu bağlantının süresi doldu. Slack’i yeniden bağlayın.',
     'Slack didn’t confirm it. Try again.': 'Slack bunu onaylamadı. Tekrar deneyin.',
-    'That Slack workspace is connected to another Tuff workspace.': 'Bu Slack çalışma alanı başka bir Tuff çalışma alanına bağlı.',
+    'That Slack workspace is connected to another Taskalignly workspace.': 'Bu Slack çalışma alanı başka bir Taskalignly çalışma alanına bağlı.',
     'Slack didn’t answer. Try again in a moment.': 'Slack yanıt vermedi. Birazdan tekrar deneyin.',
     'Connect Slack in the workspace’s settings first.': 'Önce çalışma alanının ayarlarından Slack’i bağlayın.',
-    'Slack stopped accepting Tuff. The owner connects it again in Settings.':
-      'Slack, Tuff’ı kabul etmeyi bıraktı. Sahip, Ayarlar bölümünden yeniden bağlar.',
-    'Tuff can’t post in that channel. In a private channel, add the app first.':
-      'Tuff bu kanala gönderi yapamıyor. Özel bir kanalda önce uygulamayı ekleyin.',
+    'Slack stopped accepting Taskalignly. The owner connects it again in Settings.':
+      'Slack, Taskalignly’ı kabul etmeyi bıraktı. Sahip, Ayarlar bölümünden yeniden bağlar.',
+    'Taskalignly can’t post in that channel. In a private channel, add the app first.':
+      'Taskalignly bu kanala gönderi yapamıyor. Özel bir kanalda önce uygulamayı ekleyin.',
     'GitHub isn’t set up on this server.': 'Bu sunucuda GitHub ayarlanmamış.',
     'That link has run out. Connect GitHub again.': 'Bu bağlantının süresi doldu. GitHub’ı yeniden bağlayın.',
     'That installation isn’t one this workspace started.': 'Bu kurulum, bu çalışma alanının başlattığı bir kurulum değil.',
     'That GitHub account is connected to another workspace.': 'Bu GitHub hesabı başka bir çalışma alanına bağlı.',
     'Connect GitHub in the workspace’s settings first.': 'Önce çalışma alanının ayarlarından GitHub’ı bağlayın.',
-    'The Tuff app can’t see that repository.': 'Tuff uygulaması bu depoyu göremiyor.',
+    'The Taskalignly app can’t see that repository.': 'Taskalignly uygulaması bu depoyu göremiyor.',
     'Type the repository’s full name to confirm: it’s public, and so will everything synced to it be.':
       'Onaylamak için deponun tam adını yazın: depo herkese açık ve onunla eşitlenen her şey de herkese açık olacak.',
     'GitHub didn’t confirm it. Try again.': 'GitHub bunu onaylamadı. Tekrar deneyin.',
     'That GitHub account is linked to somebody else.': 'Bu GitHub hesabı başka birine bağlı.',
-    'Connect your own GitHub in Account settings first, so Tuff can see this installation is yours.':
-      'Tuff’ın bu kurulumun size ait olduğunu görebilmesi için önce Hesap ayarları bölümünden kendi GitHub hesabınızı bağlayın.',
+    'Connect your own GitHub in Account settings first, so Taskalignly can see this installation is yours.':
+      'Taskalignly’ın bu kurulumun size ait olduğunu görebilmesi için önce Hesap ayarları bölümünden kendi GitHub hesabınızı bağlayın.',
     'Connect your own GitHub with access to that repository to link it.':
       'Bağlamak için o depoya erişimi olan kendi GitHub hesabınızı bağlayın.',
     'Waiting for GitHub. Try again in a moment.': 'GitHub bekleniyor. Birazdan tekrar deneyin.',
     'Only you can merge, signed in here.': 'Birleştirmeyi yalnızca siz, burada giriş yapmışken yapabilirsiniz.',
-    'Connect your GitHub to merge from Tuff.': 'Tuff’tan birleştirmek için GitHub hesabınızı bağlayın.',
+    'Connect your GitHub to merge from Taskalignly.': 'Taskalignly’tan birleştirmek için GitHub hesabınızı bağlayın.',
     'Say merge: true, a method (squash, merge or rebase) and the head commit.':
       'merge: true, bir yöntem (squash, merge veya rebase) ve head commit’i belirtin.',
     'This can’t be merged now.': 'Bu şu anda birleştirilemez.',
@@ -345,7 +345,7 @@ export const ERRORS_TR: ErrorWords = {
       'GitLab veya Gitea’yı seçin, depo adresini ve bir erişim token’ı girin.',
     'That isn’t a repository address. Use one like https://gitlab.com/group/project.':
       'Bu bir depo adresi değil. https://gitlab.com/group/project gibi bir adres kullanın.',
-    'Tuff can’t reach addresses on a private network from here.': 'Tuff buradan özel ağdaki adreslere erişemez.',
+    'Taskalignly can’t reach addresses on a private network from here.': 'Taskalignly buradan özel ağdaki adreslere erişemez.',
     'Use an https address.': 'https ile başlayan bir adres kullanın.',
     'Couldn’t reach that server. Check the address and try again.': 'Bu sunucuya ulaşılamadı. Adresi kontrol edip yeniden deneyin.',
     'That token wasn’t accepted.': 'Bu token kabul edilmedi.',
@@ -533,22 +533,22 @@ export const ERRORS_TR: ErrorWords = {
     'This server is set up for another email. Use the one in OWNER_EMAIL.':
       'Bu sunucu başka bir e-posta için ayarlanmış. OWNER_EMAIL’deki adresi kullanın.',
     'That’s the development account. Use your own email.': 'Bu geliştirme hesabı. Kendi e-postanızı kullanın.',
-    'Write the sender as tuff@example.com or Tuff <tuff@example.com>.':
-      'Göndereni tuff@example.com veya Tuff <tuff@example.com> biçiminde yazın.',
+    'Write the sender as taskalignly@example.com or Taskalignly <taskalignly@example.com>.':
+      'Göndereni taskalignly@example.com veya Taskalignly <taskalignly@example.com> biçiminde yazın.',
     'That isn’t a Resend API key.': 'Bu bir Resend API anahtarı değil.',
     'Write the server as smtp.example.com, without smtp:// or a port.':
       'Sunucuyu smtp:// ve bağlantı noktası olmadan smtp.example.com biçiminde yazın.',
     'Use port 465, 587, 25 or 2525.': '465, 587, 25 veya 2525 numaralı bağlantı noktasını kullanın.',
-    'Without TLS, Tuff only sends through a server on this machine or its own network, with no user or password.':
-      'TLS olmadan Tuff yalnızca bu makinedeki veya kendi ağındaki, kullanıcı adı ve şifresi olmayan bir sunucu üzerinden gönderir.',
+    'Without TLS, Taskalignly only sends through a server on this machine or its own network, with no user or password.':
+      'TLS olmadan Taskalignly yalnızca bu makinedeki veya kendi ağındaki, kullanıcı adı ve şifresi olmayan bir sunucu üzerinden gönderir.',
     'Mail is set by the server’s environment. Change SMTP_URL or RESEND_API_KEY there.':
       'E-posta, sunucunun ortam değişkenleriyle ayarlanır. SMTP_URL veya RESEND_API_KEY değerini orada değiştirin.',
     'Enter the password. It’s asked again when the server or the user changes.':
       'Şifreyi girin. Sunucu veya kullanıcı değiştiğinde yeniden istenir.',
     'Enter the API key.': 'API anahtarını girin.',
     'Couldn’t find that server. Check its name.': 'Bu sunucu bulunamadı. Adını kontrol edin.',
-    'That server is on a private network. Tuff sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
-      'Bu sunucu özel bir ağda. Sunucuda SMTP_ALLOW_PRIVATE=1 ayarlı değilse Tuff yalnızca herkese açık e-posta sunucularına gönderir.',
+    'That server is on a private network. Taskalignly sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
+      'Bu sunucu özel bir ağda. Sunucuda SMTP_ALLOW_PRIVATE=1 ayarlı değilse Taskalignly yalnızca herkese açık e-posta sunucularına gönderir.',
     'Not allowed.': 'İzin verilmiyor.',
     'Only whoever connected this agent can give it full access.': 'Tam erişimi yalnızca bu ajanı bağlayan kişi verebilir.',
     'This connection can only read. Whoever connected it can give it full access.':

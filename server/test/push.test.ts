@@ -43,7 +43,7 @@ const apple = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
 env.apnsKey = apple.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
 env.apnsKeyId = 'TESTKEY123'
 env.apnsTeamId = 'TEAM123456'
-env.apnsTopic = 'com.usetuff.app'
+env.apnsTopic = 'com.taskalignly.app'
 
 /* Past row-level security, to age a session as time and other paths would. */
 const admin = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} })
@@ -374,7 +374,7 @@ test('what is sent to a phone is signed as the team, and says where it goes', as
   assert.equal(decodeProtectedHeader(bearer).kid, 'TESTKEY123')
   const { payload } = await jwtVerify(bearer, apple.publicKey, { issuer: 'TEAM123456' })
   assert.ok(payload.iat)
-  assert.equal(one.headers['apns-topic'], 'com.usetuff.app')
+  assert.equal(one.headers['apns-topic'], 'com.taskalignly.app')
   assert.equal(one.headers['apns-push-type'], 'alert')
 
   const body = JSON.parse(one.body) as {
@@ -395,7 +395,7 @@ test('a phone registers by its token, and the server says where it posts', async
   const phone = aToken()
   const made = await call('/api/push', token, {
     method: 'POST',
-    body: { apns: { token: phone, sandbox: true }, said: 'Tuff on iPhone' },
+    body: { apns: { token: phone, sandbox: true }, said: 'Taskalignly on iPhone' },
   })
   assert.equal(made.status, 201)
   const listed = await call('/api/push', token)
@@ -463,7 +463,7 @@ test('a notification tried on your own devices says what each service answered',
   assert.equal(none.status, 200)
   assert.deepEqual(none.body.devices, [])
 
-  await call('/api/push', token, { method: 'POST', body: { apns: { token: aToken(), sandbox: true }, said: 'Tuff on iPhone' } })
+  await call('/api/push', token, { method: 'POST', body: { apns: { token: aToken(), sandbox: true }, said: 'Taskalignly on iPhone' } })
   const refused = aService({ status: 400, reason: 'BadDeviceToken' })
   const was = trial.phones
   trial.phones = () => ({ post: refused.post, close: () => {} })
@@ -471,7 +471,7 @@ test('a notification tried on your own devices says what each service answered',
     const tried = await call('/api/push/test', token, { method: 'POST', body: {} })
     const [one] = tried.body.devices as { kind: string; said: string; status: number; reason: string }[]
     assert.equal(one?.kind, 'apns')
-    assert.equal(one?.said, 'Tuff on iPhone')
+    assert.equal(one?.said, 'Taskalignly on iPhone')
     assert.equal(one?.status, 400)
     assert.equal(one?.reason, 'BadDeviceToken')
     assert.equal(refused.sent.length, 1)
@@ -589,20 +589,20 @@ test('a phone whose session ran out or was revoked is not written to, and the cl
  */
 const google = generateKeyPairSync('rsa', { modulusLength: 2048 })
 process.env.FCM_SERVICE_ACCOUNT = JSON.stringify({
-  project_id: 'tuff-test',
-  client_email: 'push@tuff-test.iam.gserviceaccount.com',
+  project_id: 'taskalignly-test',
+  client_email: 'push@taskalignly-test.iam.gserviceaccount.com',
   private_key: google.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
   token_uri: 'https://oauth2.googleapis.com/token',
 })
 
-function aGoogle(answer: { status: number; json: unknown } = { status: 200, json: { name: 'projects/tuff-test/messages/1' } }) {
+function aGoogle(answer: { status: number; json: unknown } = { status: 200, json: { name: 'projects/taskalignly-test/messages/1' } }) {
   const sent: { url: string; headers: Record<string, string>; body: string }[] = []
   const send: Send = async (url, init) => {
     sent.push({ url, ...init })
     if (url === 'https://oauth2.googleapis.com/token') {
       const assertion = new URLSearchParams(init.body).get('assertion') ?? ''
       const { payload } = await jwtVerify(assertion, google.publicKey, { audience: url })
-      assert.equal(payload.iss, 'push@tuff-test.iam.gserviceaccount.com')
+      assert.equal(payload.iss, 'push@taskalignly-test.iam.gserviceaccount.com')
       assert.equal(payload.scope, 'https://www.googleapis.com/auth/firebase.messaging')
       return { status: 200, json: { access_token: 'ya29.test', expires_in: 3600 } }
     }
@@ -617,7 +617,7 @@ test('an Android phone registers by its FCM token, and is told through Google', 
   forgetFcmToken()
   const { token, due } = await aTask()
   const phone = anFcmToken()
-  const made = await call('/api/push', token, { method: 'POST', body: { fcm: { token: phone }, said: 'Tuff on Pixel 9' } })
+  const made = await call('/api/push', token, { method: 'POST', body: { fcm: { token: phone }, said: 'Taskalignly on Pixel 9' } })
   assert.equal(made.status, 201)
   const listed = await call('/api/push', token)
   assert.equal(listed.body.fcm, true)
@@ -630,7 +630,7 @@ test('an Android phone registers by its FCM token, and is told through Google', 
   const g = aGoogle()
   await pushDue(50, (async () => new Response(null, { status: 201 })) as unknown as typeof fetch, aService().post, g.send)
   const [one] = g.messages()
-  assert.equal(one?.url, 'https://fcm.googleapis.com/v1/projects/tuff-test/messages:send')
+  assert.equal(one?.url, 'https://fcm.googleapis.com/v1/projects/taskalignly-test/messages:send')
   assert.equal(one?.headers.authorization, 'Bearer ya29.test')
   const message = (
     JSON.parse(one!.body) as {
@@ -640,7 +640,7 @@ test('an Android phone registers by its FCM token, and is told through Google', 
   assert.equal(message.token, phone)
   assert.ok(message.notification.title)
   assert.match(message.data.url, /^\//)
-  assert.equal(message.android.notification.channel_id, 'tuff')
+  assert.equal(message.android.notification.channel_id, 'taskalignly')
 
   // Not a token: refused, so nothing but a token is ever posted to Google.
   const named = await call('/api/push', token, { method: 'POST', body: { fcm: { token: 'https://internal.example/x' } } })
@@ -756,10 +756,10 @@ test('a phone signed in hears through a refresh, and only its own person’s ses
  */
 test('the Mac app is told on its socket what the worker would have pushed, once, and not before it is due', async () => {
   const { ctx, token, workspaceId, due } = await aTask()
-  const made = await call('/api/push', token, { method: 'POST', body: { desktop: true, said: 'Tuff for Mac' } })
+  const made = await call('/api/push', token, { method: 'POST', body: { desktop: true, said: 'Taskalignly for Mac' } })
   assert.equal(made.status, 201)
   // Registered again, it is the same row: the Mac is its device.
-  const again = await call('/api/push', token, { method: 'POST', body: { desktop: true, said: 'Tuff for Mac' } })
+  const again = await call('/api/push', token, { method: 'POST', body: { desktop: true, said: 'Taskalignly for Mac' } })
   assert.equal(again.status, 201)
   const listed = await call('/api/push', token)
   assert.deepEqual(

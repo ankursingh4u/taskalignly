@@ -45,5 +45,5 @@ export function checkState(v: ServerVersion): 'on' | 'off' | 'unreleased' {
  * last look before it goes in an `href`.
  */
 export function releaseLink(url: string): string | null {
-  return /^https:\/\/github\.com\/usetuff\/tuff\/releases\/[A-Za-z0-9._/-]{1,200}$/.test(url) ? url : null
+  return /^https:\/\/github\.com\/taskalignly\/taskalignly\/releases\/[A-Za-z0-9._/-]{1,200}$/.test(url) ? url : null
 }

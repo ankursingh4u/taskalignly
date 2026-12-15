@@ -107,7 +107,7 @@ export function membersScreen({
               </button>
             )}
             {/* On a workspace's own domain, which keeps inviting shut: the
-                same "+" as a link to this screen at usetuff.com, with the
+                same "+" as a link to this screen at taskalignly.com, with the
                 arrow that says it leaves. */}
             {!mayInvite &&
               !mayConnect &&

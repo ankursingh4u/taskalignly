@@ -9,7 +9,7 @@ process.env.SLACK_SIGNING_SECRET = 'sign-secret'
 /* And where it is: a server of one's own without `APP_URL` has no address
    to send Slack back to or link from (`publicUrl.ts`), so the test names one
    — the service would fall back to its own, and the answers are the same. */
-process.env.APP_URL ??= 'https://tuff.example.org'
+process.env.APP_URL ??= 'https://taskalignly.example.org'
 
 const { app } = await import('../src/http/routes.js')
 const { slackOut, slackUnfurl } = await import('../src/slackWork.js')
@@ -518,10 +518,10 @@ test('a link pasted in its project’s channel is previewed, and nothing else is
   assert.match(text(want.post), /Launch moves>\*\n.+\nFriday\.$/)
   assert.match(text(want.file), /Spec>\*\nDoc · .+\nWhat we build\.$/)
   assert.ok(Object.values(unfurls).every((u) => !JSON.stringify(u).includes('<!') && !JSON.stringify(u).includes('<@')))
-  assert.equal(unfurls[want.project]!.blocks[1]!.elements![0]!.text, 'Tuff · Previewed')
+  assert.equal(unfurls[want.project]!.blocks[1]!.elements![0]!.text, 'Taskalignly · Previewed')
 
   // A channel no project posts to, a retry of a message kept, a message
-  // Tuff posted and one still being written: none of them is kept again.
+  // Taskalignly posted and one still being written: none of them is kept again.
   const once = pasted(t, `C${t}A`, [want.task])
   await fromSlack(once)
   const before = await queued(`C${t}A`)

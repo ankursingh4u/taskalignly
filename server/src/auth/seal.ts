@@ -54,8 +54,8 @@ export function envRing(): Ring {
   return { jwt: env.jwtSecret, current: env.encryptionKey, previous: env.encryptionKeyPrevious }
 }
 
-const keyId = (root: string): string => createHmac('sha256', root).update('tuff.seal.id').digest('hex').slice(0, 8)
-const v1Key = (root: string, kind: Sealing): Buffer => createHmac('sha256', root).update(`tuff.seal.v1/${kind}`).digest()
+const keyId = (root: string): string => createHmac('sha256', root).update('taskalignly.seal.id').digest('hex').slice(0, 8)
+const v1Key = (root: string, kind: Sealing): Buffer => createHmac('sha256', root).update(`taskalignly.seal.v1/${kind}`).digest()
 const v0Key = (jwt: string, kind: Sealing): Buffer => createHmac('sha256', jwt).update(V0[kind]).digest()
 
 function encrypt(key: Buffer, plain: string): string {

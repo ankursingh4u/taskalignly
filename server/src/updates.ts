@@ -7,8 +7,8 @@ import { COMMIT, VERSION } from './version.js'
  * "A new version is out", on a server of one's own.
  *
  * Once a day the community edition's worker asks GitHub for the latest
- * release of `usetuff/tuff`: one unauthenticated GET, `User-Agent:
- * Tuff/<version>` and nothing else about the server, ten seconds at most,
+ * release of `taskalignly/taskalignly`: one unauthenticated GET, `User-Agent:
+ * Taskalignly/<version>` and nothing else about the server, ten seconds at most,
  * and a failure is a line in nobody's log. `UPDATE_CHECK=off` stops it
  * before anything is sent. The owners' Server settings say what it found.
  *
@@ -18,7 +18,7 @@ import { COMMIT, VERSION } from './version.js'
  * nothing.
  */
 
-export const RELEASES_LATEST = 'https://api.github.com/repos/usetuff/tuff/releases/latest'
+export const RELEASES_LATEST = 'https://api.github.com/repos/taskalignly/taskalignly/releases/latest'
 
 /** What a release is, as the server keeps it. */
 export type Release = { version: string; url: string; published_at: string | null; security: boolean }
@@ -91,12 +91,12 @@ export function isSecurityRelease(notes: string): boolean {
   return /^#{2,4}[ \t]+security[ \t]*$/im.test(notes)
 }
 
-const RELEASE_PAGE = /^https:\/\/github\.com\/usetuff\/tuff\/releases\/[A-Za-z0-9._/-]{1,200}$/
+const RELEASE_PAGE = /^https:\/\/github\.com\/taskalignly\/taskalignly\/releases\/[A-Za-z0-9._/-]{1,200}$/
 
 /**
  * GitHub's answer as a release, or null when it is not one this server
  * would show: a tag that is not `vX.Y.Z`, a page that is not under
- * `usetuff/tuff`'s releases, a draft or a pre-release. The database checks
+ * `taskalignly/taskalignly`'s releases, a draft or a pre-release. The database checks
  * the version and the page again.
  */
 export function readRelease(body: unknown): Release | null {
@@ -145,7 +145,7 @@ export async function checkForRelease(d: CheckDeps): Promise<CheckSaid> {
   let heard: Release | null = null
   try {
     const r = await d.fetch(RELEASES_LATEST, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': `Tuff/${d.version}` },
+      headers: { accept: 'application/vnd.github+json', 'user-agent': `Taskalignly/${d.version}` },
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     })
@@ -211,8 +211,8 @@ export async function serverVersion(actorId: string, workspaceId: string): Promi
  * The release page of a version, for the notice after an update — only
  * for a version that was released, never `0.0.0`. Built here from a
  * version the database holds to `X.Y.Z`, so it is always under
- * `usetuff/tuff`'s releases.
+ * `taskalignly/taskalignly`'s releases.
  */
 export function releaseNotes(version: string): string | null {
-  return released(version) ? `https://github.com/usetuff/tuff/releases/tag/v${version}` : null
+  return released(version) ? `https://github.com/taskalignly/taskalignly/releases/tag/v${version}` : null
 }

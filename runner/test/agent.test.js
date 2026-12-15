@@ -9,11 +9,11 @@ import { capabilities, inventory, MAX_MCP, MAX_SKILLS } from '../src/capabilitie
 import { agentOf, argv, fullPath } from '../src/fields.js'
 import { chooseCli } from '../src/run.js'
 import { checkDirs } from '../src/settings.js'
-import { aRun, fakeTuff, records, runnerFor, stub, tmp, until } from './helpers.js'
+import { aRun, fakeTaskalignly, records, runnerFor, stub, tmp, until } from './helpers.js'
 
-const SERVER = 'https://usetuff.com'
+const SERVER = 'https://taskalignly.com'
 const SESSION_ID = '7f9f9a2e-1b3c-4c7a-9b0e-1234567890ab'
-const base = { prompt: 'Tuff sent you work.', preset: 'careful', server: SERVER }
+const base = { prompt: 'Taskalignly sent you work.', preset: 'careful', server: SERVER }
 
 const RESULT = [{ type: 'result', subtype: 'success', is_error: false, usage: { input_tokens: 1, output_tokens: 1 } }]
 const CODEX_DONE = [{ type: 'turn.completed', usage: { input_tokens: 1, output_tokens: 1 } }]
@@ -54,18 +54,18 @@ test('the model and thinking become one argument each — Claude Code’s --mode
   }
 })
 
-test('Codex’s highest effort is its own max: Tuff’s four words pass through as they are', () => {
+test('Codex’s highest effort is its own max: Taskalignly’s four words pass through as they are', () => {
   /* Codex's ReasoningEffort has none, minimal, low, medium, high, xhigh,
      max and ultra (codex-rs/protocol/src/openai_models.rs), and its config
      reference lists max among them: max is not lowered to xhigh. */
   for (const level of ['low', 'medium', 'high', 'max']) {
     assert.ok(argv('codex', { ...base, effort: level }).includes(`model_reasoning_effort="${level}"`), level)
   }
-  assert.ok(!argv('codex', { ...base, effort: 'xhigh' }).some((a) => a.includes('reasoning')), 'only Tuff’s four words')
+  assert.ok(!argv('codex', { ...base, effort: 'xhigh' }).some((a) => a.includes('reasoning')), 'only Taskalignly’s four words')
 })
 
 test('Antigravity: -p and stream-json, its folder and settings as one argument each, careful as accept-edits, trusted as its own flag', () => {
-  const room = { workspace: '/tmp/tuff-runner-x/workspace', settings: '/tmp/tuff-runner-x/settings.json' }
+  const room = { workspace: '/tmp/taskalignly-runner-x/workspace', settings: '/tmp/taskalignly-runner-x/settings.json' }
   const a = argv('agy', { ...base, ...room, model: 'gemini-4-pro', effort: 'max', dirs: ['/Users/me/apple'], session: SESSION_ID })
   assert.deepEqual(a, [
     '-p',
@@ -75,9 +75,9 @@ test('Antigravity: -p and stream-json, its folder and settings as one argument e
     '--disable-slash-commands',
     '--model=gemini-4-pro',
     '--effort=max',
-    '--add-dir=/tmp/tuff-runner-x/workspace',
+    '--add-dir=/tmp/taskalignly-runner-x/workspace',
     '--add-dir=/Users/me/apple',
-    '--settings=/tmp/tuff-runner-x/settings.json',
+    '--settings=/tmp/taskalignly-runner-x/settings.json',
     '--conversation',
     SESSION_ID,
     '--mode',
@@ -103,12 +103,12 @@ test('Antigravity: -p and stream-json, its folder and settings as one argument e
 })
 
 test('a whole path is one on Windows too: a drive letter or a share, so a run there keeps its folder, its settings and its more folders', () => {
-  for (const p of ['C:\\Users\\me\\AppData\\Local\\Temp\\tuff-runner-x\\workspace', 'D:/work', '\\\\server\\share\\repo']) {
+  for (const p of ['C:\\Users\\me\\AppData\\Local\\Temp\\taskalignly-runner-x\\workspace', 'D:/work', '\\\\server\\share\\repo']) {
     assert.ok(fullPath(p, win32.isAbsolute), p)
     assert.ok(!fullPath(p, posix.isAbsolute), `${p} is not one on a Mac or Linux`)
   }
   for (const p of ['relative', '-x', 'C:relative', 'C:\\x\nrm', 'C:\\x\0', 42, null]) assert.ok(!fullPath(p, win32.isAbsolute), String(p))
-  assert.ok(fullPath('/tmp/tuff-runner-x/workspace', posix.isAbsolute))
+  assert.ok(fullPath('/tmp/taskalignly-runner-x/workspace', posix.isAbsolute))
 })
 
 test('more folders are --add-dir, one argument each: Claude Code’s followed by a flag, Codex’s before resume', () => {
@@ -191,8 +191,8 @@ async function both(t, { runs, settings = {}, codex = true, home = tmp() } = {})
   const record = join(dir, 'record.jsonl')
   const claudePath = stub(dir, 'claude', { lines: RESULT, record })
   const codexPath = codex ? stub(dir, 'codex', { lines: CODEX_DONE, record, version: 'codex-cli 0.63.0' }) : null
-  const tuff = await fakeTuff({ runs })
-  const { runner, log } = runnerFor(tuff, {
+  const taskalignly = await fakeTaskalignly({ runs })
+  const { runner, log } = runnerFor(taskalignly, {
     cli: 'claude',
     cliPath: claudePath,
     settings: { codex_path: codexPath, ...settings },
@@ -201,26 +201,26 @@ async function both(t, { runs, settings = {}, codex = true, home = tmp() } = {})
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  return { tuff, log, record }
+  return { taskalignly, log, record }
 }
 
 test('a claim that names Codex, a model and thinking starts Codex with them, on a runner set to Claude Code', async (t) => {
-  const { tuff, record } = await both(t, { runs: [aRun({ agent: { cli: 'codex', model: 'gpt-5.5', thinking: 'high' } })] })
-  await until(() => tuff.of(/\/finish$/).length, 5000, 'finish')
+  const { taskalignly, record } = await both(t, { runs: [aRun({ agent: { cli: 'codex', model: 'gpt-5.5', thinking: 'high' } })] })
+  await until(() => taskalignly.of(/\/finish$/).length, 5000, 'finish')
   const [r] = records(record)
   assert.equal(r.argv[0], 'exec')
   assert.ok(r.argv.includes('--model=gpt-5.5'))
   assert.ok(r.argv.includes('model_reasoning_effort="high"'))
-  assert.equal(tuff.of(/\/finish$/)[0].body.outcome, 'done')
+  assert.equal(taskalignly.of(/\/finish$/)[0].body.outcome, 'done')
 })
 
 test('a claim’s values that fail are dropped: Claude Code starts with its own model and thinking', async (t) => {
-  const { tuff, record } = await both(t, {
+  const { taskalignly, record } = await both(t, {
     runs: [aRun({ agent: { cli: 'claude', model: '--dangerously-skip-permissions', thinking: 'ultra' } })],
   })
-  await until(() => tuff.of(/\/finish$/).length, 5000, 'finish')
+  await until(() => taskalignly.of(/\/finish$/).length, 5000, 'finish')
   const [r] = records(record)
   assert.ok(r.argv.includes('-p'))
   assert.ok(!r.argv.some((a) => a.includes('dangerously') || a.startsWith('--model') || a.startsWith('--effort')))
@@ -228,13 +228,13 @@ test('a claim’s values that fail are dropped: Claude Code starts with its own 
 })
 
 test('a CLI that is not here, or not supported, ends the run as cli_missing with a step naming it, and starts nothing', async (t) => {
-  const { tuff, record } = await both(t, {
+  const { taskalignly, record } = await both(t, {
     codex: false,
     runs: [aRun({ agent: { cli: 'codex' } }), aRun({ id: '1b9d5f3e-6f2a-4c3b-9d7e-2a1b3c4d5e6f', agent: { cli: 'gemini' } })],
   })
-  await until(() => tuff.of(/\/finish$/).length === 2, 5000, 'two finishes')
-  for (const f of tuff.of(/\/finish$/)) assert.deepEqual(f.body, { outcome: 'failed', error_code: 'cli_missing' })
-  const said = tuff
+  await until(() => taskalignly.of(/\/finish$/).length === 2, 5000, 'two finishes')
+  for (const f of taskalignly.of(/\/finish$/)) assert.deepEqual(f.body, { outcome: 'failed', error_code: 'cli_missing' })
+  const said = taskalignly
     .of(/\/steps$/)
     .flatMap((c) => c.body.steps)
     .map((s) => s.title)
@@ -247,11 +247,11 @@ test('the more folders the Mac app gave reach Claude Code as --add-dir, checked;
   const good = tmp()
   const open = tmp()
   chmodSync(open, 0o777)
-  const { tuff, record, log } = await both(t, {
+  const { taskalignly, record, log } = await both(t, {
     runs: [aRun({ agent: { cli: 'claude', model: null, thinking: null } })],
     settings: { add_dirs: [good, open, '/nowhere/at/all'] },
   })
-  await until(() => tuff.of(/\/finish$/).length, 5000, 'finish')
+  await until(() => taskalignly.of(/\/finish$/).length, 5000, 'finish')
   const [r] = records(record)
   assert.deepEqual(
     r.argv.filter((a) => a.startsWith('--add-dir')),
@@ -288,7 +288,7 @@ function aHome(server) {
     join(home, '.claude.json'),
     JSON.stringify({
       mcpServers: {
-        tuff: { type: 'http', url: `${server}/mcp`, headers: { Authorization: 'Bearer tuff_secretsecretsecret1' } },
+        taskalignly: { type: 'http', url: `${server}/mcp`, headers: { Authorization: 'Bearer taskalignly_secretsecretsecret1' } },
         github: { command: 'npx', args: ['-y', 'gh-mcp'], env: { GITHUB_TOKEN: 'ghp_aaaaaaaaaaaaaaaaaaaa' } },
       },
       projects: { [work]: { mcpServers: { sentry: { type: 'sse', url: 'https://mcp.sentry.dev/sse' } } } },
@@ -298,7 +298,7 @@ function aHome(server) {
   writeFileSync(join(home, '.codex', 'skills', 'tidy', 'SKILL.md'), '')
   writeFileSync(
     join(home, '.codex', 'config.toml'),
-    `[mcp_servers.tuff]\nurl = "${server}/mcp"\nbearer_token_env_var = "MY_SECRET_VAR"\n\n[mcp_servers.files]\ncommand = "npx"\nargs = ["-y", "fs"]\n`,
+    `[mcp_servers.taskalignly]\nurl = "${server}/mcp"\nbearer_token_env_var = "MY_SECRET_VAR"\n\n[mcp_servers.files]\ncommand = "npx"\nargs = ["-y", "fs"]\n`,
   )
   return { home, work }
 }
@@ -308,9 +308,9 @@ test('the hello says each CLI’s skills and MCP servers by name, kind and sourc
   const record = join(dir, 'record.jsonl')
   const claudePath = stub(dir, 'claude', { lines: RESULT, record })
   const codexPath = stub(dir, 'codex', { lines: CODEX_DONE, record, version: 'codex-cli 0.63.0' })
-  const tuff = await fakeTuff()
-  const { home, work } = aHome(tuff.url)
-  const { runner } = runnerFor(tuff, {
+  const taskalignly = await fakeTaskalignly()
+  const { home, work } = aHome(taskalignly.url)
+  const { runner } = runnerFor(taskalignly, {
     cli: 'claude',
     cliPath: claudePath,
     dir: work,
@@ -320,10 +320,10 @@ test('the hello says each CLI’s skills and MCP servers by name, kind and sourc
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  await until(() => tuff.of('/api/runner/hello').some((c) => c.body.skills), 5000, 'a hello with the lists')
-  const hello = tuff.of('/api/runner/hello').find((c) => c.body.skills).body
+  await until(() => taskalignly.of('/api/runner/hello').some((c) => c.body.skills), 5000, 'a hello with the lists')
+  const hello = taskalignly.of('/api/runner/hello').find((c) => c.body.skills).body
   const sorted = (l) => [...l].sort((a, b) => a.name.localeCompare(b.name))
   assert.deepEqual(sorted(hello.skills.claude), [
     { name: 'code-review', source: 'user' },
@@ -335,16 +335,16 @@ test('the hello says each CLI’s skills and MCP servers by name, kind and sourc
     { name: 'figma', transport: 'http', source: 'plugin:figma', ours: false },
     { name: 'github', transport: 'stdio', source: 'user', ours: false },
     { name: 'sentry', transport: 'sse', source: 'local', ours: false },
-    { name: 'tuff', transport: 'http', source: 'user', ours: true },
+    { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
   ])
   assert.deepEqual(hello.skills.codex, [{ name: 'tidy', source: 'user' }])
   assert.deepEqual(sorted(hello.mcp.codex), [
     { name: 'files', transport: 'stdio', source: 'user', ours: false },
-    { name: 'tuff', transport: 'http', source: 'user', ours: true },
+    { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
   ])
-  const sent = JSON.stringify(tuff.calls.map((c) => c.body))
+  const sent = JSON.stringify(taskalignly.calls.map((c) => c.body))
   for (const secret of [
-    'tuff_secretsecret',
+    'taskalignly_secretsecret',
     'ghp_',
     'GITHUB_TOKEN',
     'MY_SECRET_VAR',
@@ -374,7 +374,7 @@ test('Antigravity’s lists: its skills, the plugins’ by plugin, and its serve
     join(g, 'mcp_config.json'),
     JSON.stringify({
       mcpServers: {
-        tuff: { serverUrl: 'https://usetuff.com/mcp', headers: { Authorization: 'Bearer tuff_secretsecret' } },
+        taskalignly: { serverUrl: 'https://taskalignly.com/mcp', headers: { Authorization: 'Bearer taskalignly_secretsecret' } },
         gh: { command: 'gh-mcp' },
       },
     }),
@@ -394,7 +394,7 @@ test('Antigravity’s lists: its skills, the plugins’ by plugin, and its serve
   assert.deepEqual(sorted(mcp.agy), [
     { name: 'gh', transport: 'stdio', source: 'user', ours: false },
     { name: 'mobbin_mobbin', transport: 'http', source: 'plugin:mobbin', ours: false },
-    { name: 'tuff', transport: 'http', source: 'user', ours: true },
+    { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
   ])
   assert.ok(!JSON.stringify({ skills, mcp }).includes('secret') && !JSON.stringify(mcp).includes('mobbin.com'))
 })
@@ -449,21 +449,21 @@ test('the lists never hold a hello up: read in the background, at most every few
   assert.equal(reads, 2)
 })
 
-test('Grok Build’s and Cursor’s lists: their own skills and MCP servers, a server reaching this Tuff marked', async () => {
+test('Grok Build’s and Cursor’s lists: their own skills and MCP servers, a server reaching this Taskalignly marked', async () => {
   const home = tmp()
   const work = tmp()
   mkdirSync(join(home, '.grok', 'skills', 'ship'), { recursive: true })
   writeFileSync(join(home, '.grok', 'skills', 'ship', 'SKILL.md'), '')
   writeFileSync(
     join(home, '.grok', 'config.toml'),
-    '[mcp_servers.tuff]\nurl = "https://usetuff.com/mcp"\nheaders = { Authorization = "Bearer tuff_secretsecret" }\n\n[mcp_servers.gh]\ncommand = "gh-mcp"\n',
+    '[mcp_servers.taskalignly]\nurl = "https://taskalignly.com/mcp"\nheaders = { Authorization = "Bearer taskalignly_secretsecret" }\n\n[mcp_servers.gh]\ncommand = "gh-mcp"\n',
   )
   mkdirSync(join(work, '.cursor'), { recursive: true })
   writeFileSync(join(work, '.cursor', 'mcp.json'), JSON.stringify({ mcpServers: { linear: { url: 'https://mcp.linear.app/mcp' } } }))
   const { skills, mcp } = await inventory({ dir: work, server: SERVER, home, env: {} })
   assert.deepEqual(skills.grok, [{ name: 'ship', source: 'user' }])
   assert.deepEqual(mcp.grok, [
-    { name: 'tuff', transport: 'http', source: 'user', ours: true },
+    { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
     { name: 'gh', transport: 'stdio', source: 'user', ours: false },
   ])
   assert.deepEqual(mcp.cursor, [{ name: 'linear', transport: 'http', source: 'project', ours: false }])

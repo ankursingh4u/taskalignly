@@ -11,12 +11,12 @@ import { basename, dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PATH_KEYS, readFile } from './settings.js'
 
-export const LABEL = 'com.usetuff.runner'
-export const UNIT = 'tuff-runner.service'
+export const LABEL = 'com.taskalignly.runner'
+export const UNIT = 'taskalignly-runner.service'
 
 export const plistPath = (home) => join(home, 'Library', 'LaunchAgents', `${LABEL}.plist`)
 export const unitPath = (home) => join(home, '.config', 'systemd', 'user', UNIT)
-export const logPath = (home) => join(home, 'Library', 'Logs', 'tuff-runner.log')
+export const logPath = (home) => join(home, 'Library', 'Logs', 'taskalignly-runner.log')
 
 /** Exit code that means "fix the settings": the service is not restarted for it. */
 export const EX_CONFIG = 78
@@ -37,7 +37,7 @@ export function command({
 }) {
   const npx = join(dirname(node), 'npx')
   const fromNpx = script.includes(`${sep}_npx${sep}`) && existsSync(npx)
-  const args = fromNpx ? [npx, '-y', `@usetuff/runner@${version}`] : [node, script]
+  const args = fromNpx ? [npx, '-y', `@taskalignly/runner@${version}`] : [node, script]
   return [...args, '--config', config]
 }
 
@@ -85,7 +85,7 @@ ${args.map((a) => `    <string>${xml(a)}</string>`).join('\n')}
 
 export function unit({ args, home, node }) {
   return `[Unit]
-Description=Tuff runner — takes your Tuff agent's work and runs it here
+Description=Taskalignly runner — takes your Taskalignly agent's work and runs it here
 After=network-online.target
 
 [Service]
@@ -138,7 +138,7 @@ export function install({
   log,
 }) {
   if (platform !== 'darwin' && platform !== 'linux') {
-    log('Running as a service is for macOS and Linux for now. On Windows, start it in a terminal: npx -y @usetuff/runner')
+    log('Running as a service is for macOS and Linux for now. On Windows, start it in a terminal: npx -y @taskalignly/runner')
     return 1
   }
   const file = settings.file

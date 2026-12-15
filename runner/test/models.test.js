@@ -14,7 +14,7 @@ import {
   parseCodexCache,
   parseGrokModels,
 } from '../src/models.js'
-import { fakeTuff, records, runnerFor, stub, tmp, until } from './helpers.js'
+import { fakeTaskalignly, records, runnerFor, stub, tmp, until } from './helpers.js'
 
 test('a model’s name loses its control and format characters, which the server refuses', () => {
   assert.deepEqual(
@@ -225,7 +225,7 @@ test('the hello carries each CLI’s models beside it, and none for a CLI withou
 })
 
 test('the runner’s hello says the models of the CLIs it found', async (t) => {
-  const tuff = await fakeTuff()
+  const taskalignly = await fakeTaskalignly()
   const home = tmp()
   mkdirSync(join(home, '.codex'))
   writeFileSync(
@@ -234,7 +234,7 @@ test('the runner’s hello says the models of the CLIs it found', async (t) => {
   )
   const bin = tmp()
   const record = join(bin, 'record')
-  const { runner } = runnerFor(tuff, {
+  const { runner } = runnerFor(taskalignly, {
     cliPath: stub(bin, 'claude'),
     settings: { codex_path: stub(bin, 'codex', { version: 'codex-cli 0.80.0', record }) },
     env: { PATH: tmp(), HOME: home },
@@ -242,10 +242,10 @@ test('the runner’s hello says the models of the CLIs it found', async (t) => {
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  await until(() => tuff.of('/api/runner/hello').length)
-  const clis = tuff.of('/api/runner/hello')[0].body.clis
+  await until(() => taskalignly.of('/api/runner/hello').length)
+  const clis = taskalignly.of('/api/runner/hello')[0].body.clis
   assert.deepEqual(clis.find((c) => c.name === 'claude').models, CLAUDE_MODELS)
   assert.deepEqual(clis.find((c) => c.name === 'codex').models, [{ id: 'gpt-5.5', name: 'GPT-5.5' }])
   assert.deepEqual(records(record), [], 'reading Codex’s models starts no Codex')

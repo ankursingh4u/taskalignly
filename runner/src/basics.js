@@ -5,7 +5,7 @@
  * not drag the runner's approvals and prompt-building in with it.
  */
 
-export const DEFAULT_SERVER = 'https://usetuff.com'
+export const DEFAULT_SERVER = 'https://taskalignly.com'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

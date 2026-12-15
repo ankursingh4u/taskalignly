@@ -1,5 +1,5 @@
 /*
- * Tuff's remote MCP connector signs in as an agent.
+ * Taskalignly's remote MCP connector signs in as an agent.
  *
  * The OAuth page only ever made the person's own token, so a Claude Code
  * routine, a claude.ai connector or Grok connected that way worked with

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * A Tuff archive's shape, version 1.
+ * A Taskalignly archive's shape, version 1.
  * What the export writes and the import reads, in one place:
  * two copies of a format are two formats.
  *
@@ -13,7 +13,7 @@ import { z } from 'zod'
  * under it.
  */
 
-export const FORMAT = 'tuff-export'
+export const FORMAT = 'taskalignly-export'
 export const VERSION = 1
 
 /*
@@ -32,7 +32,7 @@ export const LEFT_OUT_NAMED = 200
 const REF = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 /** Every name an entry may have; anything else refuses the archive. */
 export const ENTRY_NAMES = new RegExp(
-  `^(tuff-export\\.json|people\\.json|channels\\.json|channel-files\\.ndjson|channels/${REF}\\.ndjson|` +
+  `^(taskalignly-export\\.json|people\\.json|channels\\.json|channel-files\\.ndjson|channels/${REF}\\.ndjson|` +
     `projects/${REF}/(project\\.json|tasks\\.ndjson|posts\\.ndjson|docs\\.ndjson|events\\.ndjson|messages/${REF}\\.ndjson)|files/${REF})$`,
 )
 

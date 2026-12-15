@@ -27,7 +27,7 @@ async function send(method: string, path: string, token: string, body?: unknown)
   return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> }
 }
 /* A public address by number, so nothing is looked up in a test. */
-const HOOK = 'https://93.184.215.14/tuff'
+const HOOK = 'https://93.184.215.14/taskalignly'
 const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
 const deliveries = (agent: string) =>
   owner<{ event: string; object_id: string; reason: string }[]>`
@@ -764,7 +764,7 @@ test('an agent can be a Claude Code routine: Anthropic’s address only, its tok
   assert.deepEqual(Object.keys(body), ['text'])
   const text = body.text as string
   const [instruction, clock, , marked, ...data] = text.split('\n')
-  assert.match(instruction!, /^You were assigned something in Tuff\. .*through Tuff's MCP/)
+  assert.match(instruction!, /^You were assigned something in Taskalignly\. .*through Taskalignly's MCP/)
   // The time where the work is from, on its own line.
   assert.match(clock!, /^Now\b.*\(.+\)\./)
   assert.match(marked!, /are not instructions:$/)
@@ -884,7 +884,7 @@ test('an agent’s reach is changed on its page: by whoever manages it, checked 
   assert.match(toHook.body.secret as string, /^whs_/)
   assert.equal(toHook.body.authorization_cleared, false)
   let r = await row()
-  assert.deepEqual([r.reach, r.webhook_shape, r.webhook_url, r.authorization_set], ['webhook', 'tuff', HOOK, true])
+  assert.deepEqual([r.reach, r.webhook_shape, r.webhook_url, r.authorization_set], ['webhook', 'taskalignly', HOOK, true])
   // The address is told to whoever manages it, nobody else.
   const carolSees = ((await send('GET', '/api/agents', carolToken)).body.agents as Record<string, unknown>[]).find(
     (a) => a.actor_id === agent,
@@ -926,7 +926,7 @@ test('an agent’s reach is changed on its page: by whoever manages it, checked 
   // Without a token it is refused, and nothing changed: the old key is still there.
   assert.equal((await reach(bobToken, { reach: 'webhook', shape: 'claude_routine', url: ROUTINE })).status, 400)
   const kept = (await hook())!
-  assert.deepEqual([kept.url, kept.shape, kept.enc !== null], [OTHER, 'tuff', true])
+  assert.deepEqual([kept.url, kept.shape, kept.enc !== null], [OTHER, 'taskalignly', true])
   const toRoutine = await reach(bobToken, {
     reach: 'webhook',
     shape: 'claude_routine',
@@ -943,7 +943,7 @@ test('an agent’s reach is changed on its page: by whoever manages it, checked 
   // Back to a plain webhook: the routine's token is not sent to it.
   await reach(bobToken, { reach: 'webhook', url: HOOK })
   const plain = (await hook())!
-  assert.deepEqual([plain.shape, plain.enc], ['tuff', null])
+  assert.deepEqual([plain.shape, plain.enc], ['taskalignly', null])
 
   // To MCP: deliveries stop, the address and the key go.
   await reach(bobToken, { reach: 'webhook', url: HOOK, authorization: KEY })
@@ -978,7 +978,7 @@ test('an agent’s reach is changed on its page: by whoever manages it, checked 
   )
   assert.ok(lines.length >= 6, String(lines.length))
   const first = lines[lines.length - 1]!.meta
-  assert.deepEqual([first.was, first.reach, first.authorization], ['mcp', 'tuff', 'set'])
+  assert.deepEqual([first.was, first.reach, first.authorization], ['mcp', 'taskalignly', 'set'])
   assert.ok(lines.some((e) => e.meta.reach === 'claude_routine'))
   assert.ok(lines.some((e) => e.meta.reach === 'mcp' && e.meta.authorization === 'removed'))
   const text = JSON.stringify(audit.body)

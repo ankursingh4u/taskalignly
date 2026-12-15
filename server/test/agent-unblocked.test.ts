@@ -30,7 +30,7 @@ async function send(method: string, path: string, token: string, body?: unknown)
   })
   return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> }
 }
-const HOOK = 'https://93.184.215.14/tuff'
+const HOOK = 'https://93.184.215.14/taskalignly'
 const wakes = async (agent: string, task: string) => [
   ...(await owner<{ event: string; chain: string | null; what: string | null }[]>`
     select d.event, d.payload->>'chain' as chain, d.payload->>'what' as what

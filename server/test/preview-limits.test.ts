@@ -141,7 +141,7 @@ test('a picture’s signed address has a date; past it, or unsigned by date, it 
 /* The signature as it was made before it had a date — written out again
    here rather than borrowed, so a change to it is caught. */
 function legacy(u: string): string {
-  const key = createHmac('sha256', env.jwtSecret).update('tuff:preview-picture').digest()
+  const key = createHmac('sha256', env.jwtSecret).update('taskalignly:preview-picture').digest()
   return createHmac('sha256', key).update(u).digest('base64url').slice(0, 32)
 }
 

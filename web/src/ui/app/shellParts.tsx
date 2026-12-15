@@ -141,7 +141,7 @@ export function shellParts({
   const mayConnect = me.can.includes('agent.connect')
   const mayInvite = me.can.includes('people.invite')
   /* On a workspace's own domain, the doors it keeps shut that the person's
-     role opens at usetuff.com: links there. */
+     role opens at taskalignly.com: links there. */
   const awayDoors = doorsAway(me)
   const away: { key: string; label: string; url: string; icon: IconName }[] = [
     ...(awayDoors.settings ? [{ key: 'settings', label: W.workspaceSettings, url: awayDoors.settings, icon: 'gear' as IconName }] : []),
@@ -311,7 +311,7 @@ export function shellParts({
 
   async function go(to: Destination) {
     /* A door a workspace's own domain keeps shut: the same screen at
-       usetuff.com, in a new tab. */
+       taskalignly.com, in a new tab. */
     if (to.kind === 'away') window.open(to.url, '_blank', 'noopener,noreferrer')
     /* Settings opens where the gear opens it. */
     if (to.kind === 'view')

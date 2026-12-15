@@ -27,7 +27,7 @@ export function reportsDoor(can: readonly string[]): boolean {
  * looks after its machinery (GitHub, Slack, webhooks, importing). The same
  * answers as each section's own (`data/settings.ts`, `sectionOpen`), asked
  * of `can` from `/api/me` in one place; on a workspace's own domain, it is
- * what decides whether those sections are pointed to at usetuff.com.
+ * what decides whether those sections are pointed to at taskalignly.com.
  *
  * It also let in a member the switches let both start projects and invite
  * people, for importing; importing is the owner's on the server
@@ -44,9 +44,9 @@ export function workspaceDoor(can: readonly string[]): boolean {
 
 /**
  * On a workspace's own domain, the doors the host keeps shut that the
- * person's role would open at usetuff.com.
+ * person's role would open at taskalignly.com.
  * Each is the address
- * of the same screen at usetuff.com, or null where the door is open here
+ * of the same screen at taskalignly.com, or null where the door is open here
  * or would be shut there too. Decided from the server's `can_off_host`,
  * never by the page.
  */
@@ -66,7 +66,7 @@ export function doorsAway(me: { can: readonly string[]; can_off_host?: readonly 
 
 /**
  * Inviting, where a workspace's own domain keeps it shut and the person's
- * role allows it at usetuff.com: `path` there — Members, or a project's
+ * role allows it at taskalignly.com: `path` there — Members, or a project's
  * settings for its Invite someone new. Null anywhere else.
  */
 export function inviteAway(me: { can: readonly string[]; can_off_host?: readonly string[] | undefined }, path: string): string | null {

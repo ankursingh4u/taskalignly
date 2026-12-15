@@ -17,7 +17,7 @@ export const APP: Words<typeof en.APP> = {
   checkEmail: 'Ստուգեք Ձեր էլ. փոստը։',
   backToSignIn: 'Վերադառնալ մուտքին',
   oneMoreStep: 'Եվս մեկ քայլ։',
-  signInToTuff: 'Մուտք գործեք Tuff։',
+  signInToTaskalignly: 'Մուտք գործեք Taskalignly։',
   email: 'Էլ. հասցե',
   codeOrRecovery: 'Ձեր հավելվածի կոդը կամ վերականգնման կոդ',
   forgot: 'Մոռացե՞լ եք գաղտնաբառը',

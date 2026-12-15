@@ -15,25 +15,25 @@ export const ERRORS_ID: ErrorWords = {
   exact: {
     /* A whole workspace moved. */
     'An export is already being made.': 'Ekspor sedang dibuat.',
-    'Choose the .zip Tuff made.': 'Pilih file .zip yang dibuat Tuff.',
-    'Couldn’t read that file. Choose the .zip Tuff made.': 'File tersebut tidak dapat dibaca. Pilih file .zip yang dibuat Tuff.',
+    'Choose the .zip Taskalignly made.': 'Pilih file .zip yang dibuat Taskalignly.',
+    'Couldn’t read that file. Choose the .zip Taskalignly made.': 'File tersebut tidak dapat dibaca. Pilih file .zip yang dibuat Taskalignly.',
     'Only the owner can export the workspace.': 'Hanya pemilik yang dapat mengekspor ruang kerja.',
     'Part of the archive is missing.': 'Sebagian arsip hilang.',
     'That archive is too large to import here.': 'Arsip tersebut terlalu besar untuk diimpor di sini.',
-    'That isn’t a Tuff archive.': 'Itu bukan arsip Tuff.',
+    'That isn’t a Taskalignly archive.': 'Itu bukan arsip Taskalignly.',
     'The file is still being read. Try again in a moment.': 'File masih dibaca. Coba lagi sebentar lagi.',
     'There’s nothing in that archive to import.': 'Tidak ada yang bisa diimpor dari arsip tersebut.',
     'These people were already invited.': 'Orang-orang ini sudah diundang.',
-    'This archive is from a newer version of Tuff. Update this server and try again.':
-      'Arsip ini berasal dari versi Tuff yang lebih baru. Perbarui server ini, lalu coba lagi.',
+    'This archive is from a newer version of Taskalignly. Update this server and try again.':
+      'Arsip ini berasal dari versi Taskalignly yang lebih baru. Perbarui server ini, lalu coba lagi.',
     'You can export three times a day. Try again tomorrow.': 'Anda dapat mengekspor tiga kali sehari. Coba lagi besok.',
     /* Mark all as read. */
     'One to five hundred room ids': 'Berikan 1 sampai 500 ID percakapan.',
-    'A schedule’s time is set by a person, in Tuff.': 'Waktu jadwal ditetapkan oleh orang, di Tuff.',
+    'A schedule’s time is set by a person, in Taskalignly.': 'Waktu jadwal ditetapkan oleh orang, di Taskalignly.',
     /* A workspace's own domain, and a session made on it. */
     'Passwords aren’t used here. Sign in with a code sent to your email.':
       'Kata sandi tidak digunakan di sini. Masuk dengan kode yang dikirim ke email Anda.',
-    'Open Tuff at usetuff.com to change this.': 'Buka Tuff di usetuff.com untuk mengubah ini.',
+    'Open Taskalignly at taskalignly.com to change this.': 'Buka Taskalignly di taskalignly.com untuk mengubah ini.',
     /* A project's feedback page. */
     'This page doesn’t exist.': 'Halaman ini tidak ada.',
     'This page is paused. Try again later.': 'Halaman ini dijeda. Coba lagi nanti.',
@@ -54,7 +54,7 @@ export const ERRORS_ID: ErrorWords = {
     'Use 3 to 40 lowercase letters, numbers and dashes.': 'Gunakan 3 sampai 40 huruf kecil, angka, dan tanda hubung.',
     /* Signing in, signing up and the links mail sends. */
     'Enter a code from your authenticator app.': 'Masukkan kode dari aplikasi autentikator Anda.',
-    'That didn’t send. Write to hello@usetuff.com.': 'Tidak terkirim. Kirim email ke hello@usetuff.com.',
+    'That didn’t send. Write to hello@taskalignly.com.': 'Tidak terkirim. Kirim email ke hello@taskalignly.com.',
     'Connected tools can’t import.': 'Alat yang terhubung tidak dapat mengimpor.',
     'That doesn’t look like a Linear API key.': 'Itu tidak tampak seperti kunci API Linear.',
     'Linear didn’t accept that key.': 'Linear tidak menerima kunci itu.',
@@ -152,8 +152,8 @@ export const ERRORS_ID: ErrorWords = {
     /* Account: the name, the password, the address, the second factor, the data. */
     'Enter your name.': 'Masukkan nama Anda.',
     'Connected tools can’t change your password.': 'Alat yang terhubung tidak dapat mengubah kata sandi Anda.',
-    'You can only manage your calendar link from Tuff itself, signed in.':
-      'Tautan kalender hanya dapat dikelola dari Tuff sendiri, dalam keadaan masuk.',
+    'You can only manage your calendar link from Taskalignly itself, signed in.':
+      'Tautan kalender hanya dapat dikelola dari Taskalignly sendiri, dalam keadaan masuk.',
     'Fill in both passwords.': 'Isi kedua kata sandi.',
     'Use at least 12 characters.': 'Gunakan setidaknya 12 karakter.',
     'Your account doesn’t have a password yet.': 'Akun Anda belum memiliki kata sandi.',
@@ -198,10 +198,10 @@ export const ERRORS_ID: ErrorWords = {
     'You are no longer in this workspace.': 'Anda sudah tidak ada di ruang kerja ini.',
     'Connected tools can’t change how you sign in.': 'Alat yang terhubung tidak dapat mengubah cara Anda masuk.',
     'This sign-in method isn’t set up.': 'Metode masuk ini belum disiapkan.',
-    'Only the Tuff app can do this.': 'Hanya aplikasi Tuff yang dapat melakukan ini.',
+    'Only the Taskalignly app can do this.': 'Hanya aplikasi Taskalignly yang dapat melakukan ini.',
     'Start again.': 'Mulai lagi.',
     'This took too long. Try again.': 'Terlalu lama. Coba lagi.',
-    'That account already signs in to another Tuff account.': 'Akun itu sudah dipakai untuk masuk ke akun Tuff lain.',
+    'That account already signs in to another Taskalignly account.': 'Akun itu sudah dipakai untuk masuk ke akun Taskalignly lain.',
     'This is how you sign in. Set a password before removing it.': 'Ini cara Anda masuk. Buat kata sandi sebelum menghapusnya.',
     'Enter a valid email address.': 'Masukkan alamat email yang valid.',
     'That’s already your email address.': 'Itu sudah alamat email Anda.',
@@ -313,31 +313,31 @@ export const ERRORS_ID: ErrorWords = {
     'Slack isn’t set up on this server.': 'Slack belum disiapkan di server ini.',
     'That link has run out. Connect Slack again.': 'Tautan itu sudah kedaluwarsa. Hubungkan Slack lagi.',
     'Slack didn’t confirm it. Try again.': 'Slack tidak mengonfirmasinya. Coba lagi.',
-    'That Slack workspace is connected to another Tuff workspace.': 'Ruang kerja Slack itu terhubung ke ruang kerja Tuff lain.',
+    'That Slack workspace is connected to another Taskalignly workspace.': 'Ruang kerja Slack itu terhubung ke ruang kerja Taskalignly lain.',
     'Slack didn’t answer. Try again in a moment.': 'Slack tidak merespons. Coba lagi sebentar lagi.',
     'Connect Slack in the workspace’s settings first.': 'Hubungkan Slack di pengaturan ruang kerja terlebih dahulu.',
-    'Slack stopped accepting Tuff. The owner connects it again in Settings.':
-      'Slack berhenti menerima Tuff. Pemilik perlu menghubungkannya lagi di Pengaturan.',
-    'Tuff can’t post in that channel. In a private channel, add the app first.':
-      'Tuff tidak dapat memposting di saluran itu. Di saluran pribadi, tambahkan aplikasinya terlebih dahulu.',
+    'Slack stopped accepting Taskalignly. The owner connects it again in Settings.':
+      'Slack berhenti menerima Taskalignly. Pemilik perlu menghubungkannya lagi di Pengaturan.',
+    'Taskalignly can’t post in that channel. In a private channel, add the app first.':
+      'Taskalignly tidak dapat memposting di saluran itu. Di saluran pribadi, tambahkan aplikasinya terlebih dahulu.',
     'GitHub isn’t set up on this server.': 'GitHub belum disiapkan di server ini.',
     'That link has run out. Connect GitHub again.': 'Tautan itu sudah kedaluwarsa. Hubungkan GitHub lagi.',
     'That installation isn’t one this workspace started.': 'Instalasi itu tidak dimulai dari ruang kerja ini.',
     'That GitHub account is connected to another workspace.': 'Akun GitHub itu terhubung ke ruang kerja lain.',
     'Connect GitHub in the workspace’s settings first.': 'Hubungkan GitHub di pengaturan ruang kerja terlebih dahulu.',
-    'The Tuff app can’t see that repository.': 'Aplikasi Tuff tidak dapat melihat repositori itu.',
+    'The Taskalignly app can’t see that repository.': 'Aplikasi Taskalignly tidak dapat melihat repositori itu.',
     'Type the repository’s full name to confirm: it’s public, and so will everything synced to it be.':
       'Ketik nama lengkap repositori untuk mengonfirmasi: repositori ini publik, begitu juga semua yang disinkronkan ke sana.',
     'GitHub didn’t confirm it. Try again.': 'GitHub tidak mengonfirmasinya. Coba lagi.',
     'That GitHub account is linked to somebody else.': 'Akun GitHub itu tertaut ke orang lain.',
-    'Connect your own GitHub in Account settings first, so Tuff can see this installation is yours.':
-      'Hubungkan akun GitHub Anda sendiri di pengaturan Akun terlebih dahulu, agar Tuff dapat melihat bahwa instalasi ini milik Anda.',
+    'Connect your own GitHub in Account settings first, so Taskalignly can see this installation is yours.':
+      'Hubungkan akun GitHub Anda sendiri di pengaturan Akun terlebih dahulu, agar Taskalignly dapat melihat bahwa instalasi ini milik Anda.',
     'Connect your own GitHub with access to that repository to link it.':
       'Hubungkan akun GitHub Anda sendiri yang memiliki akses ke repositori itu untuk menautkannya.',
     'Waiting for GitHub. Try again in a moment.': 'Menunggu GitHub. Coba lagi sebentar lagi.',
     /* `http/pullMerge.ts`: Approve & merge on a task's pull request. */
     'Only you can merge, signed in here.': 'Hanya Anda yang dapat melakukan merge, saat masuk di sini.',
-    'Connect your GitHub to merge from Tuff.': 'Hubungkan akun GitHub Anda untuk melakukan merge dari Tuff.',
+    'Connect your GitHub to merge from Taskalignly.': 'Hubungkan akun GitHub Anda untuk melakukan merge dari Taskalignly.',
     'Say merge: true, a method (squash, merge or rebase) and the head commit.':
       'Sebutkan merge: true, metodenya (squash, merge, atau rebase), dan commit head-nya.',
     'This can’t be merged now.': 'Ini tidak dapat di-merge sekarang.',
@@ -372,7 +372,7 @@ export const ERRORS_ID: ErrorWords = {
       'Pilih GitLab atau Gitea, lalu masukkan alamat repositori dan token akses.',
     'That isn’t a repository address. Use one like https://gitlab.com/group/project.':
       'Itu bukan alamat repositori. Gunakan alamat seperti https://gitlab.com/group/project.',
-    'Tuff can’t reach addresses on a private network from here.': 'Tuff tidak dapat menjangkau alamat di jaringan pribadi dari sini.',
+    'Taskalignly can’t reach addresses on a private network from here.': 'Taskalignly tidak dapat menjangkau alamat di jaringan pribadi dari sini.',
     'Use an https address.': 'Gunakan alamat https.',
     'Couldn’t reach that server. Check the address and try again.': 'Tidak dapat menjangkau server itu. Periksa alamatnya dan coba lagi.',
     'That token wasn’t accepted.': 'Token itu tidak diterima.',
@@ -594,21 +594,21 @@ export const ERRORS_ID: ErrorWords = {
     'This server is set up for another email. Use the one in OWNER_EMAIL.':
       'Server ini disiapkan untuk email lain. Gunakan email di OWNER_EMAIL.',
     'That’s the development account. Use your own email.': 'Itu akun pengembangan. Gunakan email Anda sendiri.',
-    'Write the sender as tuff@example.com or Tuff <tuff@example.com>.':
-      'Tulis pengirim sebagai tuff@example.com atau Tuff <tuff@example.com>.',
+    'Write the sender as taskalignly@example.com or Taskalignly <taskalignly@example.com>.':
+      'Tulis pengirim sebagai taskalignly@example.com atau Taskalignly <taskalignly@example.com>.',
     'That isn’t a Resend API key.': 'Itu bukan kunci API Resend.',
     'Write the server as smtp.example.com, without smtp:// or a port.': 'Tulis server sebagai smtp.example.com, tanpa smtp:// atau port.',
     'Use port 465, 587, 25 or 2525.': 'Gunakan port 465, 587, 25, atau 2525.',
-    'Without TLS, Tuff only sends through a server on this machine or its own network, with no user or password.':
-      'Tanpa TLS, Tuff hanya mengirim lewat server di mesin ini atau di jaringannya sendiri, tanpa nama pengguna atau kata sandi.',
+    'Without TLS, Taskalignly only sends through a server on this machine or its own network, with no user or password.':
+      'Tanpa TLS, Taskalignly hanya mengirim lewat server di mesin ini atau di jaringannya sendiri, tanpa nama pengguna atau kata sandi.',
     'Mail is set by the server’s environment. Change SMTP_URL or RESEND_API_KEY there.':
       'Email diatur oleh lingkungan server. Ubah SMTP_URL atau RESEND_API_KEY di sana.',
     'Enter the password. It’s asked again when the server or the user changes.':
       'Masukkan kata sandi. Kata sandi diminta lagi saat server atau penggunanya berubah.',
     'Enter the API key.': 'Masukkan kunci API.',
     'Couldn’t find that server. Check its name.': 'Tidak dapat menemukan server itu. Periksa namanya.',
-    'That server is on a private network. Tuff sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
-      'Server itu ada di jaringan pribadi. Tuff hanya mengirim ke server email publik, kecuali SMTP_ALLOW_PRIVATE=1 diatur di server.',
+    'That server is on a private network. Taskalignly sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
+      'Server itu ada di jaringan pribadi. Taskalignly hanya mengirim ke server email publik, kecuali SMTP_ALLOW_PRIVATE=1 diatur di server.',
     'Not allowed.': 'Tidak diizinkan.',
     /* Read only, and a project's AI budget. */
     'Only whoever connected this agent can give it full access.':

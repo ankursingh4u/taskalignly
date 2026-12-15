@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "tuff": {
+    "taskalignly": {
       "type": "http",
-      "url": "https://usetuff.com/mcp"
+      "url": "https://taskalignly.com/mcp"
     }
   }
 }

@@ -71,7 +71,7 @@ const HELLO = {
   skills: { claude: [{ name: 'code-review', source: 'user' }], codex: [{ name: 'deploy', source: 'project' }] },
   mcp: {
     claude: [
-      { name: 'tuff', transport: 'http', source: 'user', ours: true },
+      { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
       { name: 'github', transport: 'stdio', source: 'project', ours: false },
     ],
   },
@@ -320,7 +320,7 @@ test('Runtime: the model is picked from what its CLI offers, Other… takes an i
   await expect(shown.locator('[data-agent-model-shown]')).toHaveText('GPT-5.5')
 })
 
-test('Capabilities lists the skills and MCP servers its runner said, and marks Tuff’s own', async ({ page }) => {
+test('Capabilities lists the skills and MCP servers its runner said, and marks Taskalignly’s own', async ({ page }) => {
   await login(page)
   await page.locator('aside [data-project]').first().waitFor({ timeout: 30_000 })
   const a = await connect(page, 'runner')
@@ -331,7 +331,7 @@ test('Capabilities lists the skills and MCP servers its runner said, and marks T
   await expect(caps.locator('[data-agent-capabilities-cli="claude"] [data-agent-skill="code-review"]')).toContainText('user')
   /* Only the CLI this agent runs: Codex's skills are Codex's, not this agent's. */
   await expect(caps.locator('[data-agent-capabilities-cli="codex"]')).toHaveCount(0)
-  await expect(caps.locator('[data-agent-mcp="tuff"] [data-agent-mcp-ours]')).toHaveText('Turned off for runs: it is this Tuff')
+  await expect(caps.locator('[data-agent-mcp="taskalignly"] [data-agent-mcp-ours]')).toHaveText('Turned off for runs: it is this Taskalignly')
   await expect(caps.locator('[data-agent-mcp="github"] [data-agent-mcp-ours]')).toHaveCount(0)
 })
 

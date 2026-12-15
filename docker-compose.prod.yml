@@ -1,11 +1,11 @@
-# Tuff on one machine: Postgres, the app, the worker, and Caddy for TLS.
+# Taskalignly on one machine: Postgres, the app, the worker, and Caddy for TLS.
 #
-#   scripts/setup.sh tuff.example.com    # writes .env, once
+#   scripts/setup.sh taskalignly.example.com    # writes .env, once
 #   docker compose up -d                 # .env names this file
 #   scripts/update.sh                    # a newer release, later
 #
-# The app and the worker run the released image, `ghcr.io/usetuff/tuff`, at
-# the version `.env` pins (`TUFF_VERSION`). To build it from this checkout
+# The app and the worker run the released image, `ghcr.io/taskalignly/taskalignly`, at
+# the version `.env` pins (`TASKALIGNLY_VERSION`). To build it from this checkout
 # instead, add `docker-compose.build.yml` — that file says how.
 #
 # Behind a Traefik that already holds 80 and 443, add
@@ -87,9 +87,9 @@ services:
   #
   # A pinned release, never `latest`: what runs changes when somebody
   # decides it should (`scripts/update.sh`), not when the image is next
-  # pulled. `TUFF_IMAGE` is for a registry of your own that mirrors it.
+  # pulled. `TASKALIGNLY_IMAGE` is for a registry of your own that mirrors it.
   app:
-    image: ${TUFF_IMAGE:-ghcr.io/usetuff/tuff}:${TUFF_VERSION:?set TUFF_VERSION in .env (scripts/setup.sh writes it), e.g. TUFF_VERSION=1.0.0}
+    image: ${TASKALIGNLY_IMAGE:-ghcr.io/taskalignly/taskalignly}:${TASKALIGNLY_VERSION:?set TASKALIGNLY_VERSION in .env (scripts/setup.sh writes it), e.g. TASKALIGNLY_VERSION=1.0.0}
     restart: unless-stopped
     env_file: *env-file
     environment:
@@ -133,7 +133,7 @@ services:
   # checks. It is also what makes a deletion true: the clear-out is where
   # deleted rows actually go.
   worker:
-    image: ${TUFF_IMAGE:-ghcr.io/usetuff/tuff}:${TUFF_VERSION:?set TUFF_VERSION in .env (scripts/setup.sh writes it), e.g. TUFF_VERSION=1.0.0}
+    image: ${TASKALIGNLY_IMAGE:-ghcr.io/taskalignly/taskalignly}:${TASKALIGNLY_VERSION:?set TASKALIGNLY_VERSION in .env (scripts/setup.sh writes it), e.g. TASKALIGNLY_VERSION=1.0.0}
     restart: unless-stopped
     command: ['node', '--conditions=compiled', 'server/dist/worker.js']
     env_file: *env-file

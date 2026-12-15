@@ -8,26 +8,26 @@ import { configPath, load, parseFlags, SettingsError } from './settings.js'
 
 export const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 
-export const HELP = `Tuff runner ${VERSION} — waits for work given to your Tuff agent and starts
+export const HELP = `Taskalignly runner ${VERSION} — waits for work given to your Taskalignly agent and starts
 a fresh Claude Code, Codex, Grok Build, Cursor, Antigravity or OpenCode
 process on this machine for each piece.
 
-  TUFF_TOKEN=tok_… npx -y @usetuff/runner
-  TUFF_TOKEN=tok_… npx -y @usetuff/runner install
+  TASKALIGNLY_TOKEN=tok_… npx -y @taskalignly/runner
+  TASKALIGNLY_TOKEN=tok_… npx -y @taskalignly/runner install
 
-  tuff-runner [settings]            run in this terminal
-  tuff-runner install [settings]    run at every sign-in (macOS, Linux)
-  tuff-runner uninstall             stop running at sign-in
-  tuff-runner release               let runs start again in a folder an earlier
+  taskalignly-runner [settings]            run in this terminal
+  taskalignly-runner install [settings]    run at every sign-in (macOS, Linux)
+  taskalignly-runner uninstall             stop running at sign-in
+  taskalignly-runner release               let runs start again in a folder an earlier
                                     careful run changed, once you have checked it
 
 Settings (flags win over ${configPath('~').replace(homedir(), '~')}):
-  --token <token>       the agent's token — better in TUFF_TOKEN, off the command line
-  --server <address>    default https://usetuff.com
+  --token <token>       the agent's token — better in TASKALIGNLY_TOKEN, off the command line
+  --server <address>    default https://taskalignly.com
   --cli claude|codex|grok|cursor|opencode|agy  default claude
   --dir <folder>        where the agent works; default this folder
   --max <n>             runs at once, 1 to 8; default 8, and the agent's
-                        "How many at once" in Tuff caps it too
+                        "How many at once" in Taskalignly caps it too
   --preset careful      edits accepted, everything else asks (the default)
   --claude-path <path>  this copy of Claude Code, not the one found
   --codex-path <path>   this copy of Codex, not the one found
@@ -41,17 +41,17 @@ Only in the settings file:
   "preset": "trusted"   no questions at all — for a machine you are willing
                         to have the agent act freely on
   "send_output": true   send every thought and text whole, and each tool's
-                        output, to Tuff, cut to 4 KB
+                        output, to Taskalignly, cut to 4 KB
   "isolate_mcp": false  under trusted, let a run load your own MCP servers too
 `
 
 /** Said when the token came on the command line, where `ps` and the shell's history keep it. */
 export const TOKEN_HINT =
-  'The token on the command line can be read by other programs here and stays in your shell history. Next time set TUFF_TOKEN instead, or run install once, which keeps it in a file only you can read.'
+  'The token on the command line can be read by other programs here and stays in your shell history. Next time set TASKALIGNLY_TOKEN instead, or run install once, which keeps it in a file only you can read.'
 
 /**
  * Run the command. Answers the exit code; the runner itself resolves it
- * when it is stopped with Ctrl-C or refused by Tuff.
+ * when it is stopped with Ctrl-C or refused by Taskalignly.
  */
 export async function main(args, { env = process.env, log = (l) => console.log(l), cwd = process.cwd(), deps = {}, onRunner } = {}) {
   let parsed
@@ -73,7 +73,7 @@ export async function main(args, { env = process.env, log = (l) => console.log(l
   const home = env.HOME || homedir()
   const cmd = positionals[0] ?? 'run'
   if (positionals.length > 1 || !['run', 'install', 'uninstall', 'release'].includes(cmd)) {
-    log(`Unknown command: ${positionals.join(' ')}. See tuff-runner --help.`)
+    log(`Unknown command: ${positionals.join(' ')}. See taskalignly-runner --help.`)
     return 2
   }
   if (cmd === 'uninstall') return uninstall({ home, log, ...deps.service })

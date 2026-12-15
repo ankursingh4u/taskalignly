@@ -4,10 +4,10 @@
 
 Please report a vulnerability privately, not in a public issue:
 
-- **On GitHub:** open [Report a vulnerability](https://github.com/usetuff/tuff/security/advisories/new)
+- **On GitHub:** open [Report a vulnerability](https://github.com/taskalignly/taskalignly/security/advisories/new)
   (the **Security** tab of this repository → **Report a vulnerability**). Only the
   maintainers can see it.
-- **By email:** hello@usetuff.com.
+- **By email:** hello@taskalignly.com.
 
 Tell us what you found, how to reproduce it, and what someone could do with it.
 You'll hear back within a week, and we'll keep you posted until it's fixed. If
@@ -15,7 +15,7 @@ you'd like credit in the advisory, say how you'd like to be named.
 
 ## How a fix comes out
 
-The same code runs [usetuff.com](https://usetuff.com), so a fix goes live there
+The same code runs [taskalignly.com](https://taskalignly.com), so a fix goes live there
 first and then comes here, in a new release. Its commit and its changelog entry
 say what was fixed, not how to exploit it. Once the release is out, we publish a
 GitHub security advisory for it.

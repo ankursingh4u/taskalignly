@@ -81,7 +81,7 @@ export const machineName = () => hostname().split('.')[0] || 'this machine'
 
 /**
  * Build a runner on checked settings. `start()` resolves with the exit code
- * when it ends — 0 after `shutdown()`, 78 when Tuff refuses the token.
+ * when it ends — 0 after `shutdown()`, 78 when Taskalignly refuses the token.
  */
 export function createRunner(settings, deps = {}) {
   const {
@@ -275,7 +275,7 @@ export function createRunner(settings, deps = {}) {
         ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Object.fromEntries(Object.entries(x).filter(([c]) => knows(c)))]))
         : v
     /* Which runs take a message now, and the messages their CLIs took
-       since the last hello Tuff answered — "A message while it works". A
+       since the last hello Taskalignly answered — "A message while it works". A
        server from before them is said hello to without (`older`). */
     const took = [...runs.values()].flatMap((r) => r.took?.() ?? []).slice(0, 50)
     const body = () => ({
@@ -311,7 +311,7 @@ export function createRunner(settings, deps = {}) {
         asking.catch(() => {}).finally(() => helloing.delete(asking))
         res = await asking
       }
-      if (res.status >= 400) throw new Error(`Tuff answered ${res.status}`)
+      if (res.status >= 400) throw new Error(`Taskalignly answered ${res.status}`)
       if (helloFailing) log('Back on air.')
       helloFailing = false
       if (!onAir) {
@@ -332,7 +332,7 @@ export function createRunner(settings, deps = {}) {
       }
       /* Messages handed to a run that takes them: each written to its CLI
          once (`give`), as data; one for a run not here, or one it can no
-         longer take, is left — Tuff queues it when the run finishes. */
+         longer take, is left — Taskalignly queues it when the run finishes. */
       for (const m of Array.isArray(res.body?.messages) ? res.body.messages.slice(0, 20) : []) {
         if (!m || typeof m !== 'object' || !isUuid(m.run_id)) continue
         runs.get(m.run_id)?.give?.(m)
@@ -405,9 +405,9 @@ export function createRunner(settings, deps = {}) {
       }
       claims.delete(c)
       if (closing) return
-      // Tuff holds at most eight claims open for one agent: a ninth is
+      // Taskalignly holds at most eight claims open for one agent: a ninth is
       // told to wait. That is another runner on the same token, not a
-      // fault — said once, and waited out at Tuff's pace.
+      // fault — said once, and waited out at Taskalignly's pace.
       if (res.status === 429) {
         if (!crowded) log("Another runner is already taking this agent's work. Run one runner per agent.")
         crowded = true
@@ -418,7 +418,7 @@ export function createRunner(settings, deps = {}) {
       crowded = false
       if (res.status !== 200 && res.status !== 204) {
         const wait = backoff(failures++)
-        log(`Tuff answered ${res.status}. Trying again in ${Math.ceil(wait / 1000)} s.`)
+        log(`Taskalignly answered ${res.status}. Trying again in ${Math.ceil(wait / 1000)} s.`)
         await nap(wait)
         continue
       }
@@ -430,7 +430,7 @@ export function createRunner(settings, deps = {}) {
         continue
       }
       if (!isUuid(run.id)) {
-        log('Tuff sent a run without a proper id; it was left alone.')
+        log('Taskalignly sent a run without a proper id; it was left alone.')
         continue
       }
       if (runs.has(run.id)) continue
@@ -475,11 +475,11 @@ export function createRunner(settings, deps = {}) {
   }
 
   /*
-   * Tuff told the runner is gone, so the agent's page reads Not connected
+   * Taskalignly told the runner is gone, so the agent's page reads Not connected
    * and its dot goes grey now rather than in ninety seconds and five
    * minutes. Once, after the hellos on their way, and never holding the
    * exit longer than `byeTimeout`; nothing it answers matters. Not for a
-   * token Tuff refused — it would be refused again.
+   * token Taskalignly refused — it would be refused again.
    */
   async function bye() {
     if (exitCode !== 0) return
@@ -537,7 +537,7 @@ export function createRunner(settings, deps = {}) {
   }
 
   async function start() {
-    log(`Tuff runner ${version} · ${machine} · ${settings.server}`)
+    log(`Taskalignly runner ${version} · ${machine} · ${settings.server}`)
     log(
       `Working in ${settings.dir} · ${settings.preset}${settings.send_output ? ' · sending tool output' : ''}${settings.max > 1 ? ` · up to ${settings.max} at once` : ''}`,
     )

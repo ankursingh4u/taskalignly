@@ -25,7 +25,7 @@ async function send(method: string, path: string, token: string, body?: unknown)
   })
   return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> }
 }
-const HOOK = 'https://93.184.215.14/tuff'
+const HOOK = 'https://93.184.215.14/taskalignly'
 const deliveries = (agent: string) =>
   owner<{ event: string; object_id: string; chain: string | null }[]>`
     select d.event, d.payload->>'object_id' as object_id, d.payload->>'chain' as chain

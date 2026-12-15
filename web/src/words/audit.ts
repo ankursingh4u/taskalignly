@@ -43,10 +43,10 @@ export const AUDIT = say('audit', 'AUDIT', {
   /* The whole workspace out, and an archive in. */
   exported: (who: string) => `${who} exported the workspace`,
   exportDownloaded: (who: string) => `${who} downloaded the workspace’s export`,
-  imported: (who: string, from: string) => (from ? `${who} imported a Tuff export of ${from}` : `${who} imported a Tuff export`),
+  imported: (who: string, from: string) => (from ? `${who} imported a Taskalignly export of ${from}` : `${who} imported a Taskalignly export`),
   connected: (who: string, what: string) => `${who} connected ${what}`,
   disconnected: (who: string, what: string) => `${who} disconnected ${what}`,
-  /* Tuff's connector signed in as an agent. */
+  /* Taskalignly's connector signed in as an agent. */
   linkedAs: (who: string, client: string, agent: string) => `${who} connected ${client} as ${agent}`,
   unlinkedFrom: (who: string, client: string, agent: string) => `${who} disconnected ${client} from ${agent}`,
   /* Work brought across from another product. */

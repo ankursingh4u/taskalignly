@@ -2,7 +2,7 @@
  * Stop reaches an agent without a runner — the rest of,
  *
  * A run's Stop ends a process the runner started. An agent connected
- * through MCP or a webhook has no process of Tuff's to end, so Stop is a
+ * through MCP or a webhook has no process of Taskalignly's to end, so Stop is a
  * word it reads where it already reads — the answer to `set_status`, its
  * `my_tasks`, the task — and `agent.stopped` sent to its webhook.
  *
@@ -160,7 +160,7 @@ begin
                               'stopped_at', v_at)
     from agent g
     join webhook w on w.agent_id = g.actor_id and w.workspace_id = g.workspace_id
-      and w.enabled and w.deleted_at is null and w.shape = 'tuff'
+      and w.enabled and w.deleted_at is null and w.shape = 'taskalignly'
     where g.actor_id = p_agent and g.workspace_id = ws and g.deleted_at is null and g.reach = 'webhook'
     returning 1
   )

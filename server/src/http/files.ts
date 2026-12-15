@@ -2138,7 +2138,7 @@ files.get('/files/:id/url', async (c) => {
  * (`prompt.ts`), and a page of its own (`docHtml.ts`). Whoever may read the
  * document may download it, a token too: the row is read under the
  * reader's own policies, so one they cannot read is not there. Each
- * picture and file in it goes out as its address in Tuff, which lasts and
+ * picture and file in it goes out as its address in Taskalignly, which lasts and
  * opens only for whoever may see it — never a signed link, which dies in
  * an hour and, handed on in a file, opens for anybody until it does. The
  * page carries its pictures' bytes as well, so it is whole on its own.
@@ -2181,13 +2181,13 @@ async function pageOf(
        is a page, and a page can carry a script. */
     const type = sniff(bytes)
     if (!/^image\/(png|jpeg|gif|webp)$/.test(type)) continue
-    srcs.set(r.id, `data:${type};base64,tuff-picture-${nonce}-${letters.length}`)
+    srcs.set(r.id, `data:${type};base64,taskalignly-picture-${nonce}-${letters.length}`)
     letters.push(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64'))
   }
   const shown = (fileId: string): Shown | null => (rows.has(fileId) ? { href: address(fileId), src: srcs.get(fileId) ?? null } : null)
   const page = docHtml({ title: f.name, facts: [f.author_name, `version ${f.version}`], body: f.body, shown, lang })
   /* Words and pictures' letters in turn: split on the mark, every odd piece is a picture's number. */
-  const pieces = page.split(new RegExp(`tuff-picture-${nonce}-(\\d+)`)).map((p, i) => (i % 2 ? letters[Number(p)]! : p))
+  const pieces = page.split(new RegExp(`taskalignly-picture-${nonce}-(\\d+)`)).map((p, i) => (i % 2 ? letters[Number(p)]! : p))
   letters.length = 0
   const encoder = new TextEncoder()
   let at = 0

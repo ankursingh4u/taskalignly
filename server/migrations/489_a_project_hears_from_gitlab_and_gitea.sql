@@ -38,7 +38,7 @@ create table forge_link (
   web_url text not null check (web_url ~ '^https?://' and length(web_url) <= 600),
   private boolean not null,
   default_branch text check (default_branch is null or length(default_branch) <= 255),
-  /* The webhook Tuff added there, to take it off again. */
+  /* The webhook Taskalignly added there, to take it off again. */
   hook_id bigint,
   token_enc text,
   secret_enc text,

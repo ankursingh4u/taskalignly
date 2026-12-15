@@ -19,7 +19,7 @@
 import { request } from 'node:http'
 
 /* A pipe the runner made for a run (`runRoom`), and nothing else this connects to. */
-const PIPE = /^\\\\\.\\pipe\\tuff-run-[0-9a-f]{48}$/
+const PIPE = /^\\\\\.\\pipe\\taskalignly-run-[0-9a-f]{48}$/
 /* As much of Claude Code's JSON as the room reads (`MOST` in `guard.js`), and one byte to know it was more. */
 const MOST = 4 * 1024 * 1024 + 1
 
@@ -30,7 +30,7 @@ function ask(pipe, path, body, type, ms) {
         socketPath: pipe,
         method: 'POST',
         path,
-        headers: { host: 'tuff-runner', 'content-type': type, 'content-length': body.length },
+        headers: { host: 'taskalignly-runner', 'content-type': type, 'content-length': body.length },
         timeout: ms,
       },
       (res) => {
@@ -60,11 +60,11 @@ function guard(pipe) {
     process.exit(2)
   }
   /* Anything that throws is a refusal, never a crash Claude Code would let the call through on. */
-  process.on('uncaughtException', () => refuse('Refused by the Tuff runner: its guard did not answer, so this call could not be checked.'))
-  process.on('unhandledRejection', () => refuse('Refused by the Tuff runner: its guard did not answer, so this call could not be checked.'))
+  process.on('uncaughtException', () => refuse('Refused by the Taskalignly runner: its guard did not answer, so this call could not be checked.'))
+  process.on('unhandledRejection', () => refuse('Refused by the Taskalignly runner: its guard did not answer, so this call could not be checked.'))
   /* Eight seconds in all, inside Claude Code's ten. */
-  setTimeout(() => refuse('Refused by the Tuff runner: its guard did not answer, so this call could not be checked.'), 8000).unref()
-  if (!PIPE.test(pipe ?? '')) return refuse('Refused by the Tuff runner: its guard could not be found, so this call could not be checked.')
+  setTimeout(() => refuse('Refused by the Taskalignly runner: its guard did not answer, so this call could not be checked.'), 8000).unref()
+  if (!PIPE.test(pipe ?? '')) return refuse('Refused by the Taskalignly runner: its guard could not be found, so this call could not be checked.')
   const chunks = []
   let size = 0
   process.stdin.on('data', (d) => {
@@ -72,16 +72,16 @@ function guard(pipe) {
     size += d.length
     chunks.push(d)
   })
-  process.stdin.on('error', () => refuse('Refused by the Tuff runner: the command could not be read.'))
+  process.stdin.on('error', () => refuse('Refused by the Taskalignly runner: the command could not be read.'))
   process.stdin.on('end', () => {
     const body = size > MOST ? Buffer.from('') : Buffer.concat(chunks)
     ask(pipe, '/guard', body, 'application/json', 7500).then(
       (a) => {
         if (a === 'allow') process.exit(0)
         if (a.startsWith('deny ')) refuse(a.slice(5))
-        refuse('Refused by the Tuff runner: its guard gave an answer that could not be read.')
+        refuse('Refused by the Taskalignly runner: its guard gave an answer that could not be read.')
       },
-      () => refuse('Refused by the Tuff runner: its guard did not answer, so this call could not be checked.'),
+      () => refuse('Refused by the Taskalignly runner: its guard did not answer, so this call could not be checked.'),
     )
   })
 }
@@ -91,7 +91,7 @@ function upload(pipe, words) {
     process.stderr.write(`${line}\n`)
     process.exit(1)
   }
-  if (!PIPE.test(pipe ?? '')) return fail('No upload here: this is for a run Tuff’s runner started. Use upload_file instead.')
+  if (!PIPE.test(pipe ?? '')) return fail('No upload here: this is for a run Taskalignly’s runner started. Use upload_file instead.')
   const form = new URLSearchParams()
   form.append('cwd', process.cwd())
   for (const w of words) form.append('arg', w)
@@ -101,9 +101,9 @@ function upload(pipe, words) {
         process.stdout.write(`${a.slice(3)}\n`)
         process.exit(0)
       }
-      fail(a.startsWith('no ') ? a.slice(3) : 'The Tuff runner gave an answer that could not be read.')
+      fail(a.startsWith('no ') ? a.slice(3) : 'The Taskalignly runner gave an answer that could not be read.')
     },
-    () => fail('Could not reach the Tuff runner for this run. If commands here have no network, use upload_file instead.'),
+    () => fail('Could not reach the Taskalignly runner for this run. If commands here have no network, use upload_file instead.'),
   )
 }
 

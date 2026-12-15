@@ -1,4 +1,4 @@
-# Tuff tried on this computer: Postgres, the app and the worker, at
+# Taskalignly tried on this computer: Postgres, the app and the worker, at
 # http://localhost:<port> — no Caddy, no TLS, no domain.
 #
 #   scripts/setup.sh --try     # writes .env.try, starts this, opens the browser
@@ -27,13 +27,13 @@ x-roles: &roles
   STORAGE_DIR: /data/storage
   WEB_DIR: /app/web/dist
 
-# The release's image, pulled; or this checkout, built (`TUFF_TRY_PULL=build`,
+# The release's image, pulled; or this checkout, built (`TASKALIGNLY_TRY_PULL=build`,
 # which scripts/try.sh sets when there is no image to pull). An image name of
-# its own when built (`tuff:try-<six>`, per checkout), so a real install's
-# `tuff:source` and another folder's try install are never replaced.
+# its own when built (`taskalignly:try-<six>`, per checkout), so a real install's
+# `taskalignly:source` and another folder's try install are never replaced.
 x-image: &image
-  image: ${TUFF_TRY_IMAGE:?run scripts/setup.sh --try}
-  pull_policy: ${TUFF_TRY_PULL:-build}
+  image: ${TASKALIGNLY_TRY_IMAGE:?run scripts/setup.sh --try}
+  pull_policy: ${TASKALIGNLY_TRY_PULL:-build}
   build:
     context: .
     args:
@@ -88,7 +88,7 @@ services:
 volumes:
   pgdata:
     labels:
-      tuff.try.root: ${TRY_ROOT:?run scripts/setup.sh --try}
+      taskalignly.try.root: ${TRY_ROOT:?run scripts/setup.sh --try}
   uploads:
     labels:
-      tuff.try.root: ${TRY_ROOT:?run scripts/setup.sh --try}
+      taskalignly.try.root: ${TRY_ROOT:?run scripts/setup.sh --try}

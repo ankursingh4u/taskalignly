@@ -1,4 +1,4 @@
-# Running Tuff on your own server
+# Running Taskalignly on your own server
 
 The README has the short version. This is everything else: each setting,
 versions and updates, building from source, checking the image's
@@ -11,7 +11,7 @@ line, push notifications, and signing in with other accounts.
 scripts/setup.sh --try
 ```
 
-This is Tuff for one computer, to see what it is before you set up a
+This is Taskalignly for one computer, to see what it is before you set up a
 server. It needs Docker, `openssl` and `curl`, and:
 
 1. finds a free port from 8080 up — one where nothing answers on
@@ -28,13 +28,13 @@ server. It needs Docker, `openssl` and `curl`, and:
 | | |
 | --- | --- |
 | Run it again | `scripts/setup.sh --try` starts the same install, with its data and its port. |
-| Stop it | `docker compose -p tuff-try-<six> -f docker-compose.try.yml --env-file .env.try stop`, with the name the script prints (it prints the whole line). |
+| Stop it | `docker compose -p taskalignly-try-<six> -f docker-compose.try.yml --env-file .env.try stop`, with the name the script prints (it prints the whole line). |
 | Start fresh | `scripts/setup.sh --try --fresh` lists what it would delete — the database, the uploaded files and `.env.try` — and deletes them only when you type `delete`. It deletes only volumes labelled with this folder, and nothing when there is no `.env.try` naming them. |
 
 **It keeps to itself.** It reads and writes `.env.try`, never `.env`, and
-runs as a compose project of its own, `tuff-try-` and six characters of
+runs as a compose project of its own, `taskalignly-try-` and six characters of
 the folder's path, with its own volumes and its own image
-(`tuff:try-` and the same six). A real install in the same folder is never
+(`taskalignly:try-` and the same six). A real install in the same folder is never
 touched. Name the project on every `docker compose` command for it
 (`-p`), as the script does: a `COMPOSE_PROJECT_NAME` set in your shell
 would otherwise win.
@@ -46,27 +46,27 @@ unless `APP_URL` is `http://localhost:<port>` or `http://127.0.0.1:<port>`,
 and answers only requests addressed to `localhost` or `127.0.0.1` that no
 proxy or tunnel says it forwarded. Mail can
 be set up on the setup screen as on a server; signing in with Google, Apple
-or GitHub needs a server's address and HTTPS. To run Tuff for a team, set
+or GitHub needs a server's address and HTTPS. To run Taskalignly for a team, set
 up a server as below.
 
 ## On Railway
 
-<a href="https://railway.com/deploy/tuff?referralCode=ncZYV6"><img alt="Deploy on Railway" src="readme/button-railway.png" height="44"></a>
+<a href="https://railway.com/deploy/taskalignly?referralCode=ncZYV6"><img alt="Deploy on Railway" src="readme/button-railway.png" height="44"></a>
 
-The template makes four things on your Railway account: **tuff**, the app,
+The template makes four things on your Railway account: **taskalignly**, the app,
 on an address Railway gives it; **worker**, from the same image; Railway's
 **Postgres**; and a **Bucket** for uploaded files. Each secret is generated
 for your deploy, and nothing is asked. The first deploy builds the image
 from this repository, which takes about three minutes.
 
-1. When the deploy is green, open the **tuff** service → **Deploy Logs** and
+1. When the deploy is green, open the **taskalignly** service → **Deploy Logs** and
    find `Nobody owns this server yet. Open this link …`. That link is your
    setup link, and works once (see [The first opening](#the-first-opening)).
 2. Set up email there, or skip it and do it later in Server settings.
-3. Turn on backups for the **Postgres** service in Railway. Tuff takes no
+3. Turn on backups for the **Postgres** service in Railway. Taskalignly takes no
    dumps of its own there (see [Backups](#backups)).
 
-A domain of your own goes on the **tuff** service (Settings → Networking).
+A domain of your own goes on the **taskalignly** service (Settings → Networking).
 Then set `APP_URL` on it to `https://` and that domain, so links and email
 use it. Keep the app at one replica: realtime updates expect a single
 container.
@@ -78,7 +78,7 @@ container.
 | Service    | What it does |
 | ---------- | ------------ |
 | `postgres` | The database, on the `pgdata-prod` volume. Not published on any port. |
-| `app`      | The API and the web app, on port 8787 inside the network. Migrates the database when it starts, after backing it up to the `db-backups` volume ([Backups](#backups)). Runs `ghcr.io/usetuff/tuff:$TUFF_VERSION`. |
+| `app`      | The API and the web app, on port 8787 inside the network. Migrates the database when it starts, after backing it up to the `db-backups` volume ([Backups](#backups)). Runs `ghcr.io/taskalignly/taskalignly:$TASKALIGNLY_VERSION`. |
 | `worker`   | The same image, running the background work: mail, digests, webhooks, push, and the clear-out that really deletes what was deleted. |
 | `caddy`    | HTTPS, and the only thing reachable from outside. |
 
@@ -139,9 +139,9 @@ in it reaches the app and the worker. After a change, run
 | Variable | Meaning |
 | -------- | ------- |
 | `COMPOSE_FILE` | `docker-compose.prod.yml`, so that a plain `docker compose` uses it. Add `:docker-compose.build.yml` to build from source (below). |
-| `TUFF_VERSION` | The release that runs, like `1.0.0`. `setup.sh` writes this checkout's version; `scripts/update.sh` changes it. |
-| `DOMAIN` | The name Caddy serves and gets a certificate for, like `tuff.example.com`. `localhost` gets a certificate of Caddy's own; to try Tuff on your computer, [`setup.sh --try`](#try-it-on-your-computer) is simpler. |
-| `APP_URL` | **Required.** The address people open, like `https://tuff.example.com`; the server refuses to start without it. Links in emails — a password reset among them — are made from it and never from the request's `Host`, which whoever sends the request writes. Links in emails and the sign-in providers' redirects use it, and so do what has no request to read an address from: Slack's messages (Slack stays off without it) and the link previewer, which tells the sites it reads `TuffBot/1.0 (+APP_URL)`. Include the port if it is not 443. |
+| `TASKALIGNLY_VERSION` | The release that runs, like `1.0.0`. `setup.sh` writes this checkout's version; `scripts/update.sh` changes it. |
+| `DOMAIN` | The name Caddy serves and gets a certificate for, like `taskalignly.example.com`. `localhost` gets a certificate of Caddy's own; to try Taskalignly on your computer, [`setup.sh --try`](#try-it-on-your-computer) is simpler. |
+| `APP_URL` | **Required.** The address people open, like `https://taskalignly.example.com`; the server refuses to start without it. Links in emails — a password reset among them — are made from it and never from the request's `Host`, which whoever sends the request writes. Links in emails and the sign-in providers' redirects use it, and so do what has no request to read an address from: Slack's messages (Slack stays off without it) and the link previewer, which tells the sites it reads `TaskalignlyBot/1.0 (+APP_URL)`. Include the port if it is not 443. |
 | `POSTGRES_PASSWORD` | Password of `tracker`, the database owner. |
 | `APP_DB_PASSWORD` | Password of `tracker_app`. |
 | `WORKER_DB_PASSWORD` | Password of `tracker_worker`. |
@@ -173,7 +173,7 @@ ports are Traefik's, and these four name its side:
 | `TRAEFIK_NETWORK` | `traefik` | The external Docker network Traefik is on. The app joins it. |
 | `TRAEFIK_ENTRYPOINT` | `websecure` | Traefik's HTTPS entrypoint. |
 | `TRAEFIK_CERTRESOLVER` | `letsencrypt` | The certificate resolver that gets the certificate for `DOMAIN`. |
-| `TRAEFIK_ROUTER` | `tuff` | The name of Tuff's router, middlewares and service in Traefik. Another one for a second Tuff on the same Traefik. |
+| `TRAEFIK_ROUTER` | `taskalignly` | The name of Taskalignly's router, middlewares and service in Traefik. Another one for a second Taskalignly on the same Traefik. |
 
 ### Mail
 
@@ -185,7 +185,7 @@ again: the screen says only that one is saved, and keeps it while the
 server and user stay the same. The app and the worker both send with what
 is saved, the worker within thirty seconds of a change.
 
-A mail server saved there must be at a **public address**. Tuff looks the
+A mail server saved there must be at a **public address**. Taskalignly looks the
 name up when it is saved and again for every email, refuses it if any of
 its addresses is private, loopback, link-local, carrier-grade NAT
 (100.64.0.0/10) or an IPv6 unique local address, and connects to the
@@ -203,7 +203,7 @@ change them.
 | Variable | Default | Meaning |
 | -------- | ------- | ------- |
 | `SMTP_URL` | none | Your SMTP server: `smtps://user:password@host:465` for TLS, or `smtp://user:password@host:587` for STARTTLS, which is then required. Percent-encode `@`, `:` and `/` in the user and password. Nothing after the port. |
-| `MAIL_FROM` | none | Who emails are from: `tuff@example.com` or `Tuff <tuff@example.com>`. Required whenever mail is set up, with `SMTP_URL` or `RESEND_API_KEY`: without it the app and the worker refuse to start. There is no default sender. |
+| `MAIL_FROM` | none | Who emails are from: `taskalignly@example.com` or `Taskalignly <taskalignly@example.com>`. Required whenever mail is set up, with `SMTP_URL` or `RESEND_API_KEY`: without it the app and the worker refuse to start. There is no default sender. |
 | `RESEND_API_KEY` | none | Send through [Resend](https://resend.com) instead. Used only when `SMTP_URL` is not set. |
 | `SMTP_ALLOW_PRIVATE` | off | `1` lets a mail server saved in Server settings be at a private address — a relay of your own, like a `postfix` container. Never link-local or a cloud's metadata address. |
 | `CODE_HOSTS_ALLOW_PRIVATE` | off | `1` lets a project connect to a GitLab or Gitea of your own at a private address, over https or plain http. Never link-local or a cloud's metadata address, and never plain http to a public one. |
@@ -225,7 +225,7 @@ test email.
 
 Where an email or a screen would send somebody for help — to bring back a
 deleted workspace, or about an email or password change they did not
-make — it tells them to ask the owner of this server, not usetuff.com.
+make — it tells them to ask the owner of this server, not taskalignly.com.
 
 ### Files
 
@@ -255,7 +255,7 @@ the database, the private half encrypted like the other secrets there (under
 `ENCRYPTION_KEY` when it is set; `reseal` moves it with the rest). The app
 and the worker use the same pair, and it is never made again. Without
 `VAPID_SUBJECT` the push services are given the server's own address, the
-origin of `APP_URL` (`https://tuff.example.com`), and nobody's email. Only
+origin of `APP_URL` (`https://taskalignly.example.com`), and nobody's email. Only
 when `APP_URL` is not `https:` — trying it on localhost — is it `mailto:`
 the address mail is sent from (`MAIL_FROM` when `.env` sends mail, else
 the sender saved in Server settings), never a person's own; with neither,
@@ -284,7 +284,7 @@ it names the key that sealed it and the fix; the server never replaces it
 on its own (see [Rotating the secrets](#rotating-the-secrets)).
 
 Push reaches browsers and the installed web app. The iPhone and Android
-apps talk only to usetuff.com, so they get nothing from your server, and
+apps talk only to taskalignly.com, so they get nothing from your server, and
 your server does not claim its links for them: `/.well-known/apple-app-site-association`
 is served only when `APPLE_APP_ID` names an app of your own
 (`TEAMID.com.example.app`), and `/.well-known/assetlinks.json` names an
@@ -313,7 +313,7 @@ sign-up on.
 
 ### Signing in with your own provider
 
-Tuff can sign people in through the identity provider your company runs —
+Taskalignly can sign people in through the identity provider your company runs —
 Keycloak, Pocket-ID, Authentik, Zitadel, Okta, Entra ID or any other that
 speaks OpenID Connect. One provider for the whole server. It is on when the
 first three values are set.
@@ -324,10 +324,10 @@ first three values are set.
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | A confidential client made in the provider. Redirect URI: `APP_URL/auth/oauth/oidc/callback`. |
 | `OIDC_NAME` | What the button says: `Keycloak` makes it *Continue with Keycloak*. Plain text on one line, at most 40 characters. Without it, *Continue with SSO*. |
 
-Tuff reads `OIDC_ISSUER/.well-known/openid-configuration` and keeps it for
+Taskalignly reads `OIDC_ISSUER/.well-known/openid-configuration` and keeps it for
 an hour. The `issuer` in it must be `OIDC_ISSUER` exactly (a trailing slash
 aside), and the issuer and every address in it must be https. Plain http
-works only when `APP_URL` is `http://localhost`, for trying Tuff next to a
+works only when `APP_URL` is `http://localhost`, for trying Taskalignly next to a
 local provider. The client has to allow the scopes `openid email profile`
 and PKCE.
 
@@ -353,8 +353,8 @@ their email, or turn on "Verify email" so a changed email is unverified
 until its owner confirms it.
 
 A provider account with no email can't sign in. Changing your
-email in Tuff unlinks the provider. Signing out of Tuff doesn't sign out of
-the provider, and Tuff doesn't read groups or roles from it.
+email in Taskalignly unlinks the provider. Signing out of Taskalignly doesn't sign out of
+the provider, and Taskalignly doesn't read groups or roles from it.
 
 ### GitHub and Slack in projects
 
@@ -380,8 +380,8 @@ make yourself. Without them, Settings says they are not set up here.
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | none | Cloudflare Turnstile keys. A project's public feedback page refuses every message without them. |
 | `ORIGIN_SECRET` | none | Only if Cloudflare is in front: see the proxy notes below. |
 | `PROXY_HOPS` | `2` | How many entries at the end of `X-Forwarded-For` your own proxies write. `1` behind a single proxy that appends (nginx with `$proxy_add_x_forwarded_for`, an AWS load balancer). See [Behind a proxy of your own](#behind-a-proxy-of-your-own). |
-| `TUFF_IMAGE` | `ghcr.io/usetuff/tuff` | Where the image is pulled from, for a registry of your own that mirrors it. |
-| `TRY_LOCALHOST` | off | Only for [trying Tuff on your computer](#try-it-on-your-computer), which sets it. Never on a server: with any `APP_URL` but `http://localhost` or `http://127.0.0.1` the app refuses to start. |
+| `TASKALIGNLY_IMAGE` | `ghcr.io/taskalignly/taskalignly` | Where the image is pulled from, for a registry of your own that mirrors it. |
+| `TRY_LOCALHOST` | off | Only for [trying Taskalignly on your computer](#try-it-on-your-computer), which sets it. Never on a server: with any `APP_URL` but `http://localhost` or `http://127.0.0.1` the app refuses to start. |
 | `UPDATE_CHECK` | on | `off` stops the daily request for the latest release — see [Hearing of a new version](#hearing-of-a-new-version). |
 | `BACKUP_RETENTION_DAYS` | `30` | How long the backups taken before migrating are kept. At least 1; empty or not a number is the default. See [Backups](#backups). |
 | `SKIP_PRE_MIGRATION_BACKUP` | off | `1` migrates without backing up first. Only if you have backups of your own. |
@@ -404,7 +404,7 @@ Everything else goes out only once you set it up:
 
 | Where | When | What goes there |
 | ----- | ---- | --------------- |
-| `api.resend.com` | `RESEND_API_KEY` is set | The emails Tuff sends. With `SMTP_URL`, they go to your SMTP server instead. |
+| `api.resend.com` | `RESEND_API_KEY` is set | The emails Taskalignly sends. With `SMTP_URL`, they go to your SMTP server instead. |
 | `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com` | Google sign-in is set up | Signing in, and fetching Google's keys to check it. |
 | `appleid.apple.com` | Apple sign-in is set up | Signing in, and fetching Apple's keys to check it. |
 | `github.com`, `api.github.com` | GitHub sign-in or the GitHub App is set up | Signing in, and a linked repository's issues and pull requests. |
@@ -419,7 +419,7 @@ Everything else goes out only once you set it up:
 
 And to addresses that people on your server give it:
 
-- links posted in chat, read for a preview, as `TuffBot/1.0 (+APP_URL)`;
+- links posted in chat, read for a preview, as `TaskalignlyBot/1.0 (+APP_URL)`;
 - the GitLab or Gitea a project is linked to — gitlab.com or your own —
   with the token pasted there, to read the repository and add or remove
   its webhook (`CODE_HOSTS_ALLOW_PRIVATE=1` lets it be on your network);
@@ -440,7 +440,7 @@ outside address appears in the code and is not named here.
 ## Behind Traefik
 
 If the machine already runs Traefik on ports 80 and 443 and it gets the
-certificates for your other services, Tuff can stand behind it instead of
+certificates for your other services, Taskalignly can stand behind it instead of
 Caddy. Caddy stays the default; `docker-compose.traefik.yml` is added on
 top of `docker-compose.prod.yml`, leaves Caddy out, and labels the app
 for Traefik's Docker provider.
@@ -448,7 +448,7 @@ for Traefik's Docker provider.
 When setting up:
 
 ```sh
-PROXY=traefik scripts/setup.sh tuff.example.com you@example.com
+PROXY=traefik scripts/setup.sh taskalignly.example.com you@example.com
 docker compose up -d
 ```
 
@@ -474,7 +474,7 @@ What Traefik needs on its side:
   ```
 
   and attach Traefik's container to it. The database and the worker stay
-  on Tuff's own network, unreachable from Traefik.
+  on Taskalignly's own network, unreachable from Traefik.
 - **An HTTPS entrypoint** (`TRAEFIK_ENTRYPOINT`) on 443, and a redirect
   from plain HTTP on your HTTP entrypoint, if Traefik does not already
   redirect everything.
@@ -484,7 +484,7 @@ What Traefik needs on its side:
 - **Its forwarded headers left as they are**: no `forwardedHeaders.insecure`,
   and nothing the internet can reach in `forwardedHeaders.trustedIPs`. Then
   Traefik writes the address that connected to it as `X-Forwarded-For`,
-  and Tuff's limits count people rather than whatever a client wrote
+  and Taskalignly's limits count people rather than whatever a client wrote
   (below). With Cloudflare in front of Traefik and its ranges in
   `trustedIPs`, keep `PROXY_HOPS` at its default.
 
@@ -516,15 +516,15 @@ Caddy:
 
 Never publish port 8787 to the internet without a proxy.
 
-**How Tuff finds a person's IP.** Sign-in attempts, sign-ups and the API
-are limited per IP. Tuff reads the IP from `X-Forwarded-For`: the entry
+**How Taskalignly finds a person's IP.** Sign-in attempts, sign-ups and the API
+are limited per IP. Taskalignly reads the IP from `X-Forwarded-For`: the entry
 `PROXY_HOPS` places from the end — **the second-to-last** by default — or
 the only entry when there are fewer. The default is right when the one
-proxy in front of Tuff **replaces** the header with the address that
+proxy in front of Taskalignly **replaces** the header with the address that
 connected to it, and on Railway, whose proxy writes two entries. It is
 wrong when a proxy **appends** to whatever the request already carried:
 then a client that sends its own `X-Forwarded-For: anything` chooses the
-address Tuff sees, and gets a fresh allowance on every request. Either make
+address Taskalignly sees, and gets a fresh allowance on every request. Either make
 the proxy replace the header, or set `PROXY_HOPS` to the number of entries
 your proxies add.
 
@@ -543,13 +543,13 @@ your proxies add.
 - **An AWS Application Load Balancer** appends by default: `PROXY_HOPS=1`
   with it alone in front.
 - **Two proxies** (a load balancer, then nginx): the inner one should append
-  exactly once, so the header reaches Tuff as `…, client, load-balancer`;
+  exactly once, so the header reaches Taskalignly as `…, client, load-balancer`;
   the outer one may replace or append. That is the default, `2`. Each
   further proxy that appends adds one.
 - **No `X-Forwarded-For` at all**, as when port 8787 is open directly: every
   request looks like one person, and the limits are shared by everybody.
 
-**Cloudflare in front.** Tuff takes the person's IP from `CF-Connecting-IP`
+**Cloudflare in front.** Taskalignly takes the person's IP from `CF-Connecting-IP`
 in two cases:
 
 - the address it read from `X-Forwarded-For` (as above) is in Cloudflare's
@@ -564,7 +564,7 @@ Otherwise it uses `X-Forwarded-For` as above.
 ## The first opening
 
 `setup.sh` writes `SETUP_TOKEN` and ends by printing the setup link,
-`https://tuff.example.com/setup?token=…`. Open it once the stack is up:
+`https://taskalignly.example.com/setup?token=…`. Open it once the stack is up:
 
 1. **Email.** SMTP or Resend and the sender, with "Send a test email",
    which saves what you typed and sends one to the address under it. Or
@@ -636,19 +636,19 @@ When no mail is set up, nobody owns the server yet and there is no
 
 ## Versions and updates
 
-Tuff has numbered releases, `X.Y.Z`, following
+Taskalignly has numbered releases, `X.Y.Z`, following
 [semantic versioning](https://semver.org): a patch fixes things, a minor
 version adds features, and a major version may need you to do something,
 which [`CHANGELOG.md`](../CHANGELOG.md) and the release notes say. Every
-release is a tag here, a [GitHub release](https://github.com/usetuff/tuff/releases)
-and an image, `ghcr.io/usetuff/tuff:X.Y.Z`. `X.Y` and `latest` move to the
-newest release; `.env` pins an exact one in `TUFF_VERSION`, so nothing
+release is a tag here, a [GitHub release](https://github.com/taskalignly/taskalignly/releases)
+and an image, `ghcr.io/taskalignly/taskalignly:X.Y.Z`. `X.Y` and `latest` move to the
+newest release; `.env` pins an exact one in `TASKALIGNLY_VERSION`, so nothing
 changes until you decide it should.
 
 The running version is in `/health`:
 
 ```bash
-curl -s https://tuff.example.com/health    # {"ok":true,"version":"1.0.0","commit":"…",…}
+curl -s https://taskalignly.example.com/health    # {"ok":true,"version":"1.0.0","commit":"…",…}
 ```
 
 ### Updating
@@ -668,8 +668,8 @@ first all the same.
    you name, and shows the changelog between yours and it;
 2. asks before going on (`--yes` skips the question, `--dry-run` stops here);
 3. pulls the new image while the old one keeps serving;
-4. sets `TUFF_VERSION` in `.env` and runs `docker compose up -d`;
-5. waits up to five minutes (`TUFF_UPDATE_WAIT`, in seconds) for the app to
+4. sets `TASKALIGNLY_VERSION` in `.env` and runs `docker compose up -d`;
+5. waits up to five minutes (`TASKALIGNLY_UPDATE_WAIT`, in seconds) for the app to
    be healthy and report the new version, and says which backup the
    server took.
 
@@ -681,7 +681,7 @@ notes, until you dismiss it.
 
 If the app doesn't come up, `update.sh` prints the commands to go back to
 the version you had, with the database as it was: stop the app and the
-worker, put the old `TUFF_VERSION` back, restore the server's backup with
+worker, put the old `TASKALIGNLY_VERSION` back, restore the server's backup with
 `scripts/restore.sh` if the database was migrated, and start again. It
 reads whether anything was migrated from the database itself; when nothing
 was, the version is all there is to put back. While the app is still
@@ -702,7 +702,7 @@ release.
 Updating by hand is the same steps, and the server backs up the same way:
 
 ```bash
-# set TUFF_VERSION=1.2.0 in .env
+# set TASKALIGNLY_VERSION=1.2.0 in .env
 docker compose pull
 docker compose up -d
 ```
@@ -718,8 +718,8 @@ runs that version.
 To know, the worker makes **one request a day**:
 
 ```
-GET https://api.github.com/repos/usetuff/tuff/releases/latest
-User-Agent: Tuff/1.2.0
+GET https://api.github.com/repos/taskalignly/taskalignly/releases/latest
+User-Agent: Taskalignly/1.2.0
 Accept: application/vnd.github+json
 ```
 
@@ -748,8 +748,8 @@ without a key: the signature's certificate says it was made by this
 repository's release workflow, at a release tag.
 
 ```bash
-cosign verify ghcr.io/usetuff/tuff:1.0.0 \
-  --certificate-identity-regexp '^https://github.com/usetuff/tuff/\.github/workflows/release\.yml@refs/tags/v' \
+cosign verify ghcr.io/taskalignly/taskalignly:1.0.0 \
+  --certificate-identity-regexp '^https://github.com/taskalignly/taskalignly/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -757,8 +757,8 @@ It also carries SLSA build provenance and an SPDX SBOM, attached by
 BuildKit, and a provenance attestation you can check with the GitHub CLI:
 
 ```bash
-gh attestation verify oci://ghcr.io/usetuff/tuff:1.0.0 -R usetuff/tuff
-docker buildx imagetools inspect ghcr.io/usetuff/tuff:1.0.0 --format '{{ json .SBOM }}'
+gh attestation verify oci://ghcr.io/taskalignly/taskalignly:1.0.0 -R taskalignly/taskalignly
+docker buildx imagetools inspect ghcr.io/taskalignly/taskalignly:1.0.0 --format '{{ json .SBOM }}'
 ```
 
 ### Building from source
@@ -786,7 +786,7 @@ after an update, almost always — it backs the database up first, with
 `pg_dump` in Postgres's own format, into the `db-backups` volume:
 
 ```
-/backups/tuff-1.2.0-m301-20261120-101500.dump   # the version it ran before, its newest migration, the date and time (UTC)
+/backups/taskalignly-1.2.0-m301-20261120-101500.dump   # the version it ran before, its newest migration, the date and time (UTC)
 ```
 
 - **Only when something is pending.** A restart of the same version takes
@@ -799,7 +799,7 @@ after an update, almost always — it backs the database up first, with
   empty — a full disk is the usual cause — no migration is applied, the app
   doesn't start, and its log (`docker compose logs app`) says why and what
   to do. The database is as it was, so going back to your old
-  `TUFF_VERSION` is safe. Compose stops the old container before it starts
+  `TASKALIGNLY_VERSION` is safe. Compose stops the old container before it starts
   the new one, so the server is down until you do one or the other; the
   app's restart policy keeps retrying, and each try applies nothing.
 - **When a backup can't be kept or made, the app migrates without one and
@@ -821,7 +821,7 @@ To list them, or copy one off the machine:
 
 ```bash
 docker compose exec postgres ls -l /backups
-docker compose cp app:/backups/tuff-1.2.0-m301-20261120-101500.dump .
+docker compose cp app:/backups/taskalignly-1.2.0-m301-20261120-101500.dump .
 ```
 
 They live on the same disk as the database. They undo an update that went
@@ -833,7 +833,7 @@ backups below, somewhere else.
 One command, with the backup's name:
 
 ```bash
-scripts/restore.sh tuff-1.2.0-m301-20261120-101500.dump
+scripts/restore.sh taskalignly-1.2.0-m301-20261120-101500.dump
 ```
 
 It checks the file is a whole dump before it changes anything, stops the
@@ -843,7 +843,7 @@ app and the worker, renames the database to
 with it. Nothing is dropped: if the restore fails, or you stop it with
 Ctrl-C, the database is renamed back. It works on the compose project
 `.env` names, whatever `COMPOSE_PROJECT_NAME` your shell has, and says
-which before it starts. Then put `TUFF_VERSION` in `.env` back to the version in the file's
+which before it starts. Then put `TASKALIGNLY_VERSION` in `.env` back to the version in the file's
 name (and check out its tag), and run `docker compose up -d`. Once you've
 checked everything is there, drop the old database with the command
 `restore.sh` prints:
@@ -861,25 +861,25 @@ The database, in Postgres's own format:
 
 ```bash
 mkdir -p -m 700 backups
-(umask 077; docker compose exec -T postgres pg_dump -U tracker -d tracker --format=custom > backups/tuff-$(date +%F).dump)
+(umask 077; docker compose exec -T postgres pg_dump -U tracker -d tracker --format=custom > backups/taskalignly-$(date +%F).dump)
 ```
 
 The attached files, when they are on the `uploads` volume:
 
 ```bash
-docker compose cp app:/data/storage backups/tuff-files-$(date +%F)
+docker compose cp app:/data/storage backups/taskalignly-files-$(date +%F)
 ```
 
 And `.env`, which holds the database passwords and the push key.
 
-To restore onto a new machine: copy `.env` across, set `TUFF_VERSION` in
+To restore onto a new machine: copy `.env` across, set `TASKALIGNLY_VERSION` in
 it to the release the backup was taken on, run `docker compose up -d` once
 so the database and its roles exist, then
 
 ```bash
-docker compose cp backups/tuff-files-2026-01-31/. app:/data/storage
+docker compose cp backups/taskalignly-files-2026-01-31/. app:/data/storage
 docker compose exec -u root app chown -R node:node /data/storage
-scripts/restore.sh backups/tuff-2026-01-31.dump
+scripts/restore.sh backups/taskalignly-2026-01-31.dump
 docker compose up -d
 ```
 
@@ -945,7 +945,7 @@ notifications on again.
 ```bash
 docker compose ps                 # all four should be running
 docker compose logs -f app worker
-curl -s https://tuff.example.com/health   # "version" is the running release
+curl -s https://taskalignly.example.com/health   # "version" is the running release
 ```
 
 Nothing watches the worker for you. If it stops, emails, notifications

@@ -5,7 +5,7 @@
  * against. The key stays `solo`: it is in a check constraint, the operators'
  * log and every subscription Polar knows about, and nobody sees it.
  *
- * A gigabyte was more than a free workspace needs to see what Tuff is, and
+ * A gigabyte was more than a free workspace needs to see what Taskalignly is, and
  * storage is the one thing here that costs per byte whatever the plan says.
  * A workspace already above the new line keeps everything; it takes no more
  * until it is under — "Over the line is not under it".

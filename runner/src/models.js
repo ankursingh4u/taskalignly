@@ -165,7 +165,7 @@ export function grokModels(path, opts = {}) {
 
 /* Started with the runner's environment less its token, which listing models has no use for. */
 function listed(path, parse, { env = process.env, timeoutMs = AGY_TIMEOUT_MS, run = execFile } = {}) {
-  const { TUFF_TOKEN, TUFF_AGENT_TOKEN, ...rest } = env
+  const { TASKALIGNLY_TOKEN, TASKALIGNLY_AGENT_TOKEN, ...rest } = env
   return new Promise((resolve) => {
     try {
       run(

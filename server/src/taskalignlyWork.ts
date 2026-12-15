@@ -12,15 +12,15 @@ import { roomForCopy } from './disk.js'
 import { ZipBad, type ZipReader } from './zip.js'
 import { Stopped, byBytes, kitOf, turn, wentThrough, type Claimed, type Progress } from './importKit.js'
 import { Later } from './importing.js'
-import { previewOf, printOf, readArchive, troubleSaid } from './http/tuffImport.js'
+import { previewOf, printOf, readArchive, troubleSaid } from './http/taskalignlyImport.js'
 import { openSecret } from './github.js'
 
 /**
- * The worker's half of bringing a Tuff archive back in.
+ * The worker's half of bringing a Taskalignly archive back in.
  *
  * The archive is fetched from storage to this machine's disk once, then
  * read a line at a time and written through the import's own doors
- * (`http/tuffImport.ts`) as the person who started it. Each project goes
+ * (`http/taskalignlyImport.ts`) as the person who started it. Each project goes
  * through its steps in order — the project, its uploads, its documents,
  * tasks, parts, announcements, rooms' messages — saying after each page how
  * far it got, so a turn that stops is taken up from there.
@@ -45,7 +45,7 @@ type Where = Progress & { step?: Step; line?: number; room?: number }
 /** Pages a turn: reading the archive is local, so a turn does more than a remote import's. */
 const PAGES = 40
 /* Doors a turn asks again each time, which find what the first one made. */
-const ASKED_EVERY_TURN = new Set(['/import/tuff/project', '/import/tuff/channel'])
+const ASKED_EVERY_TURN = new Set(['/import/taskalignly/project', '/import/taskalignly/channel'])
 const BATCH = 100
 
 /*
@@ -69,10 +69,10 @@ export async function sweepCopies(now = Date.now()): Promise<number> {
   const copies = new Map<string, string>()
   let gone = 0
   for (const name of names) {
-    const m = /^tuff-import-([0-9a-f-]{36})\.zip$/.exec(name)
+    const m = /^taskalignly-import-([0-9a-f-]{36})\.zip$/.exec(name)
     if (m) copies.set(m[1]!, name)
     /* An upload a crashed request left: read in seconds, so a day is long dead. */
-    if (/^tuff-upload-[0-9a-f-]{36}\.zip$/.test(name)) {
+    if (/^taskalignly-upload-[0-9a-f-]{36}\.zip$/.test(name)) {
       const info = await stat(join(tmpdir(), name)).catch(() => null)
       if (info && now - info.mtimeMs > 86_400_000) {
         await rm(join(tmpdir(), name), { force: true })
@@ -82,7 +82,7 @@ export async function sweepCopies(now = Date.now()): Promise<number> {
   }
   if (!copies.size) return gone
   const alive = new Set(
-    (await asWorker((tx) => tx<{ id: string }[]>`select tuff_imports_alive(${[...copies.keys()]}::uuid[]) as id`)).map((r) => r.id),
+    (await asWorker((tx) => tx<{ id: string }[]>`select taskalignly_imports_alive(${[...copies.keys()]}::uuid[]) as id`)).map((r) => r.id),
   )
   for (const [id, name] of copies) {
     if (alive.has(id)) continue
@@ -99,14 +99,14 @@ export async function sweepCopies(now = Date.now()): Promise<number> {
  * inflating. The copy it fetches stays for the turns to come.
  */
 /* A waiting import ended before it was shown: `finish` ends only a running one. */
-const unprepared = (id: string, error: string) => asWorker((tx) => tx`select tuff_import_unprepared(${id}, ${error})`)
+const unprepared = (id: string, error: string) => asWorker((tx) => tx`select taskalignly_import_unprepared(${id}, ${error})`)
 
 export async function prepareWork(): Promise<number> {
   const [job] = await asWorker(
-    (tx) => tx<{ id: string; workspace_id: string; actor_id: string; key_enc: string }[]>`select * from tuff_import_to_prepare()`,
+    (tx) => tx<{ id: string; workspace_id: string; actor_id: string; key_enc: string }[]>`select * from taskalignly_import_to_prepare()`,
   )
   if (!job) return 0
-  const path = join(tmpdir(), `tuff-import-${job.id}.zip`)
+  const path = join(tmpdir(), `taskalignly-import-${job.id}.zip`)
   try {
     const key = openSecret(job.key_enc)
     if (!key) {
@@ -139,7 +139,7 @@ export async function prepareWork(): Promise<number> {
       read.reader,
       await printOf(path),
     )
-    await asWorker((tx) => tx`select tuff_import_prepared(${job.id}, ${tx.json(preview as never)})`)
+    await asWorker((tx) => tx`select taskalignly_import_prepared(${job.id}, ${tx.json(preview as never)})`)
     /* Not kept while it waits for a press that may never come: Import fetches it again. */
     await rm(path, { force: true })
   } catch (e) {
@@ -172,8 +172,8 @@ async function emailsOf(id: string, reader: ZipReader): Promise<Map<string, stri
   return out
 }
 
-export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number> {
-  const path = join(tmpdir(), `tuff-import-${job.id}.zip`)
+export async function taskalignlyTurn(job: Claimed, archiveKey: string): Promise<number> {
+  const path = join(tmpdir(), `taskalignly-import-${job.id}.zip`)
   return turn(job, async (pages) => {
     /* The copy is kept only for a turn to come: done, stopped or failed, it goes. */
     let keep = false
@@ -298,7 +298,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
       const made = async (kind: 'task' | 'post' | 'file' | 'message' | 'event', refs: string[]) => {
         if (!refs.length) return new Map<string, string>()
         if (pages.n >= PAGES) throw new Enough()
-        const out = await kit.ours<{ have: string[]; ids: Record<string, string> }>('/import/tuff/have', { kind, refs })
+        const out = await kit.ours<{ have: string[]; ids: Record<string, string> }>('/import/taskalignly/have', { kind, refs })
         pages.n += 1
         return new Map(Object.entries(out.ids ?? {}))
       }
@@ -328,7 +328,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
               /* Said at once, whatever the turn has left: an upload nobody's row
                names would be sent again on the next turn. */
               const one = { ...d, body: null, comments: d.comments.map((cm) => ({ ...cm, body: withEmails(cm.body) })) }
-              const { written } = await kit.ours<{ written: number }>('/import/tuff/docs', {
+              const { written } = await kit.ours<{ written: number }>('/import/taskalignly/docs', {
                 project_id: where.projectId,
                 docs: [id === 'no_room' ? { ...one, missing: 'no_room' } : { ...one, file_id: id }],
               })
@@ -352,7 +352,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
                 later: d.holds.length > 0,
               }))
             if (left.length) {
-              at.issues = (at.issues ?? 0) + (await pageAll('/import/tuff/docs', { project_id: where.projectId }, 'docs', left))
+              at.issues = (at.issues ?? 0) + (await pageAll('/import/taskalignly/docs', { project_id: where.projectId }, 'docs', left))
             }
           })
           at.step = 'held'
@@ -377,7 +377,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
               if (brought.has(d.ref) || !into) continue
               const id = await upload({ projectId: where.projectId!, into }, d)
               if (!id || id === 'no_room') continue
-              await kit.ours('/import/tuff/docs', { project_id: where.projectId, docs: [{ ...d, body: null, comments: [], file_id: id }] })
+              await kit.ours('/import/taskalignly/docs', { project_id: where.projectId, docs: [{ ...d, body: null, comments: [], file_id: id }] })
               pages.n += 1
             }
           })
@@ -390,7 +390,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
             const holding = batch
               .filter((d) => d.holds.length > 0)
               .map((d) => ({ ...withBodies(d), versions: d.versions.map((v) => ({ ...v, body: withEmails(v.body) })), fill: true }))
-            if (holding.length) await pageAll('/import/tuff/docs', { project_id: where.projectId }, 'docs', holding)
+            if (holding.length) await pageAll('/import/taskalignly/docs', { project_id: where.projectId }, 'docs', holding)
           })
           at.step = 'folders'
           await save()
@@ -399,7 +399,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
         if (at.step === 'folders') {
           await batches(entry, Doc, at, async (batch) => {
             const pairs = batch.flatMap((d) => (d.folder ? [{ ref: d.ref, folder: d.folder }] : []))
-            if (pairs.length) await page('/import/tuff/folders', { project_id: where.projectId, pairs })
+            if (pairs.length) await page('/import/taskalignly/folders', { project_id: where.projectId, pairs })
           })
         }
       }
@@ -415,7 +415,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
             )
             const left = batch.filter((m) => !brought.has(m.ref)).map((m) => ({ ...m, body: withEmails(m.body) }))
             if (left.length) {
-              at.issues = (at.issues ?? 0) + (await pageAll('/import/tuff/messages', { conversation_id: room.id }, 'messages', left))
+              at.issues = (at.issues ?? 0) + (await pageAll('/import/taskalignly/messages', { conversation_id: room.id }, 'messages', left))
             }
           })
           at.line = 0
@@ -433,7 +433,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
           if (!parsed.success || parsed.data.ref !== p.ref) throw new Stopped('Part of the archive could not be read.')
           const project = parsed.data
           /* Asked every turn: it makes what is missing and answers what is there. */
-          const here = await page<{ project_id: string; channels: Record<string, string> }>('/import/tuff/project', { project })
+          const here = await page<{ project_id: string; channels: Record<string, string> }>('/import/taskalignly/project', { project })
           at.project_id = here.project_id
           if (at.step === 'project') at.step = 'uploads'
           await save()
@@ -452,7 +452,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
               )
               const left = batch.filter((t) => !brought.has(t.ref)).map(withBodies)
               if (left.length) {
-                at.issues = (at.issues ?? 0) + (await pageAll('/import/tuff/tasks', { project_id: here.project_id }, 'tasks', left))
+                at.issues = (at.issues ?? 0) + (await pageAll('/import/taskalignly/tasks', { project_id: here.project_id }, 'tasks', left))
               }
             })
             at.step = 'parents'
@@ -461,7 +461,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
           if (at.step === 'parents') {
             await batches(`${base}/tasks.ndjson`, Task, at, async (batch) => {
               const pairs = batch.flatMap((t) => (t.parent ? [{ ref: t.ref, parent: t.parent }] : []))
-              if (pairs.length) await page('/import/tuff/parents', { project_id: here.project_id, pairs })
+              if (pairs.length) await page('/import/taskalignly/parents', { project_id: here.project_id, pairs })
             })
             at.step = 'posts'
             await save()
@@ -474,7 +474,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
               )
               const left = batch.filter((x) => !brought.has(x.ref)).map(withBodies)
               if (left.length) {
-                at.issues = (at.issues ?? 0) + (await pageAll('/import/tuff/posts', { project_id: here.project_id }, 'posts', left))
+                at.issues = (at.issues ?? 0) + (await pageAll('/import/taskalignly/posts', { project_id: here.project_id }, 'posts', left))
               }
             })
             at.step = 'events'
@@ -488,7 +488,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
               )
               const left = batch.filter((x) => !brought.has(x.ref)).map((x) => ({ ...x, body: withEmails(x.body) }))
               if (left.length) {
-                at.issues = (at.issues ?? 0) + (await pageAll('/import/tuff/events', { project_id: here.project_id }, 'events', left))
+                at.issues = (at.issues ?? 0) + (await pageAll('/import/taskalignly/events', { project_id: here.project_id }, 'events', left))
               }
             })
             at.step = 'messages'
@@ -503,7 +503,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
             await save()
           }
           if (at.step === 'finish') {
-            await page('/import/tuff/finish', { project_id: here.project_id, archived: project.archived })
+            await page('/import/taskalignly/finish', { project_id: here.project_id, archived: project.archived })
             at.done = true
             await save()
           }
@@ -527,7 +527,7 @@ export async function tuffTurn(job: Claimed, archiveKey: string): Promise<number
           if (!at.done) {
             const ids: Record<string, string> = {}
             for (const r of rooms.data) {
-              ids[r.ref] = (await page<{ conversation_id: string }>('/import/tuff/channel', { channel: r })).conversation_id
+              ids[r.ref] = (await page<{ conversation_id: string }>('/import/taskalignly/channel', { channel: r })).conversation_id
             }
             if (at.step === 'rooms') at.step = 'uploads'
             if (at.step === 'uploads' || at.step === 'docs' || at.step === 'held') {

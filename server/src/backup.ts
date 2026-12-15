@@ -54,10 +54,10 @@ export type Took = { backup: string | null; noBackup: NoBackup | null }
 /**
  * A dump this server wrote: the version that served before it (or
  * `unknown`), the newest migration applied when it was taken, and when,
- * in UTC — `tuff-1.2.0-m301-20261120-101500.dump`.
+ * in UTC — `taskalignly-1.2.0-m301-20261120-101500.dump`.
  */
-const DUMP = /^tuff-([A-Za-z0-9.]{1,40})-m(\d{1,6})-(\d{8})-(\d{6})\.dump$/
-const PARTIAL = /^tuff-[A-Za-z0-9.]{1,40}-m\d{1,6}-\d{8}-\d{6}\.dump\.partial$/
+const DUMP = /^taskalignly-([A-Za-z0-9.]{1,40})-m(\d{1,6})-(\d{8})-(\d{6})\.dump$/
+const PARTIAL = /^taskalignly-[A-Za-z0-9.]{1,40}-m\d{1,6}-\d{8}-\d{6}\.dump\.partial$/
 
 export function readDumpName(name: string): { from: string; head: number; at: Date } | null {
   const m = DUMP.exec(name)
@@ -119,7 +119,7 @@ export async function cleanOldBackups(dir: string, days: number, now = Date.now(
  * (`<dump>.host`) — which a restart keeps and a new container does not.
  */
 const HOST_SUFFIX = '.host'
-const HOST = /^tuff-[A-Za-z0-9.]{1,40}-m\d{1,6}-\d{8}-\d{6}\.dump\.host$/
+const HOST = /^taskalignly-[A-Za-z0-9.]{1,40}-m\d{1,6}-\d{8}-\d{6}\.dump\.host$/
 
 /** Writes a custom-format dump of the database at `url` to `file`, or throws with what went wrong. */
 export type Dumper = (a: { url: string; file: string }) => Promise<void>
@@ -293,7 +293,7 @@ export async function backupBeforeMigrating(
     return { backup: already, noBackup: null }
   }
 
-  const file = join(s.dir, `tuff-${from}-m${headNow}-${stamp(now)}.dump`)
+  const file = join(s.dir, `taskalignly-${from}-m${headNow}-${stamp(now)}.dump`)
   const partial = `${file}.partial`
   try {
     await mkdir(s.dir, { recursive: true, mode: 0o700 })
@@ -315,10 +315,10 @@ export async function backupBeforeMigrating(
     const said = (e instanceof Error ? e.message : String(e)).trim()
     console.error(
       [
-        "[backup] COULDN'T BACK UP THE DATABASE BEFORE MIGRATING, SO NO MIGRATION WAS APPLIED AND TUFF DIDN'T START.",
+        "[backup] COULDN'T BACK UP THE DATABASE BEFORE MIGRATING, SO NO MIGRATION WAS APPLIED AND TASKALIGNLY DIDN'T START.",
         `[backup] Writing ${file}: ${said}`,
         `[backup] Fix that, then run docker compose up -d. A full disk needs space; a folder the app can't write to needs: docker compose run --rm --no-deps -u root app sh -c 'chown node:node ${s.dir} && chmod 700 ${s.dir}'`,
-        '[backup] The database is as it was, so going back to the version you ran before (TUFF_VERSION in .env) is safe too.',
+        '[backup] The database is as it was, so going back to the version you ran before (TASKALIGNLY_VERSION in .env) is safe too.',
         '[backup] To migrate without a backup, only if you have one of your own: set SKIP_PRE_MIGRATION_BACKUP=1 in .env, then docker compose up -d.',
       ].join('\n'),
     )

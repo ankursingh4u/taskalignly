@@ -111,9 +111,9 @@ jobs:
         run: |
           port=$(sed -n 's/^TRY_PORT=//p' .env.try)
           token=$(sed -n 's/^SETUP_TOKEN=//p' .env.try)
-          curl -fsS "http://localhost:$port/setup?token=$token" | grep -q 'name="tuff-setup" content="open"'
+          curl -fsS "http://localhost:$port/setup?token=$token" | grep -q 'name="taskalignly-setup" content="open"'
           curl -fsS -H "x-setup-token: $token" "http://localhost:$port/auth/setup"
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: tuff.example.com' "http://127.0.0.1:$port/health")" = 421
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: taskalignly.example.com' "http://127.0.0.1:$port/health")" = 421
       - name: Run again, with the same install
         run: |
           before=$(sed -n 's/^SETUP_TOKEN=//p' .env.try)
@@ -121,8 +121,8 @@ jobs:
           test "$(sed -n 's/^SETUP_TOKEN=//p' .env.try)" = "$before"
       - name: A real server's address refuses to start
         run: |
-          image=$(sed -n 's/^TUFF_TRY_IMAGE=//p' .env.try)
-          ! timeout 60 docker run --rm -e TRY_LOCALHOST=1 -e APP_URL=https://tuff.example.com -e JWT_SECRET=ci-only \
+          image=$(sed -n 's/^TASKALIGNLY_TRY_IMAGE=//p' .env.try)
+          ! timeout 60 docker run --rm -e TRY_LOCALHOST=1 -e APP_URL=https://taskalignly.example.com -e JWT_SECRET=ci-only \
             -e DATABASE_URL=postgres://nobody@127.0.0.1:1/none "$image" 2> refused.log
           grep -q 'Refusing to start' refused.log
       - name: What the app said

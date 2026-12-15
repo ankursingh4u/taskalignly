@@ -174,7 +174,7 @@ type Row = {
   runner?: RunnerPresence | null | undefined
 }
 
-/** Whether a way of reaching it is a webhook Tuff calls: an address, a key. */
+/** Whether a way of reaching it is a webhook Taskalignly calls: an address, a key. */
 const hooked = (r: Reach) => r === 'webhook' || r === 'routine'
 
 /**
@@ -244,7 +244,7 @@ export function ReachEditor({
             : {
                 reach: 'webhook',
                 url: trimmed,
-                shape: draft === 'routine' ? 'claude_routine' : 'tuff',
+                shape: draft === 'routine' ? 'claude_routine' : 'taskalignly',
                 ...(key.trim() ? { authorization: key.trim() } : {}),
               },
         ),

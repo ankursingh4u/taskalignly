@@ -11,7 +11,7 @@ import { Panel, SectionHead } from '../kit.jsx'
  * Never a password: whoever controls the domain's DNS could serve a copy
  * of this page. An email, then the code mailed to it, then the second
  * factor where the account has one — or Google, Apple or GitHub through
- * usetuff.com, whose ticket comes back here and is traded beside the cookie
+ * taskalignly.com, whose ticket comes back here and is traded beside the cookie
  * the start set. The workspace's name and mark head it, and one quiet line
  * says whose account it wants.
  */
@@ -182,7 +182,7 @@ export function HostSignIn({ host, onDone }: { host: OnHost; onDone: () => void 
           </p>
         )}
         {!handoff && step === 'code' && <p className="text-sm leading-[1.4] text-ink-3">{W.noCode}</p>}
-        <p className="mt-2 text-center text-sm text-ink-3">{W.tuffAccount}</p>
+        <p className="mt-2 text-center text-sm text-ink-3">{W.taskalignlyAccount}</p>
       </div>
     </AuthShell>
   )
@@ -191,7 +191,7 @@ export function HostSignIn({ host, onDone }: { host: OnHost; onDone: () => void 
 /**
  * On a workspace's own domain, Account keeps the face, the name, the
  * language and this device's notifications; everything that belongs to the
- * account rather than the workspace is a link to usetuff.com, where a
+ * account rather than the workspace is a link to taskalignly.com, where a
  * session made on the host could not reach it anyway.
  */
 export function HostSecurity({ host }: { host: OnHost }) {
@@ -207,7 +207,7 @@ export function HostSecurity({ host }: { host: OnHost }) {
             rel="noreferrer"
             className="text-sm font-medium text-accent"
           >
-            {W.openTuff}
+            {W.openTaskalignly}
           </a>
         </div>
       </Panel>

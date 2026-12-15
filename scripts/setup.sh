@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Writes the `.env` that `docker compose up` reads — once.
 #
-#   scripts/setup.sh tuff.example.com you@example.com
+#   scripts/setup.sh taskalignly.example.com you@example.com
 #   scripts/setup.sh                     # asks; localhost if nobody answers
-#   scripts/setup.sh --try               # Tuff on this computer: scripts/try.sh
+#   scripts/setup.sh --try               # Taskalignly on this computer: scripts/try.sh
 #
 # The address is the owner's (OWNER_EMAIL): until somebody owns the server,
 # only that address can become its owner. Left blank, any address can —
@@ -31,7 +31,7 @@
 #
 # The release it sets up is this checkout's: check out a release's tag
 # first (`git checkout v1.2.3`). On `main`, between releases, there is no
-# image to pull, and TUFF_BUILD=1 sets the server up to build this checkout
+# image to pull, and TASKALIGNLY_BUILD=1 sets the server up to build this checkout
 # instead (docker-compose.build.yml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,7 +48,7 @@ fi
 if [ -e .env ] || [ -L .env ]; then
   echo ".env is already here, so nothing was written."
   echo "It holds the passwords your database was made with. To start again from"
-  echo "nothing, stop Tuff, delete the data (docker compose down -v) and .env, and run this again."
+  echo "nothing, stop Taskalignly, delete the data (docker compose down -v) and .env, and run this again."
   exit 1
 fi
 command -v openssl >/dev/null 2>&1 || { echo "openssl is needed to make the secrets. Install it and run this again."; exit 1; }
@@ -56,28 +56,28 @@ command -v openssl >/dev/null 2>&1 || { echo "openssl is needed to make the secr
 # Compose 2.24 is the first that reads an env_file marked `required: false`,
 # which docker-compose.prod.yml uses; an older one fails on it with a
 # message about the file rather than the version.
-command -v docker >/dev/null 2>&1 || { echo "Docker is needed to run Tuff. Install Docker with Compose 2.24 or newer and run this again."; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "Docker is needed to run Taskalignly. Install Docker with Compose 2.24 or newer and run this again."; exit 1; }
 compose=$(docker compose version --short 2>/dev/null | sed 's/^v//') || compose=''
 case "$compose" in
   [0-9]*.[0-9]*) ;;
-  *) echo "Docker Compose isn't available (\`docker compose version\` said nothing). Tuff needs Compose 2.24 or newer."; exit 1 ;;
+  *) echo "Docker Compose isn't available (\`docker compose version\` said nothing). Taskalignly needs Compose 2.24 or newer."; exit 1 ;;
 esac
 compose_major=${compose%%.*}
 compose_minor=${compose#*.}
 compose_minor=${compose_minor%%.*}
 if [ "$compose_major" -lt 2 ] || { [ "$compose_major" -eq 2 ] && [ "$compose_minor" -lt 24 ]; }; then
-  echo "Docker Compose $compose is too old: Tuff needs 2.24 or newer. Update Docker and run this again."
+  echo "Docker Compose $compose is too old: Taskalignly needs 2.24 or newer. Update Docker and run this again."
   exit 1
 fi
 
 domain=${1:-}
 if [ -z "$domain" ] && [ -t 0 ]; then
-  printf 'The domain Tuff will answer at (blank for localhost): '
+  printf 'The domain Taskalignly will answer at (blank for localhost): '
   read -r domain
 fi
 domain=${domain:-localhost}
 case "$domain" in
-  *[!A-Za-z0-9.-]*|.*|*.) echo "\"$domain\" is not a domain name. Give it as tuff.example.com, without https://."; exit 1 ;;
+  *[!A-Za-z0-9.-]*|.*|*.) echo "\"$domain\" is not a domain name. Give it as taskalignly.example.com, without https://."; exit 1 ;;
 esac
 
 owner_email=${2:-${OWNER_EMAIL:-}}
@@ -96,14 +96,14 @@ fi
 proxy=${PROXY:-caddy}
 case "$proxy" in
   caddy|traefik) ;;
-  *) echo "\"$proxy\" is not a proxy Tuff is set up behind. PROXY is caddy (the default) or traefik."; exit 1 ;;
+  *) echo "\"$proxy\" is not a proxy Taskalignly is set up behind. PROXY is caddy (the default) or traefik."; exit 1 ;;
 esac
 # Traefik's names, as its labels and the network will say them: letters,
 # digits, dots, dashes and underscores, which is all any of them takes.
 traefik_network=${TRAEFIK_NETWORK:-traefik}
 traefik_entrypoint=${TRAEFIK_ENTRYPOINT:-websecure}
 traefik_certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
-traefik_router=${TRAEFIK_ROUTER:-tuff}
+traefik_router=${TRAEFIK_ROUTER:-taskalignly}
 if [ "$proxy" = traefik ]; then
   for name in "$traefik_network" "$traefik_entrypoint" "$traefik_certresolver" "$traefik_router"; do
     case "$name" in
@@ -126,17 +126,17 @@ app_url=https://$domain
 [ "$proxy" = traefik ] || [ "$https_port" = 443 ] || app_url=$app_url:$https_port
 
 # The release to run: this checkout's own (server/src/version.ts), so the
-# image matches the compose file and scripts beside it. TUFF_VERSION, set
+# image matches the compose file and scripts beside it. TASKALIGNLY_VERSION, set
 # when this runs, picks another.
-version=${TUFF_VERSION:-$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" server/src/version.ts)}
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "\"$version\" is not a version. Give TUFF_VERSION as 1.2.0."; exit 1; }
+version=${TASKALIGNLY_VERSION:-$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" server/src/version.ts)}
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "\"$version\" is not a version. Give TASKALIGNLY_VERSION as 1.2.0."; exit 1; }
 
 # 0.0.0 is what the source says between releases: no image is ever built
 # for it, so `docker compose up` would fail pulling one. A release's tag
 # says its own version; building this checkout is the other way to run it.
 compose_file=docker-compose.prod.yml
 build=0
-if [ "${TUFF_BUILD:-}" = 1 ]; then
+if [ "${TASKALIGNLY_BUILD:-}" = 1 ]; then
   build=1
   compose_file=docker-compose.prod.yml:docker-compose.build.yml
 elif [ "$version" = 0.0.0 ]; then
@@ -147,7 +147,7 @@ elif [ "$version" = 0.0.0 ]; then
   echo "  git checkout v1.2.3"
   echo
   echo "Or build this checkout yourself (docker-compose.build.yml): run this again as"
-  echo "  TUFF_BUILD=1 scripts/setup.sh $*"
+  echo "  TASKALIGNLY_BUILD=1 scripts/setup.sh $*"
   echo "and start it with: docker compose up -d --build"
   exit 1
 fi
@@ -169,10 +169,10 @@ cat > .env <<EOF
 COMPOSE_FILE=$compose_file
 
 # The release that runs. scripts/update.sh moves it forward.
-TUFF_VERSION=$version
+TASKALIGNLY_VERSION=$version
 
 $(if [ "$proxy" = traefik ]; then cat <<TRAEFIK
-# Where Tuff answers, behind the Traefik on this machine, which gets the
+# Where Taskalignly answers, behind the Traefik on this machine, which gets the
 # certificate for it (docker-compose.traefik.yml).
 DOMAIN=$domain
 APP_URL=$app_url
@@ -182,7 +182,7 @@ TRAEFIK_CERTRESOLVER=$traefik_certresolver
 TRAEFIK_ROUTER=$traefik_router
 TRAEFIK
 else cat <<CADDY
-# Where Tuff answers. Caddy gets a certificate for it by itself.
+# Where Taskalignly answers. Caddy gets a certificate for it by itself.
 DOMAIN=$domain
 APP_URL=$app_url
 HTTP_PORT=$http_port
@@ -212,13 +212,13 @@ ENCRYPTION_KEY=$(secret 32)
 # Mail. Set it up on the setup screen or later in Server settings; or here,
 # and then it is read-only there. See "Mail" in README.md.
 # SMTP_URL=smtps://user:password@smtp.example.com:465
-# MAIL_FROM=Tuff <tuff@example.com>
+# MAIL_FROM=Taskalignly <taskalignly@example.com>
 EOF
 
 echo "Wrote .env for $app_url."
 echo
 if [ "$proxy" = traefik ]; then
-  echo "Behind Traefik: it finds Tuff on the Docker network \"$traefik_network\", through the"
+  echo "Behind Traefik: it finds Taskalignly on the Docker network \"$traefik_network\", through the"
   echo "entrypoint \"$traefik_entrypoint\", and gets its certificate from \"$traefik_certresolver\"."
   echo "If those are not your Traefik's names, change them in .env before starting."
   echo

@@ -312,11 +312,11 @@ test('the subject: VAPID_SUBJECT, else an https APP_URL, else the address mail i
 
   /* Mail saved in Server settings: the address it is sent from. */
   await owner`insert into instance_mail (via, resend_key_enc, sender)
-              values ('resend', ${seal('mail', 're_test_0123456789')}, 'Tuff <tuff@example.org>')`
+              values ('resend', ${seal('mail', 're_test_0123456789')}, 'Taskalignly <taskalignly@example.org>')`
   forgetSavedMail()
   forgetPushSubject()
   await freshPushKey()
-  assert.equal(vapidSubject(), 'mailto:tuff@example.org')
+  assert.equal(vapidSubject(), 'mailto:taskalignly@example.org')
   assert.equal(webPushConfigured(), true)
   assert.equal(vapidPublicKey(), vapidPair()!.publicKey)
 
@@ -332,7 +332,7 @@ test('the subject: VAPID_SUBJECT, else an https APP_URL, else the address mail i
   env.mailFrom = ''
   forgetPushSubject()
   await freshPushKey()
-  assert.equal(vapidSubject(), 'mailto:tuff@example.org')
+  assert.equal(vapidSubject(), 'mailto:taskalignly@example.org')
 
   /* The environment's subject over all of it. */
   env.vapidSubject = 'mailto:push@example.com'
@@ -343,11 +343,11 @@ test('the subject: VAPID_SUBJECT, else an https APP_URL, else the address mail i
   }
 
   /* An https APP_URL wins over the mail sender: the server's own origin, nothing after it. */
-  env.appUrl = 'https://tuff.example.com/some/path'
+  env.appUrl = 'https://taskalignly.example.com/some/path'
   try {
     forgetPushSubject()
     await freshPushKey()
-    assert.equal(vapidSubject(), 'https://tuff.example.com')
+    assert.equal(vapidSubject(), 'https://taskalignly.example.com')
     assert.equal(webPushConfigured(), true)
     /* And VAPID_SUBJECT still over that. */
     env.vapidSubject = 'mailto:push@example.com'
@@ -357,7 +357,7 @@ test('the subject: VAPID_SUBJECT, else an https APP_URL, else the address mail i
     env.appUrl = 'http://localhost:3000'
     forgetPushSubject()
     await freshPushKey()
-    assert.equal(vapidSubject(), 'mailto:tuff@example.org')
+    assert.equal(vapidSubject(), 'mailto:taskalignly@example.org')
     assert.ok(!vapidSubject().includes(boss))
   } finally {
     env.appUrl = ''
@@ -386,7 +386,7 @@ test('a message is signed with the kept pair and the sender’s address, and the
     format: 'jwk',
   })
   await jwtVerify(m[1]!, key)
-  assert.equal(decodeJwt(m[1]!).sub, 'mailto:tuff@example.org')
+  assert.equal(decodeJwt(m[1]!).sub, 'mailto:taskalignly@example.org')
 
   const r = await app.request('/api/push', { headers: { authorization: `Bearer ${person.token}` } })
   const text = await r.text()

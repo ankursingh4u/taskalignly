@@ -65,7 +65,7 @@ function written(words: Record<string, Group>, groupsOf: Record<string, Group>):
 }
 
 /* What must come through a translation as it is: the marks, numbers, links, addresses and the product's name. */
-const KEPT = /⟦[a-z0-9]+⟧|https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+|usetuff\.com|\/forgot|\bTuff\b|\b\d+\b/g
+const KEPT = /⟦[a-z0-9]+⟧|https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+|taskalignly\.com|\/forgot|\bTaskalignly\b|\b\d+\b/g
 
 const english = new Map(written(SENT as never, SENT as never))
 
@@ -106,7 +106,7 @@ for (const t of OTHERS) {
 /* Brand and technical names that a language may keep in Latin letters,
    as the web's own words do. */
 const LATIN = new Set([
-  'Tuff',
+  'Taskalignly',
   'Google',
   'Apple',
   'GitHub',
@@ -133,7 +133,7 @@ const LATIN = new Set([
   'remote',
   'deploy',
   'com',
-  'usetuff',
+  'taskalignly',
 ])
 
 for (const t of ['ru', 'uk', 'ko', 'zh-CN', 'zh-TW', 'hy'] as const) {
@@ -149,18 +149,18 @@ for (const t of ['ru', 'uk', 'ko', 'zh-CN', 'zh-TW', 'hy'] as const) {
 test('a letter is marked with its language, its HTML and its text saying the same', () => {
   for (const t of TONGUES) {
     const w = SENT_IN[t]
-    const l = letter([w.factorOn.what, w.factorOn.then], { label: w.factorOn.open, url: 'https://usetuff.com/' }, t)
+    const l = letter([w.factorOn.what, w.factorOn.then], { label: w.factorOn.open, url: 'https://taskalignly.com/' }, t)
     const n = note(
       [w.invite.invited('⟦a⟧', '⟦b⟧')],
-      { label: w.invite.join, url: 'https://usetuff.com/invite/x' },
+      { label: w.invite.join, url: 'https://taskalignly.com/invite/x' },
       [w.invite.expires(7)],
       t,
     )
     const d = digestLetter(
       '⟦a⟧',
-      [{ workspace: 'Acme', title: '⟦t⟧', line: '⟦l⟧', url: 'https://usetuff.com/x' }],
+      [{ workspace: 'Acme', title: '⟦t⟧', line: '⟦l⟧', url: 'https://taskalignly.com/x' }],
       0,
-      'https://usetuff.com/off',
+      'https://taskalignly.com/off',
       t,
     )
     for (const m of [l, n, d]) {
@@ -173,7 +173,7 @@ test('a letter is marked with its language, its HTML and its text saying the sam
       assert.ok(l.html.includes(html), `${t}: the HTML has “${s}”`)
       if (s !== w.letter.fallback.replace(/\s*\S$/, '')) assert.ok(l.text.includes(s), `${t}: the text has “${s}”`)
     }
-    assert.ok(n.text.includes(w.invite.join) && n.html.includes('https://usetuff.com/invite/x'), `${t}: the note's link`)
+    assert.ok(n.text.includes(w.invite.join) && n.html.includes('https://taskalignly.com/invite/x'), `${t}: the note's link`)
     assert.ok(d.text.includes(w.digest.stop) && d.html.includes('⟦t⟧'), `${t}: the digest`)
   }
 })

@@ -42,8 +42,8 @@ const url = (() => {
   u.pathname = `/${DB}`
   return u.href
 })()
-const files = mkdtempSync(join(tmpdir(), 'tuff-migrations-'))
-const dumps = mkdtempSync(join(tmpdir(), 'tuff-backups-'))
+const files = mkdtempSync(join(tmpdir(), 'taskalignly-migrations-'))
+const dumps = mkdtempSync(join(tmpdir(), 'taskalignly-backups-'))
 const db = postgres(url, { max: 1, onnotice: () => {} })
 after(async () => {
   await db.end()
@@ -153,7 +153,7 @@ test('a pending migration is backed up first, named by the version before and it
   assert.equal(d.asked.length, 1)
   assert.ok(d.asked[0]!.endsWith('.partial'), 'written beside the final name')
   assert.deepEqual(d.modes, [0o600], 'made 0600 before pg_dump wrote a byte')
-  assert.match(r.backup!, /\/tuff-1\.0\.0-m1-\d{8}-\d{6}\.dump$/)
+  assert.match(r.backup!, /\/taskalignly-1\.0\.0-m1-\d{8}-\d{6}\.dump$/)
   assert.deepEqual(inDumps(), [r.backup!.split('/').at(-1)])
   assert.equal(statSync(r.backup!).mode & 0o777, 0o600)
   assert.equal(statSync(dumps).mode & 0o777, 0o700, 'the folder too')
@@ -215,7 +215,7 @@ test('a migration that fails is retried without another dump: one backup per upd
   const one = await quietly(() => go(first.t))
   assert.ok(one.r instanceof Error && /division by zero/.test(one.r.message), 'the migration fails')
   assert.equal(first.asked.length, 1, 'the first start dumps')
-  const dumped = inDumps().filter((f) => f.startsWith('tuff-1.2.0-'))
+  const dumped = inDumps().filter((f) => f.startsWith('taskalignly-1.2.0-'))
   assert.equal(dumped.length, 1)
   assert.equal(await there(`t${n - 1}`), false, 'one transaction: the good one before it is not applied either')
   assert.equal((await applied()).includes(good), false)
@@ -229,7 +229,7 @@ test('a migration that fails is retried without another dump: one backup per upd
     assert.match(r.lines.join('\n'), /already holds the database from before this update/)
   }
   assert.deepEqual(
-    inDumps().filter((f) => f.startsWith('tuff-1.2.0-')),
+    inDumps().filter((f) => f.startsWith('taskalignly-1.2.0-')),
     dumped,
   )
 
@@ -253,7 +253,7 @@ test('one transaction per file when a migration needs it, and a retry still uses
   assert.ok(one.r instanceof Error)
   assert.equal(first.asked.length, 1)
   assert.equal((await applied()).includes(adds), true, 'one at a time: the first went in')
-  const dumped = inDumps().filter((f) => f.startsWith('tuff-1.3.0-'))
+  const dumped = inDumps().filter((f) => f.startsWith('taskalignly-1.3.0-'))
   assert.equal(dumped.length, 1)
   /* Its newest migration moved on, and the backup from before it still stands in. */
   const again = tool()
@@ -358,7 +358,7 @@ test('two starts at once: one migrates and dumps, the other waits and finds noth
 })
 
 test('retention deletes this server’s dumps past their days but never the newest two, a killed dump’s leftovers, and nothing else', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'tuff-retention-'))
+  const dir = mkdtempSync(join(tmpdir(), 'taskalignly-retention-'))
   try {
     const now = Date.now()
     const day = 86_400_000
@@ -367,42 +367,42 @@ test('retention deletes this server’s dumps past their days but never the newe
       const at = new Date(now - age)
       utimesSync(join(dir, name), at, at)
     }
-    make('tuff-1.0.0-m280-20260101-101500.dump', 300 * day)
-    make('tuff-1.1.0-m290-20260601-101500.dump', 150 * day)
-    make('tuff-1.2.0-m301-20261001-101500.dump', 40 * day)
-    make('tuff-1.3.0-m302-20261110-101500.dump', 35 * day)
-    make('tuff-1.3.0-m303-20261120-090000.dump.partial', 2 * 3_600_000)
-    make('tuff-1.3.0-m303-20261120-101400.dump.partial', 60_000)
+    make('taskalignly-1.0.0-m280-20260101-101500.dump', 300 * day)
+    make('taskalignly-1.1.0-m290-20260601-101500.dump', 150 * day)
+    make('taskalignly-1.2.0-m301-20261001-101500.dump', 40 * day)
+    make('taskalignly-1.3.0-m302-20261110-101500.dump', 35 * day)
+    make('taskalignly-1.3.0-m303-20261120-090000.dump.partial', 2 * 3_600_000)
+    make('taskalignly-1.3.0-m303-20261120-101400.dump.partial', 60_000)
     make('mine.dump', 400 * day)
-    make('tuff-notes.txt', 400 * day)
+    make('taskalignly-notes.txt', 400 * day)
     /* A link with a dump's name is somebody's, not this server's. */
-    symlinkSync(join(dir, 'mine.dump'), join(dir, 'tuff-0.9.0-m270-20250101-000000.dump'))
+    symlinkSync(join(dir, 'mine.dump'), join(dir, 'taskalignly-0.9.0-m270-20250101-000000.dump'))
     const gone = await cleanOldBackups(dir, 30, now)
     assert.deepEqual(gone.sort(), [
-      'tuff-1.0.0-m280-20260101-101500.dump',
-      'tuff-1.1.0-m290-20260601-101500.dump',
-      'tuff-1.3.0-m303-20261120-090000.dump.partial',
+      'taskalignly-1.0.0-m280-20260101-101500.dump',
+      'taskalignly-1.1.0-m290-20260601-101500.dump',
+      'taskalignly-1.3.0-m303-20261120-090000.dump.partial',
     ])
     assert.deepEqual(readdirSync(dir).sort(), [
       'mine.dump',
-      'tuff-0.9.0-m270-20250101-000000.dump',
-      'tuff-1.2.0-m301-20261001-101500.dump',
-      'tuff-1.3.0-m302-20261110-101500.dump',
-      'tuff-1.3.0-m303-20261120-101400.dump.partial',
-      'tuff-notes.txt',
+      'taskalignly-0.9.0-m270-20250101-000000.dump',
+      'taskalignly-1.2.0-m301-20261001-101500.dump',
+      'taskalignly-1.3.0-m302-20261110-101500.dump',
+      'taskalignly-1.3.0-m303-20261120-101400.dump.partial',
+      'taskalignly-notes.txt',
     ])
     /* However short the days, the newest two stay. */
     assert.deepEqual(await cleanOldBackups(dir, 1, now), [])
-    make('tuff-1.4.0-m304-20261120-100000.dump', 60_000)
-    assert.deepEqual(await cleanOldBackups(dir, 1, now), ['tuff-1.2.0-m301-20261001-101500.dump'])
+    make('taskalignly-1.4.0-m304-20261120-100000.dump', 60_000)
+    assert.deepEqual(await cleanOldBackups(dir, 1, now), ['taskalignly-1.2.0-m301-20261001-101500.dump'])
     /* A folder that is not there is nothing to clean. */
     assert.deepEqual(await cleanOldBackups(join(dir, 'nowhere'), 30, now), [])
-    unlinkSync(join(dir, 'tuff-0.9.0-m270-20250101-000000.dump'))
+    unlinkSync(join(dir, 'taskalignly-0.9.0-m270-20250101-000000.dump'))
 
     /* A migrating start cleans, whether or not anything is pending. */
-    make('tuff-1.0.0-m100-20260101-000000.dump', 90 * day)
+    make('taskalignly-1.0.0-m100-20260101-000000.dump', 90 * day)
     await quietly(() => go(tool().t, { dir }))
-    assert.equal(readdirSync(dir).includes('tuff-1.0.0-m100-20260101-000000.dump'), false)
+    assert.equal(readdirSync(dir).includes('taskalignly-1.0.0-m100-20260101-000000.dump'), false)
 
     assert.equal(backupSettings({}).retentionDays, 30)
     assert.equal(backupSettings({ BACKUP_RETENTION_DAYS: '7' }).retentionDays, 7)
@@ -494,10 +494,10 @@ test('with the last serving start unknown, only a dump this same container took 
     migrateWithBackup(url, own, { settings: settings(), tool: first.t, dir: files, mounted: onVolume, host: 'container-a' }),
   )
   assert.equal(first.asked.length, 1)
-  const dumped = inDumps().filter((f) => f.startsWith('tuff-2.0.0-') && f.endsWith('.dump'))
+  const dumped = inDumps().filter((f) => f.startsWith('taskalignly-2.0.0-') && f.endsWith('.dump'))
   assert.equal(dumped.length, 1)
   assert.deepEqual(
-    readdirSync(dumps).filter((f) => f.startsWith('tuff-2.0.0-') && f.endsWith('.host')),
+    readdirSync(dumps).filter((f) => f.startsWith('taskalignly-2.0.0-') && f.endsWith('.host')),
     [`${dumped[0]}.host`],
   )
   /* Restarted: the same container. */
@@ -522,7 +522,7 @@ test('with the last serving start unknown, only a dump this same container took 
 })
 
 test('a dump’s note of its container goes when the dump does, and only then', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'tuff-sidecar-'))
+  const dir = mkdtempSync(join(tmpdir(), 'taskalignly-sidecar-'))
   try {
     const now = Date.now()
     const make = (name: string, days: number) => {
@@ -531,20 +531,20 @@ test('a dump’s note of its container goes when the dump does, and only then', 
       utimesSync(join(dir, name), at, at)
     }
     for (const [name, days] of [
-      ['tuff-1.0.0-m1-20260101-000000.dump', 300],
-      ['tuff-1.1.0-m2-20261101-000000.dump', 20],
-      ['tuff-1.2.0-m3-20261110-000000.dump', 10],
+      ['taskalignly-1.0.0-m1-20260101-000000.dump', 300],
+      ['taskalignly-1.1.0-m2-20261101-000000.dump', 20],
+      ['taskalignly-1.2.0-m3-20261110-000000.dump', 10],
     ] as const) {
       make(name, days)
       make(`${name}.host`, days)
     }
-    make('tuff-0.9.0-m1-20250101-000000.dump.host', 400)
+    make('taskalignly-0.9.0-m1-20250101-000000.dump.host', 400)
     await cleanOldBackups(dir, 30, now)
     assert.deepEqual(readdirSync(dir).sort(), [
-      'tuff-1.1.0-m2-20261101-000000.dump',
-      'tuff-1.1.0-m2-20261101-000000.dump.host',
-      'tuff-1.2.0-m3-20261110-000000.dump',
-      'tuff-1.2.0-m3-20261110-000000.dump.host',
+      'taskalignly-1.1.0-m2-20261101-000000.dump',
+      'taskalignly-1.1.0-m2-20261101-000000.dump.host',
+      'taskalignly-1.2.0-m3-20261110-000000.dump',
+      'taskalignly-1.2.0-m3-20261110-000000.dump.host',
     ])
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -567,7 +567,7 @@ test('the service never dumps, with migrations pending and a folder to dump into
   const service = { ...edition, backups: false, instance: false, migrated: async () => {} }
   await served('1.8.0')
   const name = pending()
-  const old = join(dumps, 'tuff-0.9.0-m1-20250101-000000.dump')
+  const old = join(dumps, 'taskalignly-0.9.0-m1-20250101-000000.dump')
   writeFileSync(old, 'PGDMP')
   utimesSync(old, new Date(2025, 0, 1), new Date(2025, 0, 1))
   const before = inDumps()
@@ -596,7 +596,7 @@ test('pg_dump is given every part of the connection but the password, which goes
   assert.equal(c.dbname.includes('hunter2'), false)
   assert.equal(c.dbname, 'postgres://someone@[::1]:5433/tracker?sslmode=verify-full&sslrootcert=/etc/ca.pem')
 
-  const dir = mkdtempSync(join(tmpdir(), 'tuff-pgdump-'))
+  const dir = mkdtempSync(join(tmpdir(), 'taskalignly-pgdump-'))
   try {
     const err = await pgTool.dump({ url: 'postgres://someone:hunter2secret@127.0.0.1:1/nothing', file: join(dir, 'x.dump') }).then(
       () => null,

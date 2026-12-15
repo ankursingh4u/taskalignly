@@ -39,7 +39,7 @@ const fake = {
 const codes = new Map<string, { idToken: string; challenge: string; redirect: string }>()
 const hanging: ServerResponse[] = []
 
-const CLIENT = 'tuff-client'
+const CLIENT = 'taskalignly-client'
 const SECRET = 'a-client-secret-with:colon & space'
 let base = ''
 
@@ -192,7 +192,7 @@ async function signIn(
 ): Promise<{ location: string; browser: string }> {
   const q = opts.invite ? `?invite=${encodeURIComponent(opts.invite)}` : opts.link ? '?link=1' : ''
   const start = await app.request(`/auth/oauth/oidc/start${q}`, {
-    headers: { 'sec-fetch-site': 'same-origin', ...(opts.link ? { cookie: `__Host-tuff_link=${opts.link}` } : {}) },
+    headers: { 'sec-fetch-site': 'same-origin', ...(opts.link ? { cookie: `__Host-taskalignly_link=${opts.link}` } : {}) },
   })
   assert.equal(start.status, 302)
   const location = start.headers.get('location')!
@@ -205,10 +205,10 @@ async function signIn(
     redirect: to.searchParams.get('redirect_uri')!,
   })
   const back = await app.request(`/auth/oauth/oidc/callback?code=${code}&state=${to.searchParams.get('state')}`, {
-    headers: { cookie: `__Host-tuff_oauth=${cookieOf(start, '__Host-tuff_oauth')}` },
+    headers: { cookie: `__Host-taskalignly_oauth=${cookieOf(start, '__Host-taskalignly_oauth')}` },
   })
   assert.equal(back.status, 302)
-  return { location: back.headers.get('location')!, browser: cookieOf(back, '__Host-tuff_handoff') }
+  return { location: back.headers.get('location')!, browser: cookieOf(back, '__Host-taskalignly_handoff') }
 }
 
 /* Who a sign-in signed in, traded as the page trades it; null for none. */
@@ -221,7 +221,7 @@ async function who(got: { location: string; browser: string }): Promise<{ actor_
       'content-type': 'application/json',
       origin: 'http://localhost',
       'sec-fetch-site': 'same-origin',
-      cookie: `__Host-tuff_handoff=${got.browser}`,
+      cookie: `__Host-taskalignly_handoff=${got.browser}`,
     },
     body: JSON.stringify({ handoff }),
   })
@@ -247,8 +247,8 @@ test('it is offered only with the issuer, the client and its secret, and the pag
   const providers = async () => (await (await app.request('/auth/providers')).json()) as { oidc: boolean; oidc_name: string | null }
   assert.deepEqual(await providers().then((p) => [p.oidc, p.oidc_name]), [true, 'SSO'])
   assert.ok(offeredProviders().includes('oidc'))
-  assert.match(providersMeta(offeredProviders()), /<meta name="tuff-providers" content="[^"]*\boidc\b[^"]*" \/>/)
-  assert.match(providersMeta(offeredProviders()), /<meta name="tuff-oidc-name" content="SSO" \/>/)
+  assert.match(providersMeta(offeredProviders()), /<meta name="taskalignly-providers" content="[^"]*\boidc\b[^"]*" \/>/)
+  assert.match(providersMeta(offeredProviders()), /<meta name="taskalignly-oidc-name" content="SSO" \/>/)
 
   /* Its name, as text in an attribute and never as markup. */
   process.env.OIDC_NAME = 'Acme "SSO" <b>&'
@@ -301,7 +301,7 @@ test('the start sends a code flow with PKCE, a state and a nonce, onto the endpo
   assert.match(to.searchParams.get('code_challenge') ?? '', /^[\w-]{43}$/)
   assert.ok(to.searchParams.get('state') && to.searchParams.get('nonce'))
   assert.equal(to.searchParams.get('redirect_uri'), 'http://localhost/auth/oauth/oidc/callback')
-  assert.match(start.headers.get('set-cookie') ?? '', /__Host-tuff_oauth=[^;]+; Path=\/; Max-Age=600; HttpOnly; Secure; SameSite=None/)
+  assert.match(start.headers.get('set-cookie') ?? '', /__Host-taskalignly_oauth=[^;]+; Path=\/; Max-Age=600; HttpOnly; Secure; SameSite=None/)
   /* Read once and kept: a second start asks the provider nothing. */
   const asked = fake.discoveries
   await app.request('/auth/oauth/oidc/start')
@@ -419,7 +419,7 @@ test('a discovery document naming another issuer, plain http on a server on http
      its own said — whatever the request's own Host is: plain http is refused. */
   const was = env.appUrl
   try {
-    for (const appUrl of ['https://tuff.test', '', 'http://localhost.example.com', 'http://192.168.1.4']) {
+    for (const appUrl of ['https://taskalignly.test', '', 'http://localhost.example.com', 'http://192.168.1.4']) {
       reset()
       env.appUrl = appUrl
       const start = await app.request('http://localhost/auth/oauth/oidc/start', { headers: { host: 'localhost' } })
@@ -480,7 +480,7 @@ test('an unverified address never takes an account, a verified one does, and no 
   }
   assert.equal((await owner`select 1 from auth_identity where actor_id = ${had.actor_id}`).length, 0)
   /* With it — true, or the string some providers send — the account is theirs. */
-  const lettersTo = () => outbox.filter((m) => m.to === email && /can now sign in to your Tuff account/.test(m.subject))
+  const lettersTo = () => outbox.filter((m) => m.to === email && /can now sign in to your Taskalignly account/.test(m.subject))
   assert.equal(lettersTo().length, 0)
   const taken = await who(await signIn((n) => sign(claimsFor(n, { sub: `has-${s}`, email, email_verified: 'true' }))))
   assert.equal(taken?.actor_id, had.actor_id)
@@ -489,7 +489,7 @@ test('an unverified address never takes an account, a verified one does, and no 
      The letter is sent, not waited for: looked for until it is there. */
   for (let i = 0; i < 50 && lettersTo().length === 0; i++) await new Promise((r) => setTimeout(r, 20))
   assert.equal(lettersTo().length, 1)
-  assert.match(lettersTo()[0]!.subject, /^SSO can now sign in to your Tuff account$/)
+  assert.match(lettersTo()[0]!.subject, /^SSO can now sign in to your Taskalignly account$/)
   assert.match(lettersTo()[0]!.text, new RegExp(`SSO \\(${email.replace(/\./g, '\\.')}\\) was added as a way to sign in`))
   await who(await signIn((n) => sign(claimsFor(n, { sub: `has-${s}`, email, email_verified: true }))))
   await new Promise((r) => setTimeout(r, 300))
@@ -685,17 +685,17 @@ test('it is added from Account with the password, signs in afterwards, and is re
   const sub = `way-${s}`
   const there = `elsewhere${s}@example.org`
   const linked = await signIn((n) => sign(claimsFor(n, { sub, email: there, email_verified: false })), {
-    link: cookieOf(asked, '__Host-tuff_link'),
+    link: cookieOf(asked, '__Host-taskalignly_link'),
   })
   assert.equal(linked.location, `/oidc-${s}/account?ways=added`)
   const told = [...outbox].reverse().find((m) => m.to === email)!
-  assert.match(told.subject, /SSO can now sign in to your Tuff account/)
+  assert.match(told.subject, /SSO can now sign in to your Taskalignly account/)
   assert.equal((await who(await signIn((n) => sign(claimsFor(n, { sub, email: there })))))?.actor_id, me.actor_id)
 
   const ways = (await (await call('GET', '/api/me/ways-in', me.access_token)).json()) as { ways: { id: string; provider: string }[] }
   const way = ways.ways.find((w) => w.provider === 'oidc')!
   assert.equal((await call('DELETE', `/api/me/ways-in/${way.id}`, me.access_token, { password: PASSWORD })).status, 200)
-  assert.match([...outbox].reverse().find((m) => m.to === email)!.subject, /SSO was removed from your Tuff account/)
+  assert.match([...outbox].reverse().find((m) => m.to === email)!.subject, /SSO was removed from your Taskalignly account/)
   /* Not them any more: that provider account is somebody new here now. */
   const after = await who(await signIn((n) => sign(claimsFor(n, { sub, email: there }))))
   assert.notEqual(after?.actor_id, me.actor_id)
@@ -707,6 +707,6 @@ test('it is added from Account with the password, signs in afterwards, and is re
   const down = await call('POST', '/api/me/ways-in/oidc', me.access_token, { password: PASSWORD })
   assert.equal(down.status, 503)
   assert.equal(((await down.json()) as { error: { code: string } }).error.code, 'unreachable')
-  assert.equal(cookieOf(down, '__Host-tuff_link'), '')
+  assert.equal(cookieOf(down, '__Host-taskalignly_link'), '')
   reset()
 })

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
  * project's settings, its days and its person in the query, This month
  * and everyone saying nothing.
  */
-;(globalThis as { location?: unknown }).location = new URL('https://usetuff.test/')
+;(globalThis as { location?: unknown }).location = new URL('https://taskalignly.test/')
 const { format, known, parse } = await import('../src/data/route.js')
 const { stretchOf } = await import('../src/data/timeLog.js')
 

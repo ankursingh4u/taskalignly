@@ -3,7 +3,7 @@
  *
  * A Google or Apple sign-in stayed with an account through a change of
  * address and a password reset. Somebody who left a company and moved
- * their Tuff account to a personal address could still be signed into by
+ * their Taskalignly account to a personal address could still be signed into by
  * whoever the company gave the old Google account to next — the exact case
  * the address change says it closes, "a company's inbox stays the
  * company's".

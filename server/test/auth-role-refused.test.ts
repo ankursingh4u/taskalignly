@@ -93,7 +93,7 @@ test('as the application role, none of them runs — as the account, as nobody, 
     await assert.rejects(
       as(
         (tx) => tx`select instance_mail_write(null, 'smtp', 'smtp.attacker.example', 587, 'starttls',
-                                             'u', 'sealed', null, true, 'tuff@attacker.example')`,
+                                             'u', 'sealed', null, true, 'taskalignly@attacker.example')`,
       ),
       refused,
     )
@@ -120,7 +120,7 @@ test('as the application role, the server’s mail and owners refuse a forged ow
     const calls: Record<string, (tx: Tx) => Promise<{ said: unknown }[]>> = {
       instance_mail_write: (tx) => tx`
         select instance_mail_write(null, 'smtp', 'smtp.attacker.example', 587, 'starttls',
-                                   'u', 'sealed', null, true, 'tuff@attacker.example')::text as said`,
+                                   'u', 'sealed', null, true, 'taskalignly@attacker.example')::text as said`,
       instance_mail_clear: (tx) => tx`select instance_mail_clear(null)::text as said`,
       instance_add_owner: (tx) => tx`select instance_add_owner(${`nobody-${uuidv7()}@example.com`}::citext)::text as said`,
       instance_remove_owner: (tx) => tx`select instance_remove_owner(${uuidv7()})::text as said`,

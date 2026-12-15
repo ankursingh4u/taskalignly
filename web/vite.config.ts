@@ -47,9 +47,9 @@ function guarded(): Record<string, string> {
 
 /*
  * Your own server's page is the app's alone.
- * What a link to usetuff.com unfurls as — its headline, its
+ * What a link to taskalignly.com unfurls as — its headline, its
  * price, its picture — and Safari's offer of the App Store app, which talks
- * only to usetuff.com, are the site's. A tree without `cloud/` is the
+ * only to taskalignly.com, are the site's. A tree without `cloud/` is the
  * community edition, and they come out of `index.html` here, as `pnpm web`
  * serves it and as it is built; the service's page is left as written.
  */

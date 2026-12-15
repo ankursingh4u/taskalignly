@@ -62,7 +62,7 @@ export async function buildExport(job: Job): Promise<void> {
     await finish(job.id, null, null, {}, [], 'The export stopped. Try again.')
     return
   }
-  const path = join(tmpdir(), `tuff-export-${job.id}.zip`)
+  const path = join(tmpdir(), `taskalignly-export-${job.id}.zip`)
   const zip = new ZipWriter(path)
   try {
     const { counts, leftOut } = await write(job, zip)
@@ -738,7 +738,7 @@ async function write(job: Job, zip: ZipWriter): Promise<{ counts: Record<string,
     left_out: leftOut.slice(0, LEFT_OUT_NAMED),
     left_behind: leftBehind,
   }
-  await zip.add('tuff-export.json', JSON.stringify(manifest))
+  await zip.add('taskalignly-export.json', JSON.stringify(manifest))
   return { counts, leftOut }
 }
 

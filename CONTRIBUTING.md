@@ -1,14 +1,14 @@
 # Contributing
 
-Thanks for wanting to help with Tuff. The short version:
+Thanks for wanting to help with Taskalignly. The short version:
 
 - **Issues are very welcome**: bugs, ideas, questions about running it.
 - **Pull requests aren't merged.** Please open an issue instead.
 
 ## Reporting a bug
 
-Open a [bug report](https://github.com/usetuff/tuff/issues/new?template=bug.yml).
-The form asks for your version, how you run Tuff and the logs, which is
+Open a [bug report](https://github.com/taskalignly/taskalignly/issues/new?template=bug.yml).
+The form asks for your version, how you run Taskalignly and the logs, which is
 usually what it takes to find the fault. Every report is read, and answered
 as soon as we can.
 
@@ -16,15 +16,15 @@ A security problem goes privately, never into an issue: see [SECURITY.md](SECURI
 
 ## Asking for a feature
 
-Open a [feature request](https://github.com/usetuff/tuff/issues/new?template=feature.yml)
+Open a [feature request](https://github.com/taskalignly/taskalignly/issues/new?template=feature.yml)
 and describe the problem you're trying to solve, not only the solution.
-Tuff tries to stay small, so not everything gets built, but knowing what
+Taskalignly tries to stay small, so not everything gets built, but knowing what
 people need is how we decide what does.
 
 ## Why no pull requests
 
-Tuff is built by one person, and the same code runs
-[usetuff.com](https://usetuff.com), a paid service. That leads to two reasons:
+Taskalignly is built by one person, and the same code runs
+[taskalignly.com](https://taskalignly.com), a paid service. That leads to two reasons:
 
 - **Licensing.** The service is built from this code, so every line in it
   has to be ours to license. A patch from someone else would need a
@@ -43,4 +43,4 @@ Issues. It's nothing personal.
 The code is [AGPL-3.0-only](LICENSE). You're free to fork it, change it and
 run it, under the licence's terms: if you offer your changed version to
 others over a network, publish your changes. Please give your fork another
-name: the name Tuff and its logo aren't covered by the licence.
+name: the name Taskalignly and its logo aren't covered by the licence.

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
  * address only fills the window, its words are plain text cut to what a
  * person could type, and nothing but its four names is read.
  */
-;(globalThis as { location?: unknown }).location = new URL('https://usetuff.test/')
+;(globalThis as { location?: unknown }).location = new URL('https://taskalignly.test/')
 const { askedFor, format, known, parse } = await import('../src/data/route.js')
 const { askedOf, bodyDoc, oneNamed, TITLE_MOST, BODY_MOST } = await import('../src/data/newTaskLink.js')
 
@@ -29,7 +29,7 @@ test('into a project: its tasks, with the window asked for over them', () => {
 
 test('with no project, `/new` alone, which no workspace may be called', () => {
   assert.deepEqual(parse('/new?title=Hello'), { view: 'my', making: { title: 'Hello' } })
-  assert.equal(askedFor('https://usetuff.test/new?title=Hello'), '')
+  assert.equal(askedFor('https://taskalignly.test/new?title=Hello'), '')
   /* After a workspace it is a project's name, as `new` may be. */
   assert.deepEqual(parse('/acme/new'), { view: 'projects', unknown: 'new' })
   /* A project nobody here knows is waited for by its name, as any link is. */

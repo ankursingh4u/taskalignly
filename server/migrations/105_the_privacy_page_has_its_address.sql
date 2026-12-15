@@ -13,6 +13,6 @@ language sql immutable set search_path = public as $$
        'login', 'logout', 'forgot', 'reset', 'oauth', 'admin', 'settings',
        'notifications', 'members', 'chat', 'search', 'projects', 'new',
        'help', 'about', 'pricing', 'blog', 'docs', 'status', 'www', 'app',
-       'tuff', 'usetuff', 'sw', 'manifest', 'favicon', 'robots', 'sitemap',
+       'taskalignly', 'taskalignly', 'sw', 'manifest', 'favicon', 'robots', 'sitemap',
        'privacy', 'terms', 'legal')
 $$;

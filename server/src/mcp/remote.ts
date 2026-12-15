@@ -3,7 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { authenticate } from '../auth/context.js'
 import { origin } from '../http/oauth.js'
 import { PER_TOKEN, personOf, spend, workspaceAllowance } from '../http/limits.js'
-import { tuffServer, type Call } from './tools.js'
+import { taskalignlyServer, type Call } from './tools.js'
 import { insideHost } from '../tryLocalhost.js'
 
 /**
@@ -29,7 +29,7 @@ remote.post('/mcp', async (c) => {
      says where to sign in, which is how a client finds out. */
   if (!ctx?.viaMcp) {
     c.header('www-authenticate', `Bearer resource_metadata="${origin(c)}/.well-known/oauth-protected-resource"`)
-    return c.json({ error: 'invalid_token', error_description: 'Connect Tuff to get a token.' }, 401)
+    return c.json({ error: 'invalid_token', error_description: 'Connect Taskalignly to get a token.' }, 401)
   }
 
   /* Imported here, not above: the routes mount this file, and the app has
@@ -83,7 +83,7 @@ remote.post('/mcp', async (c) => {
         .catch(() => true),
   }
   /* A token that only reads is offered only the tools that read. */
-  await tuffServer(call, origin(c), reader, { readOnly: ctx.readOnly === true, trial: Boolean(ctx.trialRun) }).connect(transport)
+  await taskalignlyServer(call, origin(c), reader, { readOnly: ctx.readOnly === true, trial: Boolean(ctx.trialRun) }).connect(transport)
   return transport.handleRequest(c.req.raw)
 })
 

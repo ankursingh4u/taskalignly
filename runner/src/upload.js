@@ -1,10 +1,10 @@
 /**
- * A file from this machine into Tuff, its bytes never through the model.
- * One upload, two ways to Tuff:
+ * A file from this machine into Taskalignly, its bytes never through the model.
+ * One upload, two ways to Taskalignly:
  *
- * - **Tuff's plugin**: the hook runs it with `--upload` (`hook.js`), with
+ * - **Taskalignly's plugin**: the hook runs it with `--upload` (`hook.js`), with
  *   the agent's token and the one server it may go to (`direct`).
- * - **A run Tuff's runner started**: the runner keeps the token from every
+ * - **A run Taskalignly's runner started**: the runner keeps the token from every
  *   command the agent runs, so the agent's command hands its words to the
  *   run's socket and the runner makes the upload itself, here, with the
  *   token (`runRoom` in `proxy.js`): every check below is the runner's.
@@ -22,7 +22,7 @@ import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 /** The server's `MAX_FILE_BYTES` (`shared-schema/src/primitives.ts`): past it the upload would be refused anyway. */
 export const MAX_BYTES = 50 * 1024 * 1024
 /** The program a run's commands upload with — set by the runner (`proxy.js`, `runRoom`). */
-export const PROGRAM_ENV = 'TUFF_UPLOAD'
+export const PROGRAM_ENV = 'TASKALIGNLY_UPLOAD'
 /**
  * The run's upload program as a command line names it: by its path,
  * written out, since the run's guard reads no variable as a program;
@@ -31,10 +31,10 @@ export const PROGRAM_ENV = 'TUFF_UPLOAD'
  */
 export const uploadWord = (program) => (/^[\w./-]+$/.test(program) ? program : `'${String(program).replaceAll("'", "'\\''")}'`)
 /** Where a runner before 0.7.1 named its socket: no longer set, and an inherited one is dropped (`childEnv`). */
-export const SOCKET_ENV = 'TUFF_UPLOAD_SOCKET'
-/* How long one request to Tuff may take: fifty megabytes on a slow line. */
+export const SOCKET_ENV = 'TASKALIGNLY_UPLOAD_SOCKET'
+/* How long one request to Taskalignly may take: fifty megabytes on a slow line. */
 const TIMEOUT_MS = 5 * 60 * 1000
-/* What is read of an answer at most: Tuff's answers here are a few hundred bytes. */
+/* What is read of an answer at most: Taskalignly's answers here are a few hundred bytes. */
 const ANSWER_MAX = 1024 * 1024
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -101,7 +101,7 @@ export function uploadArgs(argv) {
   if (said.task !== undefined && !UUID.test(said.task) && !HANDLE.test(said.task))
     throw new Refused('--task is a task’s handle, like ACM-41, or its id.')
   for (const k of ['project', 'doc', 'folder'])
-    if (said[k] !== undefined && !UUID.test(said[k])) throw new Refused(`--${k} is an id, as Tuff’s tools give it.`)
+    if (said[k] !== undefined && !UUID.test(said[k])) throw new Refused(`--${k} is an id, as Taskalignly’s tools give it.`)
   if (said.doc && said.folder) throw new Refused('--doc or --folder, not both: a document’s file is in no folder.')
   if (said.name !== undefined && (said.name.length > 300 || /[\u0000-\u001f\u007f]/.test(said.name)))
     throw new Refused('--name is one line, 300 characters at most.')
@@ -143,7 +143,7 @@ function accountHome() {
 /**
  * The file's bytes, read as the spec says, or a `Refused`: a regular file
  * whose real path is inside the real path of `root` — the folder the agent
- * works in — and not in `~/.config/tuff`, with no second name, and no
+ * works in — and not in `~/.config/taskalignly`, with no second name, and no
  * larger than `max`. The real path is the opened file's own: read once it
  * is open and held to it by device and inode, so a link anywhere on the
  * way (`assets -> ~/.ssh`, then `assets/id_ed25519`) is judged by where it
@@ -195,10 +195,10 @@ export function readUpload(
       if (again.ino === st.ino && again.dev === st.dev) real = fold(r, platform)
     } catch {}
     if (!real) throw new Refused('The file changed while it was being opened. Try again.')
-    /* Tuff's own folder, where the agent's token is kept: never sent from, whatever the agent was told. */
-    const tuff = home ? realDir(join(home, '.config', 'tuff'), platform) : null
-    if (tuff && (real === tuff || inside(real, tuff)))
-      throw new Refused('That file is in ~/.config/tuff, where your Tuff token is kept, and is never uploaded.')
+    /* Taskalignly's own folder, where the agent's token is kept: never sent from, whatever the agent was told. */
+    const taskalignly = home ? realDir(join(home, '.config', 'taskalignly'), platform) : null
+    if (taskalignly && (real === taskalignly || inside(real, taskalignly)))
+      throw new Refused('That file is in ~/.config/taskalignly, where your Taskalignly token is kept, and is never uploaded.')
     if (!inside(real, bound))
       throw new Refused(
         `Only a file inside the folder you are working in (${root}) is uploaded, judged by where its links lead, and this one is outside it.`,
@@ -234,7 +234,7 @@ function refusalOf(e) {
 }
 
 /**
- * Straight to Tuff with the agent's token — the plugin's way. `server` is
+ * Straight to Taskalignly with the agent's token — the plugin's way. `server` is
  * the one origin the token may go to, as the hook found it.
  */
 export function direct(server, token, fetchImpl = globalThis.fetch) {
@@ -244,7 +244,7 @@ export function direct(server, token, fetchImpl = globalThis.fetch) {
       headers: {
         authorization: `Bearer ${token}`,
         accept: 'application/json',
-        'user-agent': 'tuff-upload',
+        'user-agent': 'taskalignly-upload',
         ...(type ? { 'content-type': type } : {}),
       },
       body,
@@ -264,7 +264,7 @@ function parse(text) {
   }
 }
 
-/* Tuff's own words for a refusal, kept to one plain line: they go in front of the model as the command's output. */
+/* Taskalignly's own words for a refusal, kept to one plain line: they go in front of the model as the command's output. */
 function said(answer) {
   const e = answer?.json?.error
   const words = [e?.code, e?.message]
@@ -279,7 +279,7 @@ function said(answer) {
 
 /**
  * The project a task is in, by its id or its handle. A handle is found
- * through search, as `read_task` finds one, and taken only when Tuff found
+ * through search, as `read_task` finds one, and taken only when Taskalignly found
  * it by its handle and the task read back carries the same key and number:
  * ACM-41 never lands in XYZ-41's project, nor in a task whose title says
  * ACM-41.
@@ -289,7 +289,7 @@ export async function projectOfTask(task, send) {
   const named = id ? null : { key: task.split('-')[0].toUpperCase(), number: Number(task.split('-').pop()) }
   if (named) {
     const asked = await send('GET', `/api/search?${new URLSearchParams({ q: task.toUpperCase(), type: 'task' })}`)
-    if (asked.status !== 200) throw new Refused(`Tuff did not find ${task.toUpperCase()}: ${said(asked)}`)
+    if (asked.status !== 200) throw new Refused(`Taskalignly did not find ${task.toUpperCase()}: ${said(asked)}`)
     const found = (Array.isArray(asked.json?.results) ? asked.json.results : []).find(
       (r) => r?.by_handle === true && r?.number === named.number && UUID.test(r?.id),
     )
@@ -320,7 +320,7 @@ export async function upload(argv, send, { home, platform, cwd = process.cwd(), 
   const body = Buffer.from(await packed.arrayBuffer())
   const query = asked.doc ? `?into=${asked.doc}` : asked.folder ? `?folder=${asked.folder}` : ''
   const answer = await send('POST', `/api/projects/${project}/uploads${query}`, body, packed.headers.get('content-type'))
-  if (answer.status !== 201 || !UUID.test(answer.json?.id ?? '')) throw new Refused(`Tuff refused the upload: ${said(answer)}`)
+  if (answer.status !== 201 || !UUID.test(answer.json?.id ?? '')) throw new Refused(`Taskalignly refused the upload: ${said(answer)}`)
   const id = answer.json.id
   return {
     id,
@@ -334,7 +334,7 @@ export async function upload(argv, send, { home, platform, cwd = process.cwd(), 
 
 /**
  * The plugin's `--upload` to its end: the line it prints and how it exits.
- * A network failure is said as Tuff not reached, which in Codex's sandbox
+ * A network failure is said as Taskalignly not reached, which in Codex's sandbox
  * is what a command with no network meets.
  */
 export async function run(argv, send, { out = process.stdout, err = process.stderr, ...where } = {}) {
@@ -346,7 +346,7 @@ export async function run(argv, send, { out = process.stdout, err = process.stde
     const words =
       e instanceof Refused
         ? e.message
-        : `Could not reach Tuff (${e?.cause?.code ?? e?.code ?? e?.message ?? 'error'}). If commands here have no network, use upload_file instead.`
+        : `Could not reach Taskalignly (${e?.cause?.code ?? e?.code ?? e?.message ?? 'error'}). If commands here have no network, use upload_file instead.`
     err.write(`${words}\n`)
     return 1
   }

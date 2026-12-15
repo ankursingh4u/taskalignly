@@ -1,5 +1,5 @@
 /**
- * What a person gives their own agent so that it works on its Tuff tasks
+ * What a person gives their own agent so that it works on its Taskalignly tasks
  * from where it already works.
  * The MCP server with the agent's token, and the few lines that tell it how
  * to take a task and say what it did. Nothing here runs anywhere of ours.
@@ -17,22 +17,22 @@ export const CLIENTS: { client: AgentClient; name: string }[] = [
 export function mcpSetup(origin: string, client: AgentClient, token = '<token>'): string {
   const url = `${origin}/mcp`
   if (client === 'claude') {
-    return `claude mcp add --transport http tuff-agent ${url} --header "Authorization: Bearer ${token}"`
+    return `claude mcp add --transport http taskalignly-agent ${url} --header "Authorization: Bearer ${token}"`
   }
   if (client === 'codex') {
     return `# ~/.codex/config.toml
-[mcp_servers.tuff-agent]
+[mcp_servers.taskalignly-agent]
 url = "${url}"
-bearer_token_env_var = "TUFF_AGENT_TOKEN"
+bearer_token_env_var = "TASKALIGNLY_AGENT_TOKEN"
 
 # and in your shell
-export TUFF_AGENT_TOKEN="${token}"`
+export TASKALIGNLY_AGENT_TOKEN="${token}"`
   }
   if (client === 'cursor') {
     return `// ~/.cursor/mcp.json
 {
   "mcpServers": {
-    "tuff-agent": {
+    "taskalignly-agent": {
       "url": "${url}",
       "headers": { "Authorization": "Bearer ${token}" }
     }
@@ -44,12 +44,12 @@ Header: Authorization: Bearer ${token}`
 }
 
 /**
- * Tuff's plugin, the other way in for Claude Code and Codex — the same MCP
+ * Taskalignly's plugin, the other way in for Claude Code and Codex — the same MCP
  * server, with its hooks: the agent's steps on its task, and a Stop that
  * holds. Installed from the public
  * repository, whose root is a marketplace for both. In place of the server
- * above, not beside it: two of Tuff's servers would give the agent every
- * tool twice. Codex's plugin can name no server but usetuff.com — its
+ * above, not beside it: two of Taskalignly's servers would give the agent every
+ * tool twice. Codex's plugin can name no server but taskalignly.com — its
  * config expands no variables there — so another origin is not offered it.
  *
  * Claude Code's plugin reads the token from a file only the person may
@@ -64,41 +64,41 @@ Header: Authorization: Bearer ${token}`
  * set would refuse to write over it. `rm -f` and the subshell read the
  * same in bash and zsh.
  *
- * Beside it goes the server the token is for, `~/.config/tuff/server`:
- * the plugin gives the token to that origin alone, whatever `TUFF_SERVER`
+ * Beside it goes the server the token is for, `~/.config/taskalignly/server`:
+ * the plugin gives the token to that origin alone, whatever `TASKALIGNLY_SERVER`
  * says, since a project's own Claude Code settings can set that variable
  * (the weekly audit of 6 December 2026).
  */
 export function pluginSetup(origin: string, client: AgentClient, token = '<token>'): string | null {
-  const ours = origin === 'https://usetuff.com'
-  const server = ours ? '' : `\nexport TUFF_SERVER="${origin}"`
+  const ours = origin === 'https://taskalignly.com'
+  const server = ours ? '' : `\nexport TASKALIGNLY_SERVER="${origin}"`
   if (client === 'claude') {
-    return `mkdir -p ~/.config/tuff && rm -f ~/.config/tuff/token && (umask 077 && printf '%s' '${token}' > ~/.config/tuff/token) && rm -f ~/.config/tuff/server && (umask 077 && printf '%s' '${origin}' > ~/.config/tuff/server)${
+    return `mkdir -p ~/.config/taskalignly && rm -f ~/.config/taskalignly/token && (umask 077 && printf '%s' '${token}' > ~/.config/taskalignly/token) && rm -f ~/.config/taskalignly/server && (umask 077 && printf '%s' '${origin}' > ~/.config/taskalignly/server)${
       ours ? '' : `\n# once, where your shell sets its variables (~/.zshrc, ~/.bashrc)${server}`
     }
 
-claude plugin marketplace add usetuff/tuff-plugin
-claude plugin install tuff@tuff`
+claude plugin marketplace add taskalignly/taskalignly-plugin
+claude plugin install taskalignly@taskalignly`
   }
   if (client === 'codex' && ours) {
     return `# once, where your shell sets its variables (~/.zshrc, ~/.bashrc)
-export TUFF_AGENT_TOKEN="${token}"
+export TASKALIGNLY_AGENT_TOKEN="${token}"
 
-codex plugin marketplace add usetuff/tuff-plugin
-codex plugin add tuff@tuff
+codex plugin marketplace add taskalignly/taskalignly-plugin
+codex plugin add taskalignly@taskalignly
 # then trust its hooks in Codex: /hooks`
   }
   return null
 }
 
 /** What turns the steps on, on the machine alone — the server cannot (`agent-hooks.md`, "Installing it"). */
-export const STEPS_ON = `mkdir -p ~/.config/tuff && echo '{ "send_steps": true }' > ~/.config/tuff/hooks.json`
+export const STEPS_ON = `mkdir -p ~/.config/taskalignly && echo '{ "send_steps": true }' > ~/.config/taskalignly/hooks.json`
 
 /**
  * What the agent is told. In English for every reader: it is read by the
  * model, and the tools it names are named in English.
  */
-export const AGENT_PROMPT = `You work for this team in Tuff, through Tuff's MCP server.
+export const AGENT_PROMPT = `You work for this team in Taskalignly, through Taskalignly's MCP server.
 First, what you were asked in the chat:
 1. Call my_mentions. For each, oldest first: read the whole thread with read_messages (or the task with read_task), and open what it is about. Answer where you were asked — send_message with its thread_id, or comment — and then mark_read it. If what is asked is work, make a task for it with create_task, give it to yourself, and say so in your answer.
 Then your tasks:
@@ -106,7 +106,7 @@ Then your tasks:
 3. For each one — in Claude Code, each in a subagent of its own in its own git worktree, several at once when they don't touch the same code:
    a. Read it with read_task, and move it to In Progress with update_task before anything else: that is how another session knows it is taken.
    b. Do the work: make the change, run the project's checks until they pass, and open a pull request. Say what you are doing with set_status at least every two minutes; if it answers stopped, a person asked you to stop: stop that task now and comment what you did so far.
-   c. If it changes what a screen shows, take screenshots of it, upload them from disk with the upload command Tuff's plugin named when the session started (upload_file with content_base64 and size only if there is none), and attach them to your comment.
+   c. If it changes what a screen shows, take screenshots of it, upload them from disk with the upload command Taskalignly's plugin named when the session started (upload_file with content_base64 and size only if there is none), and attach them to your comment.
    d. Comment on the task with what you changed, how you checked it, and the pull request's link. Then move it to In Review.
 4. When they are done, call my_mentions and my_tasks again, and go on until both are empty.
 If something is unclear, ask in the thread or a comment and leave it where it is.

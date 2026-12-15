@@ -16,7 +16,7 @@ x-build: &build
     context: .
     args:
       GIT_SHA: ${GIT_SHA:-unknown}
-  image: tuff:source
+  image: taskalignly:source
   pull_policy: build
 
 services:

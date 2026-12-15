@@ -25,7 +25,7 @@ export type Me = {
     mark_icon?: string | null
     mark_tint?: number | null
     icon_url?: string | null
-    /** Its own name and mark, worn in Tuff's place. */
+    /** Its own name and mark, worn in Taskalignly's place. */
     brand?: Brand | null
     /** Its own domain stopped and is not yet connected again or removed —
         to whoever may fix it; the dot on the way to Settings. */
@@ -34,7 +34,7 @@ export type Me = {
   role: 'owner' | 'member'
   settings: Record<string, string>
   can: string[]
-  /** On a workspace's own domain, what the role allows at usetuff.com and
+  /** On a workspace's own domain, what the role allows at taskalignly.com and
       the host refuses — the server's answer, for links there. */
   can_off_host?: string[]
   /** Your own server's version, to its owners only. */

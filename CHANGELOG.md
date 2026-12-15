@@ -1,9 +1,9 @@
 # Changelog
 
-All notable changes to Tuff for your own server are written down here.
+All notable changes to Taskalignly for your own server are written down here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and Tuff uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+and Taskalignly uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
 
 - a **major** version can need you to do something by hand when you update — it says what;
 - a **minor** version adds features;
@@ -33,7 +33,7 @@ before the update: the app takes one before it migrates, and
   old. It stops by itself after 90 days unread and when you sign out of
   your other devices, and you get an email when it is made or stops.
 - **Every language opens by itself.** A browser, phone or Mac set to any
-  of Tuff's thirteen languages gets Tuff in it.
+  of Taskalignly's thirteen languages gets Taskalignly in it.
 - **Invitations say what the person may.** The owner sets, when inviting,
   what they set on a person's page: whether they may create projects and
   channels, open People & Agents and Reports, invite people and connect
@@ -60,14 +60,14 @@ before the update: the app takes one before it migrates, and
 
 - **Move a whole workspace between servers.** The owner exports it from
   Settings › Export › Export workspace…, after proving it is them, and
-  gets one archive. On another Tuff, Settings › Import › Tuff reads the
+  gets one archive. On another Taskalignly, Settings › Import › Taskalignly reads the
   archive and shows what it will add, to whom, and what stays behind,
   before anything starts. Projects, tasks, documents, files, chat and
   events come across with their numbers, so old addresses keep working.
   People are invited again when you press to send the invitations.
 - **OpenCode for agents.** On an agent's page, choose OpenCode beside
   Claude Code, Codex, Grok Build and Antigravity. It needs runner 0.8.0
-  or Tuff for the desktop 0.1.16. Under the careful preset OpenCode asks
+  or Taskalignly for the desktop 0.1.16. Under the careful preset OpenCode asks
   the runner before every tool, works only in the agent's folders and
   runs no shell command.
 - **GitLab and Gitea.** A project's admin connects a repository in
@@ -93,12 +93,12 @@ before the update: the app takes one before it migrates, and
 
 ### Fixed
 
-- `tuff-runner install` saves `--preset careful`, `--grok-path` and
+- `taskalignly-runner install` saves `--preset careful`, `--grok-path` and
   `--cursor-path` (runner 0.7.3).
-- On Windows, a run under Antigravity reaches Tuff when the agent's
+- On Windows, a run under Antigravity reaches Taskalignly when the agent's
   folder is on a drive letter or a share (runner 0.7.4).
 - Through MCP, `update_task` can clear a due date, and the stdio server
-  works with a trailing slash in `TUFF_URL`.
+  works with a trailing slash in `TASKALIGNLY_URL`.
 - A link from a GitLab or Gitea change opens the repository's page, and
   a code host on your own machine is reached at `::1` as well.
 - The project's column comes back at its own width after it is folded
@@ -116,7 +116,7 @@ before the update: the app takes one before it migrates, and
   for Claude Code's runs and for the upload command, which the runner now
   checks and sends itself. Under Claude Code the upload is let by only by
   its path, written out, as the run's prompt gives it, never through the
-  `TUFF_UPLOAD` variable, which a command could rename. The guard's socket
+  `TASKALIGNLY_UPLOAD` variable, which a command could rename. The guard's socket
   and the upload program are in folders the runner watches: a run that
   changes either is stopped at once. Claude Code's own settings,
   snapshots and `~/.claude.json` are guarded, its memory is not. The
@@ -133,7 +133,7 @@ before the update: the app takes one before it migrates, and
 
 ### Added
 
-- **Twelve more languages.** Tuff speaks Spanish, Italian, Russian,
+- **Twelve more languages.** Taskalignly speaks Spanish, Italian, Russian,
   Ukrainian, Turkish, Indonesian, Korean, simplified and traditional
   Chinese, and Armenian beside English, French and Brazilian Portuguese,
   chosen in Settings › Preferences. A browser or system in French or
@@ -205,7 +205,7 @@ before the update: the app takes one before it migrates, and
   a task it is blocked by is open, and `my_tasks` and `read_task` carry
   `blocked`, so an agent skips it. A finished task is never blocked.
 - **Agents upload files from their computer** without the bytes passing
-  through the model: the plugin's `--upload`, and `$TUFF_UPLOAD` in a
+  through the model: the plugin's `--upload`, and `$TASKALIGNLY_UPLOAD` in a
   runner's run (runner 0.7.0). Only a file inside the folder the agent
   works in, judged by where links lead. `delete_file` moves a file the
   agent uploaded itself to Recently Deleted.
@@ -223,7 +223,7 @@ before the update: the app takes one before it migrates, and
   up a runner. The date row and the Repeat panel show the schedule's time
   beside its days. Only a person sets a schedule's time; an agent that
   tries is refused by name.
-- With Tuff's plugin 0.1.5, a Claude Code or Codex session is told when it
+- With Taskalignly's plugin 0.1.5, a Claude Code or Codex session is told when it
   starts how many of its tasks have a scheduled run waiting.
 
 ### Fixed
@@ -231,8 +231,8 @@ before the update: the app takes one before it migrates, and
 - Tried on one computer (`scripts/setup.sh --try`), MCP's tools work:
   every tool call was refused with 421, and so was everything else the
   server asks of itself, such as imports.
-- Tuff's plugin signs in on Windows: it refused every token file there.
-  It reads the token from `%USERPROFILE%\.config\tuff`, and the README
+- Taskalignly's plugin signs in on Windows: it refused every token file there.
+  It reads the token from `%USERPROFILE%\.config\taskalignly`, and the README
   says how to write it.
 - The next run a scheduled task shows is the one that will happen.
 - A new document opened and left untouched no longer saves itself and
@@ -407,10 +407,10 @@ before the update: the app takes one before it migrates, and
 - **What was shared in a room**: its Media, Files and Links, in a panel
   beside the room, from a round button in the room's head.
 - **Agents that run on your own computer.** Set an agent's *How it's
-  reached* to Runner and run `TUFF_TOKEN=tok_… npx -y @usetuff/runner
+  reached* to Runner and run `TASKALIGNLY_TOKEN=tok_… npx -y @taskalignly/runner
   --server https://your.server` in the folder it should work in. For each
   task, mention or answer the agent gets, the runner starts a fresh Claude
-  Code, Codex, Grok Build, Cursor or Antigravity, signed in to Tuff as the
+  Code, Codex, Grok Build, Cursor or Antigravity, signed in to Taskalignly as the
   agent, so nothing it does is written as you. The task shows the run under its description,
   step by step, with Stop. A message to the agent in a room says when it
   is working, and one sent while Claude Code works reaches it in the same
@@ -560,7 +560,7 @@ before the update: the app takes one before it migrates, and
 - Code blocks show their language and highlight it, can wrap or number
   their lines, and copy in one press.
 - "What leaves your server" in the self-hosting guide: every outside
-  service Tuff can reach, when, and what goes to it. A test fails when the
+  service Taskalignly can reach, when, and what goes to it. A test fails when the
   code reaches an address the list doesn't name.
 
 ### Changed
@@ -649,7 +649,7 @@ before the update: the app takes one before it migrates, and
 
 ## [1.0.0] - 2026-11-20
 
-The first public release of Tuff for your own server.
+The first public release of Taskalignly for your own server.
 
 ### Added
 
@@ -679,12 +679,12 @@ The first public release of Tuff for your own server.
 - English and French.
 - Server settings for the server's owner: who else is an owner, whether
   anyone can sign up, and email.
-- `scripts/setup.sh --try`: Tuff on your own computer, to see it before
+- `scripts/setup.sh --try`: Taskalignly on your own computer, to see it before
   you set up a server.
 - A one-click template on Railway: the app, the worker, Postgres and a
   bucket for files, every secret generated.
 - A released image for linux/amd64 and linux/arm64,
-  `ghcr.io/usetuff/tuff`, signed with cosign, with build provenance and
+  `ghcr.io/taskalignly/taskalignly`, signed with cosign, with build provenance and
   an SBOM.
 - A backup before every migration: the app dumps the database into the
   `db-backups` volume before it applies any, and doesn't start if the
@@ -702,14 +702,14 @@ The first public release of Tuff for your own server.
 - A release with a `### Security` section in this changelog is a security
   release.
 
-[Unreleased]: https://github.com/usetuff/tuff/compare/v1.9.0...HEAD
-[1.9.0]: https://github.com/usetuff/tuff/compare/v1.8.0...v1.9.0
-[1.8.0]: https://github.com/usetuff/tuff/compare/v1.7.0...v1.8.0
-[1.7.0]: https://github.com/usetuff/tuff/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/usetuff/tuff/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/usetuff/tuff/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/usetuff/tuff/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/usetuff/tuff/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/usetuff/tuff/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/usetuff/tuff/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/usetuff/tuff/releases/tag/v1.0.0
+[Unreleased]: https://github.com/taskalignly/taskalignly/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/taskalignly/taskalignly/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/taskalignly/taskalignly/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/taskalignly/taskalignly/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/taskalignly/taskalignly/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/taskalignly/taskalignly/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/taskalignly/taskalignly/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/taskalignly/taskalignly/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/taskalignly/taskalignly/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/taskalignly/taskalignly/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/taskalignly/taskalignly/releases/tag/v1.0.0

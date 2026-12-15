@@ -328,7 +328,7 @@ preview.get('/preview', async (c) => {
  * are signed in — and a stranger holding the address is not. An address
  * signed before there was a date is the same past `legacyUntil`.
  */
-const key = createHmac('sha256', env.jwtSecret).update('tuff:preview-picture').digest()
+const key = createHmac('sha256', env.jwtSecret).update('taskalignly:preview-picture').digest()
 const sign = (u: string) => createHmac('sha256', key).update(u).digest('base64url').slice(0, 32)
 
 /* A dated one is signed over `v1`, the address and the date, each on a line:

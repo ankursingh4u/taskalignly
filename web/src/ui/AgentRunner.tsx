@@ -18,13 +18,13 @@ export { cliName }
 
 /**
  * The runner's own command: this server, and the agent's token or a place
- * for it — in `TUFF_TOKEN`, not `--token`, since every program on the
+ * for it — in `TASKALIGNLY_TOKEN`, not `--token`, since every program on the
  * computer can read a command line and the shell keeps it in its history.
  * With `install`, the runner writes the token to a file only its owner can
  * read and starts at every sign-in.
  */
 export const runnerCommand = (token?: string, install = false) =>
-  `TUFF_TOKEN=${token ?? '<token>'} npx -y @usetuff/runner${install ? ' install' : ''} --server ${location.origin}`
+  `TASKALIGNLY_TOKEN=${token ?? '<token>'} npx -y @taskalignly/runner${install ? ' install' : ''} --server ${location.origin}`
 
 /** How a CLI too old to run is brought up to date. */
 const UPDATE: Record<string, string> = { claude: 'claude update', codex: 'npm install -g @openai/codex@latest' }
@@ -66,11 +66,11 @@ export function CopyLine({ label, text, testId }: { label: string; text: string;
  * How often the agent's page asks again while it shows the line, so it
  * moves from Connected to Not connected without a reload. Thirty seconds,
  * a runner's own hello; a browser test shortens it by setting
- * `window.tuffRunnerAgainMs` before the page loads, rather than waiting on
+ * `window.taskalignlyRunnerAgainMs` before the page loads, rather than waiting on
  * a clock.
  */
 export function runnerAgainMs(): number {
-  const set = Number((globalThis as { tuffRunnerAgainMs?: unknown }).tuffRunnerAgainMs)
+  const set = Number((globalThis as { taskalignlyRunnerAgainMs?: unknown }).taskalignlyRunnerAgainMs)
   return Number.isFinite(set) && set > 0 ? set : 30_000
 }
 

@@ -61,7 +61,7 @@ import {
 } from './fields.js'
 import { agyFingerprint, agyIsolation, agySettings, bothSpellings, DOT_DIRS, isolation, realAndGiven } from './mcp.js'
 import { contentKey, hold, stillHeld } from './held.js'
-import { runRoom, tuffProxy } from './proxy.js'
+import { runRoom, taskalignlyProxy } from './proxy.js'
 import { PROGRAM_ENV, SOCKET_ENV } from './upload.js'
 import { checkDirs } from './settings.js'
 import { reader, TOO_OLD } from './stream.js'
@@ -87,18 +87,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
  * child alone; the runner's own environment is never changed.
  *
  * Claude Code also loads the connectors of the claude.ai account it is
- * signed in with, and a Tuff connector there is Tuff signed in as the
+ * signed in with, and a Taskalignly connector there is Taskalignly signed in as the
  * person. `ENABLE_CLAUDEAI_MCP_SERVERS=false` turns them all off for the
  * run — the switch Claude Code reads for that, and sets itself on the
  * processes it sandboxes; the local config cannot say which connector is
- * Tuff, so none comes.
+ * Taskalignly, so none comes.
  *
  * Antigravity is given neither: its MCP config cannot read a header from
  * the environment (tried in 1.5.18: `${VAR}` reaches the server as
  * written), so its token stays in the runner, which forwards (`proxy.js`), and nothing of
- * Tuff's is in its environment.
+ * Taskalignly's is in its environment.
  *
- * Every CLI is given the run's id as `TUFF_RUN_ID`: Tuff's plugin for
+ * Every CLI is given the run's id as `TASKALIGNLY_RUN_ID`: Taskalignly's plugin for
  * Claude Code and Codex, when the person installed it, runs hooks after
  * every tool that send the steps of a session started by hand
  * (`hook.js`), and a hook that sees the
@@ -106,16 +106,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
  * they would arrive twice. One inherited from wherever the runner was
  * started is dropped, so it names this run and no other.
  *
- * And the run's upload, when it has one (`runRoom`): `TUFF_UPLOAD`, the
- * program that puts a file from the disk into Tuff through the run's
+ * And the run's upload, when it has one (`runRoom`): `TASKALIGNLY_UPLOAD`, the
+ * program that puts a file from the disk into Taskalignly through the run's
  * socket — the token stays in the runner. An
  * inherited one is dropped as the run's id is: it would name another
- * run's; and so is `TUFF_UPLOAD_SOCKET`, which a runner before 0.7.1 set.
+ * run's; and so is `TASKALIGNLY_UPLOAD_SOCKET`, which a runner before 0.7.1 set.
  */
 export function childEnv(env, cli, token, { preset = 'careful', more = [], allowed = [], runId, upload = null } = {}) {
-  const { TUFF_TOKEN, [TOKEN_ENV]: inherited, TUFF_RUN_ID: outer, [PROGRAM_ENV]: p, [SOCKET_ENV]: s, ...kept } = env
+  const { TASKALIGNLY_TOKEN, [TOKEN_ENV]: inherited, TASKALIGNLY_RUN_ID: outer, [PROGRAM_ENV]: p, [SOCKET_ENV]: s, ...kept } = env
   const own = upload?.program ? { [PROGRAM_ENV]: upload.program } : {}
-  const rest = { ...kept, ...(typeof runId === 'string' && runId ? { TUFF_RUN_ID: runId } : {}), ...own }
+  const rest = { ...kept, ...(typeof runId === 'string' && runId ? { TASKALIGNLY_RUN_ID: runId } : {}), ...own }
   /* Every CLI, git's lock on pushing unless a person approved one for
      this run (`approvals.js`). */
   if (cli === 'codex') return gitLock({ ...rest, [TOKEN_ENV]: token }, allowed)
@@ -134,7 +134,7 @@ process.on('exit', () => {
   for (const dir of configs) rmSync(dir, { recursive: true, force: true })
 })
 
-export const PREFIX = 'tuff-runner-'
+export const PREFIX = 'taskalignly-runner-'
 
 /** The step a run ends with when its guard's folder changed under it (`guardTampered`). */
 export const GUARD_TAMPERED =
@@ -219,7 +219,7 @@ const upwardsOf = (d) => {
 }
 
 /**
- * The run folders a runner killed outright left behind: `tuff-runner-*`
+ * The run folders a runner killed outright left behind: `taskalignly-runner-*`
  * in the temporary directory, older than a day, that are folders (never a
  * link to one — `lstat`, not `stat`) owned by this user. A day leaves alone
  * whatever a runner still going on this machine is using. Removing one
@@ -262,7 +262,7 @@ export function sweepStale({ root, now = Date.now(), uid = process.getuid?.() } 
  * macOS the temporary directory is one already (`/var/folders/…/T`, per
  * user). On Linux it is `/tmp`, shared by every user, so the folder is
  * made in `$XDG_RUNTIME_DIR` — the user's own, mode 700, gone at sign-out
- * — or else in `~/.cache/tuff-runner`, made mode 700. A folder that is a
+ * — or else in `~/.cache/taskalignly-runner`, made mode 700. A folder that is a
  * link, someone else's, or open to others is not used; with neither, the
  * run does not start rather than put its token in a shared place.
  */
@@ -278,22 +278,22 @@ export function runRoot({ platform = process.platform, env = process.env, home =
   }
   const xdg = env.XDG_RUNTIME_DIR
   if (typeof xdg === 'string' && xdg.startsWith('/') && own(xdg)) return xdg
-  const cache = join(home, '.cache', 'tuff-runner')
+  const cache = join(home, '.cache', 'taskalignly-runner')
   try {
     mkdirSync(cache, { recursive: true, mode: 0o700 })
     const st = lstatSync(cache)
     if (st.isDirectory() && !st.isSymbolicLink() && (uid === undefined || st.uid === uid)) chmodSync(cache, 0o700)
   } catch {}
   if (own(cache)) return cache
-  throw new Error('no private folder for the run: $XDG_RUNTIME_DIR and ~/.cache/tuff-runner are not this user’s alone')
+  throw new Error('no private folder for the run: $XDG_RUNTIME_DIR and ~/.cache/taskalignly-runner are not this user’s alone')
 }
 
 /**
- * Claude Code's MCP config for one run: the agent's Tuff, in a file only
+ * Claude Code's MCP config for one run: the agent's Taskalignly, in a file only
  * this user can read, in a folder of its own. The token is written into
  * it: Claude Code documents `${VAR}` in `.mcp.json` and not in a file
  * given with `--mcp-config`, and a token that failed to expand would be a
- * run that cannot reach Tuff.
+ * run that cannot reach Taskalignly.
  */
 export function writeMcpConfig(server, token, { root = runRoot() } = {}) {
   const dir = mkdtempSync(join(root, PREFIX))
@@ -314,8 +314,8 @@ export function writeMcpConfig(server, token, { root = runRoot() } = {}) {
 /**
  * Antigravity's folder for one run, private to this user:
  *
- *   tuff-runner-XXXXXX/                 0700
- *     workspace/.agents/mcp_config.json 0600  the agent's Tuff: an address on this machine
+ *   taskalignly-runner-XXXXXX/                 0700
+ *     workspace/.agents/mcp_config.json 0600  the agent's Taskalignly: an address on this machine
  *     settings.json                     0600  the run's permission rules
  *
  * `workspace` is given to the run as one more folder (`--add-dir`), and
@@ -514,32 +514,32 @@ export function guardPaths(folders) {
 }
 
 /* Why a run of Antigravity does not start, on the terminal (with the
-   file, which stays here) and in the step Tuff shows. */
-export const AGY_TUFF_SERVER = 'agy_tuff_server'
+   file, which stays here) and in the step Taskalignly shows. */
+export const AGY_TASKALIGNLY_SERVER = 'agy_taskalignly_server'
 /* Why one was ended while it went: its config, or what an agent or git starts from, changed (`watchAgy`). */
 export const AGY_CHANGED = 'agy_config_changed'
 const AGY_REFUSED = {
   clash: (r) =>
-    `Antigravity has an MCP server of yours called ${r.name ?? MCP_NAME}, which it would take for ${MCP_NAME}, the name the agent's own Tuff takes for a run. Rename it.`,
-  name: (r) => `Your Antigravity MCP server ${r.name} reaches this Tuff as you, and no rule can name it. Remove it, or point it elsewhere.`,
-  unreadable: (r) => `${r.file} names this Tuff and cannot be read. Fix it, or remove that server.`,
-  hidden: (r) => `${r.file} names this Tuff somewhere other than a server the runner can turn off. Remove it, or point it elsewhere.`,
-  agent: (r) => `${r.file} gives an Antigravity subagent a server that reaches this Tuff. Remove it, or point it elsewhere.`,
-  unread: () => 'The Antigravity MCP config could not be read, so a server of yours that reaches this Tuff could not be turned off.',
+    `Antigravity has an MCP server of yours called ${r.name ?? MCP_NAME}, which it would take for ${MCP_NAME}, the name the agent's own Taskalignly takes for a run. Rename it.`,
+  name: (r) => `Your Antigravity MCP server ${r.name} reaches this Taskalignly as you, and no rule can name it. Remove it, or point it elsewhere.`,
+  unreadable: (r) => `${r.file} names this Taskalignly and cannot be read. Fix it, or remove that server.`,
+  hidden: (r) => `${r.file} names this Taskalignly somewhere other than a server the runner can turn off. Remove it, or point it elsewhere.`,
+  agent: (r) => `${r.file} gives an Antigravity subagent a server that reaches this Taskalignly. Remove it, or point it elsewhere.`,
+  unread: () => 'The Antigravity MCP config could not be read, so a server of yours that reaches this Taskalignly could not be turned off.',
   capped: (r) =>
-    `There is more Antigravity config than the runner reads (${r.file}), so a server of yours that reaches this Tuff could not be ruled out.`,
+    `There is more Antigravity config than the runner reads (${r.file}), so a server of yours that reaches this Taskalignly could not be ruled out.`,
   wildcard: () =>
-    'Antigravity is set to allow MCP servers by a wildcard without asking (mcp(*) in a saved grant), so one that reaches this Tuff could not be ruled out. Remove that grant, or turn on Run commands without asking for the agent.',
+    'Antigravity is set to allow MCP servers by a wildcard without asking (mcp(*) in a saved grant), so one that reaches this Taskalignly could not be ruled out. Remove that grant, or turn on Run commands without asking for the agent.',
   settings: (r) => `${r.file} cannot be read, so your own Antigravity rules would be lost for the run. Fix it.`,
   changed: () =>
     'The Antigravity config changed while the run went, so the run was ended before Antigravity could start anything new from it.',
   room: () => 'The config folder of the run itself changed while it went, which only the runner writes. The run was ended.',
   guarded: (file) =>
-    `The run changed ${file}, which git or an AI reads to run things by itself, and careful does not allow that. The run was ended, and no run starts in this folder until that file is as it was. Check it, then put it back or remove it, or run tuff-runner release.`,
+    `The run changed ${file}, which git or an AI reads to run things by itself, and careful does not allow that. The run was ended, and no run starts in this folder until that file is as it was. Check it, then put it back or remove it, or run taskalignly-runner release.`,
   held: (files) =>
-    `An earlier run changed ${files}, which git or an AI reads to run things by itself, so no run starts in this folder until it is as it was. Check it, then put it back or remove it, or run tuff-runner release on that computer.`,
+    `An earlier run changed ${files}, which git or an AI reads to run things by itself, so no run starts in this folder until it is as it was. Check it, then put it back or remove it, or run taskalignly-runner release on that computer.`,
   heldUnread: () =>
-    'The list of folders an earlier run changed cannot be read on that computer, so no run starts until it is checked. Run tuff-runner release there once you have.',
+    'The list of folders an earlier run changed cannot be read on that computer, so no run starts until it is checked. Run taskalignly-runner release there once you have.',
 }
 /* Why a run does not start at all, whatever its CLI: an earlier careful run planted something in its folder (`held.js`). */
 export const FOLDER_HELD = 'folder_held'
@@ -554,26 +554,26 @@ export const PUSH_UNLOCKED_SAID = (what) =>
    of its own. Either ends before anything is read or started. */
 export const TRIAL_UNSUPPORTED = 'trial_unsupported'
 export const TRIAL_NO_TOKEN = 'trial_no_token'
-export const ACP_TUFF_SERVER = 'acp_tuff_server'
+export const ACP_TASKALIGNLY_SERVER = 'acp_taskalignly_server'
 const ACP_REFUSED = {
   clash: () =>
-    `You have an MCP server called ${MCP_NAME}, or a name a CLI would make ${MCP_NAME}, the name the agent's own Tuff takes for a run. Rename it.`,
+    `You have an MCP server called ${MCP_NAME}, or a name a CLI would make ${MCP_NAME}, the name the agent's own Taskalignly takes for a run. Rename it.`,
   prefix: (product, r) =>
-    `You have an MCP server called ${flat(r.names[0], 60) ?? 'tuff'}, and ${product} would name its tools like its own or like the agent's own Tuff's. Rename it.`,
+    `You have an MCP server called ${flat(r.names[0], 60) ?? 'taskalignly'}, and ${product} would name its tools like its own or like the agent's own Taskalignly's. Rename it.`,
   unsure: (product, r) =>
-    `Your MCP server ${r.names.join(', ')} takes its address or command from {env:…} or {file:…}, so whether it reaches this Tuff cannot be told. Write it out, or remove it.`,
+    `Your MCP server ${r.names.join(', ')} takes its address or command from {env:…} or {file:…}, so whether it reaches this Taskalignly cannot be told. Write it out, or remove it.`,
   unasked: (product, r) =>
-    `${product} was not seen asking before it runs an MCP tool, and your MCP server ${r.names.length ? r.names.join(', ') : 'in a config that cannot be read'} reaches this Tuff as you. Remove it, or point it elsewhere.`,
-  unread: () => 'The MCP configs on this machine could not be read, so a server of yours that reaches this Tuff could not be ruled out.',
+    `${product} was not seen asking before it runs an MCP tool, and your MCP server ${r.names.length ? r.names.join(', ') : 'in a config that cannot be read'} reaches this Taskalignly as you. Remove it, or point it elsewhere.`,
+  unread: () => 'The MCP configs on this machine could not be read, so a server of yours that reaches this Taskalignly could not be ruled out.',
 }
 const AGY_SAID = {
   ...AGY_REFUSED,
-  unreadable: () => 'An Antigravity MCP config on this machine names this Tuff and cannot be read. Fix it, or remove that server.',
+  unreadable: () => 'An Antigravity MCP config on this machine names this Taskalignly and cannot be read. Fix it, or remove that server.',
   hidden: () =>
-    'An Antigravity config on this machine names this Tuff somewhere the runner cannot turn off. Remove it, or point it elsewhere.',
-  agent: () => 'An Antigravity subagent on this machine has a server that reaches this Tuff. Remove it, or point it elsewhere.',
+    'An Antigravity config on this machine names this Taskalignly somewhere the runner cannot turn off. Remove it, or point it elsewhere.',
+  agent: () => 'An Antigravity subagent on this machine has a server that reaches this Taskalignly. Remove it, or point it elsewhere.',
   capped: () =>
-    'There is more Antigravity config on this machine than the runner reads, so a server that reaches this Tuff could not be ruled out.',
+    'There is more Antigravity config on this machine than the runner reads, so a server that reaches this Taskalignly could not be ruled out.',
   settings: () => 'The Antigravity settings file on this machine cannot be read, so its own rules would be lost for the run. Fix it.',
 }
 
@@ -663,7 +663,7 @@ export const TAKES_MESSAGES = ['claude']
  * Start a run. `cli` is what discovery took (`{ path, version }`), or null
  * with `missing` saying why it cannot start; `agent` is the claim's
  * checked runtime settings; `call` is the API client. Answers `{ id, stop,
- * done }`, where `done` resolves when the run has been finished on Tuff
+ * done }`, where `done` resolves when the run has been finished on Taskalignly
  * (or was closed there first).
  */
 export function startRun({
@@ -718,7 +718,7 @@ export function startRun({
   const input = TAKES_MESSAGES.includes(settings.cli) && !acp && Boolean(cli) && !missing
   /* The messages written and not echoed yet, the prompt first; whether the
      CLI echoes them at all, which its echo of the prompt says; and the
-     messages it took, to tell Tuff in the next hello or the finish. */
+     messages it took, to tell Taskalignly in the next hello or the finish. */
   const awaiting = []
   let echoes = false
   const written = new Set()
@@ -738,7 +738,7 @@ export function startRun({
     echoes = true
     if (a.id) {
       tookIds.add(a.id)
-      /* A message of Tuff's taken in after a turn ended: the turn for it is starting. */
+      /* A message of Taskalignly's taken in after a turn ended: the turn for it is starting. */
       clearTimeout(idleTimer)
       idleTimer = null
     }
@@ -818,7 +818,7 @@ export function startRun({
      once (`guardTampered`). */
   let upload = null
   let roomless = null
-  /* How its prompt names the upload: Claude Code's by the program's path, which its guard reads; another CLI's by `"$TUFF_UPLOAD"` (`prompt`). */
+  /* How its prompt names the upload: Claude Code's by the program's path, which its guard reads; another CLI's by `"$TASKALIGNLY_UPLOAD"` (`prompt`). */
   const uploadTold = () => (upload && !trial ? (settings.cli === 'claude' ? upload.program : true) : null)
   let tamperSeen = false
   if (cli && !missing && !spawnError) {
@@ -827,11 +827,11 @@ export function startRun({
       if (process.platform === 'win32') secrets.push(upload.socket, upload.uploadSocket)
       upload.onTamper(() => guardTampered())
       upload.ready.then((ok) => {
-        if (!ok) log(`  ${name}: no tuff-upload for this run — its socket would not open`)
+        if (!ok) log(`  ${name}: no taskalignly-upload for this run — its socket would not open`)
       })
     } catch (e) {
       roomless = e
-      log(`  ${name}: no tuff-upload for this run — ${e?.message ?? e}`)
+      log(`  ${name}: no taskalignly-upload for this run — ${e?.message ?? e}`)
     }
   }
   const resuming = Boolean(cliSession(settings.cli, run.session_id))
@@ -855,7 +855,7 @@ export function startRun({
         return f ? p.slice(f.length + 1) : basename(p)
       }
       if (held[0].broken) {
-        log(`  ${held[0].path} cannot be read, so every folder is held. Check it, then run tuff-runner release.`)
+        log(`  ${held[0].path} cannot be read, so every folder is held. Check it, then run taskalignly-runner release.`)
         missing = { why: FOLDER_HELD, said: AGY_REFUSED.heldUnread() }
       } else {
         for (const h of held) log(`  Held since an earlier run changed it: ${h.path}`)
@@ -919,7 +919,7 @@ export function startRun({
     /* The more folders the Mac app gave, checked again now. */
     const dirs = checkDirs(settings.add_dirs, { dir: settings.dir })
     for (const r of dirs.refused) log(`  Not giving the agent ${r.dir}: ${r.why}`)
-    /* The person's own servers that reach this Tuff, cut off for the run;
+    /* The person's own servers that reach this Taskalignly, cut off for the run;
        under trusted, unless the settings file says `"isolate_mcp": false`,
        every server of theirs, since nothing asks before a tool is used. */
     /* A trial too, under either preset: a server of theirs could post or push for it. */
@@ -938,7 +938,7 @@ export function startRun({
       cut = isolation(settings.cli, { dir: settings.dir, server: settings.server, env, home: env.HOME || homedir(), all })
     } catch {}
     const strict = settings.cli === 'claude' && (all || cut.clash)
-    if (cut.cut.length && !strict) log(`  Not for this run: ${cut.cut.join(', ')} — it reaches Tuff as you`)
+    if (cut.cut.length && !strict) log(`  Not for this run: ${cut.cut.join(', ')} — it reaches Taskalignly as you`)
     if (cut.clash && !all) log(`  Your own server is called ${MCP_NAME}; this run loads none of your servers`)
     return argv(settings.cli, {
       prompt: prompt(run, settings.server, { upload: uploadTold() }),
@@ -953,7 +953,7 @@ export function startRun({
       effort: agent?.thinking,
       dirs: dirs.ok,
       /* The runner's own settings folder, its token in it and what it holds (`held.js`): not the agent's to read or change. */
-      denyPaths: realAndGiven([join(home, '.config', 'tuff')]),
+      denyPaths: realAndGiven([join(home, '.config', 'taskalignly')]),
       /* Claude Code's hook and rules for what a person has not approved. */
       allowed,
       guard: settings.cli === 'claude' ? guardOf(upload) : null,
@@ -962,11 +962,11 @@ export function startRun({
     })
   }
 
-  /* Antigravity: the person's servers that reach this Tuff denied by
+  /* Antigravity: the person's servers that reach this Taskalignly denied by
      name for the run (`agyIsolation`), and the agent's own in a workspace
      folder of the run's, through the runner's forwarder (`proxy.js`). Where
-     one cannot be denied — a server of theirs called `tuff_agent`, a name
-     no rule can hold, a config that names this Tuff and cannot be read,
+     one cannot be denied — a server of theirs called `taskalignly_agent`, a name
+     no rule can hold, a config that names this Taskalignly and cannot be read,
      more config than the runner reads, the config not read at all — the
      run does not start: nothing is written and nothing is spawned. What
      was read is fingerprinted before it is read the last time, and looked
@@ -1004,11 +1004,11 @@ export function startRun({
     if (iso.refuse.length) {
       for (const r of iso.refuse) log(`  ${AGY_REFUSED[r.why](r)}`)
       const first = iso.refuse[0]
-      missing = { why: AGY_TUFF_SERVER, said: AGY_SAID[first.why](first) }
+      missing = { why: AGY_TASKALIGNLY_SERVER, said: AGY_SAID[first.why](first) }
       return null
     }
     if (iso.deny.length && !all)
-      log(`  Not for this run: ${iso.deny.join(', ')} — it reaches Tuff as you, or it is set up where the runner cannot see`)
+      log(`  Not for this run: ${iso.deny.join(', ')} — it reaches Taskalignly as you, or it is set up where the runner cannot see`)
     if (iso.skipped.length) log(`  Could not turn off ${iso.skipped.join(', ')} for this run: no rule can name it`)
     const rules = agySettings({ deny: iso.deny, preset: settings.preset, home })
     /* Careful: the agent's file tools write nothing an agent or git starts
@@ -1045,13 +1045,13 @@ export function startRun({
           )
     /* The runner's own settings folder — its token, what it holds (`held.js`) — closed to the file tools in careful. */
     if (careful)
-      for (const d of realAndGiven([join(home, '.config', 'tuff')]).flatMap(bothSpellings))
+      for (const d of realAndGiven([join(home, '.config', 'taskalignly')]).flatMap(bothSpellings))
         rules.permissions.deny.push(`read_file(${d}/)`, `write_file(${d}/)`)
     /* What an agent or git starts from next time, as it was before the run — careful's guard (`guardPaths`). */
     const guard = careful ? guardPaths(folders) : []
     const guardPrints = new Map(guard.map((p) => [p, agyFingerprint([p])]))
     const guardKeys = new Map(guard.map((p) => [p, contentKey(p)]))
-    const proxy = tuffProxy(mcpUrl(settings.server), settings.token)
+    const proxy = taskalignlyProxy(mcpUrl(settings.server), settings.token)
     return proxy.ready.then(
       (url) => {
         if (stopped || closed) {
@@ -1106,9 +1106,9 @@ export function startRun({
     )
   }
 
-  /* Over ACP: the person's servers that reach this Tuff, read now, so a
+  /* Over ACP: the person's servers that reach this Taskalignly, read now, so a
      tool of theirs run without asking stops the run; where the program
-     was not seen asking, or one is called `tuff_agent`, it does not start. */
+     was not seen asking, or one is called `taskalignly_agent`, it does not start. */
   function prepareAcp(more) {
     /* Grok Build runs only under trusted for now (`needsTrusted`): under
        careful nothing of the machine's is read and nothing is spawned. */
@@ -1126,7 +1126,7 @@ export function startRun({
     }
     if (iso.refuse.length) {
       const said = ACP_REFUSED[iso.refuse[0].why](PRODUCT[settings.cli], iso.refuse[0])
-      missing = { why: ACP_TUFF_SERVER, said }
+      missing = { why: ACP_TASKALIGNLY_SERVER, said }
       return null
     }
     /* Careful: Grok Build does not start while a setting of the person's
@@ -1158,7 +1158,7 @@ export function startRun({
         return null
       }
     }
-    if (iso.ours.length) log(`  Refused for this run: any tool of ${iso.ours.join(', ')} — it reaches Tuff as you`)
+    if (iso.ours.length) log(`  Refused for this run: any tool of ${iso.ours.join(', ')} — it reaches Taskalignly as you`)
     acpMore = more
     return acpArgv(settings.cli, {
       model: agent?.model,
@@ -1182,7 +1182,7 @@ export function startRun({
             more: acpMore,
             allowed,
             runId: id,
-            /* A trial puts nothing into Tuff: no upload program in its environment. */
+            /* A trial puts nothing into Taskalignly: no upload program in its environment. */
             upload: trial ? null : upload,
           }),
           stdio: [acp || input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
@@ -1220,9 +1220,9 @@ export function startRun({
 
   /**
    * A message somebody wrote to the agent in the room, handed to this run
-   * by Tuff: written to the CLI's input as the next user message, once.
+   * by Taskalignly: written to the CLI's input as the next user message, once.
    * Answers whether it was. Only while the input is open; a message that
-   * comes after goes back to Tuff's queue when the run finishes.
+   * comes after goes back to Taskalignly's queue when the run finishes.
    */
   function give(m) {
     /* A trial takes no message: it would be spent on a run that may answer nothing. */
@@ -1246,7 +1246,7 @@ export function startRun({
   }
 
   /*
-   * What it took, for Tuff: echoed; or written, when the CLI echoes
+   * What it took, for Taskalignly: echoed; or written, when the CLI echoes
    * nothing, or when the run ended well (`all`). A message written and
    * never matched to an echo in a run that went on to finish was most
    * likely read — the echo kept neither its id nor its words — and sending
@@ -1332,7 +1332,7 @@ export function startRun({
           return
         }
         if (res.status === 409) {
-          log(`${name} was closed on Tuff — stopping it`)
+          log(`${name} was closed on Taskalignly — stopping it`)
           stop('closed')
           return
         }
@@ -1356,7 +1356,7 @@ export function startRun({
    * from it, a command that needs no tool call (seen in 1.5.21: a server
    * written into `.agents/mcp_config.json` mid-run was started some
    * eighteen seconds later). So the run is ended at once (`SIGKILL` to its
-   * tree) and failed, `agy_tuff_server`, when:
+   * tree) and failed, `agy_taskalignly_server`, when:
    *
    * - under careful, anything the person's config is read from changed at
    *   all — careful writes none of it, and a disk that ignores case lets
@@ -1611,7 +1611,7 @@ export function startRun({
         errorCode = seen.isError || seen.failed ? 'cli_error' : 'cli_exit'
         if (!seen.result) {
           /* What it said on its standard error carries paths and user
-             names: it stays on this terminal, and Tuff is told only how
+             names: it stays on this terminal, and Taskalignly is told only how
              it ended. */
           const last = stderrTail
             .split('\n')
@@ -1647,7 +1647,7 @@ export function startRun({
 
     for (let tries = 0; tries < 4; tries++) {
       try {
-        /* What the CLI took and no hello has said yet: what it never had goes back to Tuff's queue. */
+        /* What the CLI took and no hello has said yet: what it never had goes back to Taskalignly's queue. */
         const ids = taken(outcome === 'done')
         const res = await call(`/api/runner/runs/${id}/finish`, ids.length ? { ...body, took: ids.slice(0, 50) } : body)
         if (res.status < 500) break
@@ -1679,7 +1679,7 @@ export function startRun({
     done,
     give,
     took: taken,
-    /** Tuff heard these: they are not said again. */
+    /** Taskalignly heard these: they are not said again. */
     told(ids) {
       for (const i of ids) {
         tookIds.delete(i)

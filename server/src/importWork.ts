@@ -10,7 +10,7 @@ import { planeTurn } from './planeWork.js'
 import type { PlaneKey } from './plane.js'
 import { clickupTurn } from './clickupWork.js'
 import { TOKEN as CLICKUP_TOKEN } from './clickup.js'
-import { prepareWork, sweepCopies, tuffTurn } from './tuffWork.js'
+import { prepareWork, sweepCopies, taskalignlyTurn } from './taskalignlyWork.js'
 
 /**
  * The next import's turn, whichever product it reads.
@@ -46,8 +46,8 @@ export const TURNS: Partial<Record<Source, Turn>> = {
     return planeTurn(job, key)
   },
   clickup: (job, key) => (CLICKUP_TOKEN.test(key) ? clickupTurn(job, key) : unread(job)),
-  /* A Tuff archive: the key is where the upload is kept — `workspace-move.md`. */
-  tuff: tuffTurn,
+  /* A Taskalignly archive: the key is where the upload is kept — `workspace-move.md`. */
+  taskalignly: taskalignlyTurn,
 }
 
 async function unread(job: Claimed): Promise<number> {
@@ -58,7 +58,7 @@ async function unread(job: Claimed): Promise<number> {
 export async function importWork(): Promise<number> {
   /* Copies of archives whose imports ended, off this machine's disk. */
   await sweepCopies().catch((e: unknown) => console.error('worker: sweeping archive copies failed', e))
-  /* A Tuff archive waiting to be read for what it adds, before the press. */
+  /* A Taskalignly archive waiting to be read for what it adds, before the press. */
   await prepareWork().catch((e: unknown) => console.error('worker: preparing an archive failed', e))
   const [job] = await asWorker((tx) => tx<Claimed[]>`select * from linear_import_claim()`)
   if (!job) return 0

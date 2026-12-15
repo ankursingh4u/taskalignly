@@ -400,7 +400,7 @@ test('each is started again by its own press, and nothing sends to the previous 
     (tx) =>
       tx<
         { new_secret: boolean }[]
-      >`select * from agent_reach(${w.mine.agent}, 'webhook', 'https://hooks.example.com/a', 'tuff', 'whs_given_again')`,
+      >`select * from agent_reach(${w.mine.agent}, 'webhook', 'https://hooks.example.com/a', 'taskalignly', 'whs_given_again')`,
   )
   assert.equal(reached!.new_secret, true)
   assert.deepEqual({ ...(await agentHook()) }, { on: true, secret: 'whs_given_again', stopped: false })

@@ -22,7 +22,7 @@ dist
 server/.storage
 backups
 *.dump
-tuff-files-*
+taskalignly-files-*
 
 # Test leavings, which are large and worthless to the image.
 test-results

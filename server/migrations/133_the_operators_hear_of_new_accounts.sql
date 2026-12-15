@@ -1,4 +1,4 @@
--- The people who run Tuff hear when somebody arrives.
+-- The people who run Taskalignly hear when somebody arrives.
 
 alter table app_user add column if not exists announced_at timestamptz;
 -- Everybody already here has been met.

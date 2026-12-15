@@ -10,7 +10,7 @@
  *   the same repository; null for none, or for a parent in another
  *   repository, which is not ours to undo;
  * - `parent_here`: the task this one was under here at the last sync, so a
- *   move made here is told from nesting that only GitHub has — which Tuff
+ *   move made here is told from nesting that only GitHub has — which Taskalignly
  *   may not be able to hold (one level), and is then left alone there;
  * - `nest_said`: what was last said on the task about nesting that could not
  *   be done — a limit hit on either side — so it is said once, not on every

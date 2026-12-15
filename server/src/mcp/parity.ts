@@ -25,7 +25,7 @@ type Call = (path: string, init?: RequestInit) => Promise<unknown>
 type Place = 'tasks' | 'posts' | 'files'
 type Said = { content: { type: 'text'; text: string }[] }
 
-/** What `tuffServer` lends these tools: its call, its addresses and its ways of answering. */
+/** What `taskalignlyServer` lends these tools: its call, its addresses and its ways of answering. */
 export type Kit = {
   server: McpServer
   made: Record<string, RegisteredTool>
@@ -143,7 +143,7 @@ export function parityTools(k: Kit): void {
 
   made.update_list = server.tool(
     'update_list',
-    "Change a list: rename it, change its mark or colour, set its progress (0 still figuring it out … 1 making it), or move it — after another list's id, or first with null. icon is the list's mark: backlog, open, started, doing, review, done or stopped. color is one of red, orange, yellow, green, teal, blue, indigo, purple, pink or grey (null lets the mark decide). Only what is given changes. Whether a list finishes work is changed in Tuff: it finishes or reopens every task in the list at once. List ids come from read_project.",
+    "Change a list: rename it, change its mark or colour, set its progress (0 still figuring it out … 1 making it), or move it — after another list's id, or first with null. icon is the list's mark: backlog, open, started, doing, review, done or stopped. color is one of red, orange, yellow, green, teal, blue, indigo, purple, pink or grey (null lets the mark decide). Only what is given changes. Whether a list finishes work is changed in Taskalignly: it finishes or reopens every task in the list at once. List ids come from read_project.",
     {
       list_id: z.uuid(),
       name: z.string().min(1).max(200).optional(),
@@ -312,7 +312,7 @@ export function parityTools(k: Kit): void {
 
   made.add_link = server.tool(
     'add_link',
-    "Keep a link in a project's Docs, beside its documents and uploads: a name and an http or https address. Answers with its id, number and the url it opens at in Tuff.",
+    "Keep a link in a project's Docs, beside its documents and uploads: a name and an http or https address. Answers with its id, number and the url it opens at in Taskalignly.",
     { project_id: z.uuid(), name: z.string().min(1).max(300), link: z.string().min(1).max(2048) },
     async ({ project_id, name, link }) => {
       const { id } = (await call(`/api/projects/${project_id}/files`, { method: 'POST', body: JSON.stringify({ name, url: link }) })) as {
@@ -375,7 +375,7 @@ const changes = { readOnlyHint: false, destructiveHint: true, idempotentHint: tr
 /* Your own state set again to the same: a pin, a watch, a reaction. */
 const toggles = { readOnlyHint: false, destructiveHint: false, idempotentHint: true }
 
-/** Each tool's title and annotations, read with the rest by `tuffServer` and the skill (`http/discovery.ts`). */
+/** Each tool's title and annotations, read with the rest by `taskalignlyServer` and the skill (`http/discovery.ts`). */
 export const PARITY_ABOUT: Record<string, { title: string; readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean }> = {
   update_project: { title: 'Change a project’s settings', ...changes },
   copy_project: { title: 'Copy a project', ...adds },

@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
  * there.
  *
  * `docs/self-hosting.md`, "What leaves your server", tells somebody running
- * Tuff what their server and its pages send, and to whom. A promise like that
+ * Taskalignly what their server and its pages send, and to whom. A promise like that
  * stays true only while somebody checks it: an address added to the code
  * fails here until it is named below, and, if anything is sent to it, in
  * that section too.
@@ -48,7 +48,7 @@ const NAMED: Record<string, string> = {
   'schemas.agentskills.io': 'the schema a discovery document names',
   'www.rfc-editor.org': 'a link to the standard a discovery document follows',
   'www.w3.org': "SVG's namespace",
-  'tuff.example.com': 'an example address in a message',
+  'taskalignly.example.com': 'an example address in a message',
   'gitlab.com': "an example repository address in GitLab's connect form and its refusal; requests go only to the host a person connects",
   'gitea.example.com': "an example repository address in Gitea's connect form",
   'app.clickup.com':
@@ -64,10 +64,10 @@ const NAMED: Record<string, string> = {
   'x.ai': "Grok Build's install command, shown on an agent's page when its runner did not find it",
   'cursor.com': "Cursor's install command, shown on an agent's page when its runner did not find it",
   'antigravity.google': "Antigravity's install command, shown on an agent's page when its runner did not find it",
-  'usetuff.com':
+  'taskalignly.com':
     "compared with the page's own address on an agent's connect window, which offers Codex's plugin only there since the plugin names no other server; nothing is asked of it",
-  'cloudflareinsights.com': "allowed by the page's policy only on usetuff.com's own pages, which this edition does not have",
-  'static.cloudflareinsights.com': "allowed by the page's policy only on usetuff.com's own pages, which this edition does not have",
+  'cloudflareinsights.com': "allowed by the page's policy only on taskalignly.com's own pages, which this edition does not have",
+  'static.cloudflareinsights.com': "allowed by the page's policy only on taskalignly.com's own pages, which this edition does not have",
 }
 
 const root = join(import.meta.dirname, '..', '..')

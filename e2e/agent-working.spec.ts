@@ -81,7 +81,7 @@ test('an agent called in a thread is seen working under its line, with its words
   const name = `Grok ${Date.now() % 100000}`
   const made = await asMe<{ agent_id: string; token: string }>(page, '/agents', {
     method: 'POST',
-    body: { name, project_ids: [project], reach: 'webhook', url: 'https://93.184.215.14/tuff' },
+    body: { name, project_ids: [project], reach: 'webhook', url: 'https://93.184.215.14/taskalignly' },
   })
   expect(made.agent_id).toBeTruthy()
 
@@ -167,7 +167,7 @@ test('an agent at work in a thread can be stopped from its line, and nothing mov
   const name = `Grok ${Date.now() % 100000}`
   const made = await asMe<{ agent_id: string; token: string }>(page, '/agents', {
     method: 'POST',
-    body: { name, project_ids: [project], reach: 'webhook', url: 'https://93.184.215.14/tuff' },
+    body: { name, project_ids: [project], reach: 'webhook', url: 'https://93.184.215.14/taskalignly' },
   })
   const root = await asMe<{ id: string }>(page, `/conversations/${room}/messages`, {
     method: 'POST',

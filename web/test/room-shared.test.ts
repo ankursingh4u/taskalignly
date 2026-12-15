@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
  * `/chat/:room/shared` from the column, `/:project/messages/:room/shared`
  * in a project's Chat tab, and which kind in `?kind=`, Media saying none.
  */
-;(globalThis as { location?: unknown }).location = new URL('https://usetuff.test/')
+;(globalThis as { location?: unknown }).location = new URL('https://taskalignly.test/')
 const { format, known, parse } = await import('../src/data/route.js')
 
 const P = '0190a000-0000-7000-8000-000000000001'

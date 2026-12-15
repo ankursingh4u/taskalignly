@@ -4,11 +4,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or help with your server
-    url: https://github.com/usetuff/tuff/discussions
-    about: Ask how to install, configure or use Tuff. Others running it can answer too.
+    url: https://github.com/taskalignly/taskalignly/discussions
+    about: Ask how to install, configure or use Taskalignly. Others running it can answer too.
   - name: Security problem
-    url: https://github.com/usetuff/tuff/security/advisories/new
+    url: https://github.com/taskalignly/taskalignly/security/advisories/new
     about: Report a vulnerability privately. Please don't open a public issue.
-  - name: Something on usetuff.com
-    url: https://usetuff.com
-    about: The hosted service has its own support at hello@usetuff.com.
+  - name: Something on taskalignly.com
+    url: https://taskalignly.com
+    about: The hosted service has its own support at hello@taskalignly.com.

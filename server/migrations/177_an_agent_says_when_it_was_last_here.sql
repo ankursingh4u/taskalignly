@@ -1,5 +1,5 @@
 /*
- * When each agent last came to Tuff.
+ * When each agent last came to Taskalignly.
  * A task an agent has moved into progress shows it working while it keeps
  * coming; one that went quiet does not go on showing it for ever.
  *

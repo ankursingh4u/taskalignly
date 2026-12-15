@@ -4,14 +4,14 @@
  * 1. A link with no address is never taken on a host (B1). Its taker
  *    chooses the address, so a link read off the host by whoever holds the
  *    domain's DNS made, by their own code to their own inbox, a verified
- *    account with an ordinary membership — and at usetuff.com a reset or a
+ *    account with an ordinary membership — and at taskalignly.com a reset or a
  *    provider turned that into a full session that outlives the hijack.
  *    Binding links only added a step, so we decided links stay on
- *    usetuff.com: unbound, copied with its address, and refused on every
+ *    taskalignly.com: unbound, copied with its address, and refused on every
  *    host. Only an invitation this server mailed to its address
  *    (`mailed_to`, 313) is taken there:
  *    - `invite_place` answers `mailed`, so the host's allow-list sends a
- *      link's page to usetuff.com and answers its API nothing;
+ *      link's page to taskalignly.com and answers its API nothing;
  *    - `host_code_ask` mails no code beside one;
  *    - `accept_invite`, given a domain, refuses one (`invite_not_here`).
  * 2. The dropped record is written by `domain_drop` itself, in the statement
@@ -23,7 +23,7 @@
  * 4. `domain_stopped` is read by the workspace's owners only (N2).
  */
 
-/* ------------------------------------------------ 1. links stay on usetuff.com */
+/* ------------------------------------------------ 1. links stay on taskalignly.com */
 
 drop function invite_place(text);
 create function invite_place(p_token_hash text)
@@ -63,7 +63,7 @@ begin
       and i.used_at is null and i.deleted_at is null and i.expires_at > now()
       and (i.mailed_domain is null or i.mailed_domain = p_domain)
       /* Mailed to its address by this server (330): a link with no address
-         is taken at usetuff.com and never on a host, so nobody is mailed a
+         is taken at taskalignly.com and never on a host, so nobody is mailed a
          code beside one here — the taker would choose the address. */
       and i.mailed_to is not null
       and lower(i.email::text collate "C") = lower(p_email::text collate "C");
@@ -103,7 +103,7 @@ create or replace function accept_invite(
   p_must_be_new boolean default false,
   p_pressed boolean default false,
   /* The domain the request came through, read from the Worker's signed
-     pair; null at usetuff.com. With it, the host's code: its browser's
+     pair; null at taskalignly.com. With it, the host's code: its browser's
      hash and the code's. */
   p_domain uuid default null,
   p_browser text default null,
@@ -154,8 +154,8 @@ begin
      * with no address lets its taker choose the address, so on a host it
      * would make a verified account at an address of the taker's — whoever
      * holds the domain's DNS reads the link there — with a membership that
-     * outlives the host: a reset or a provider at usetuff.com, and the seat
-     * is a full session's. Raised, so it stays open for usetuff.com.
+     * outlives the host: a reset or a provider at taskalignly.com, and the seat
+     * is a full session's. Raised, so it stays open for taskalignly.com.
      */
     if inv.mailed_to is null then
       raise exception 'invite_not_here' using errcode = 'check_violation';

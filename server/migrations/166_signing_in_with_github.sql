@@ -4,7 +4,7 @@
  * A GitHub account is somebody here only when it made the account. Never
  * by a matching address — GitHub is not the authority for anybody's email
  * — and not by connecting GitHub in Account settings, which is about what
- * Tuff may do on GitHub, not a way into the account.
+ * Taskalignly may do on GitHub, not a way into the account.
  */
 
 alter table auth_identity drop constraint auth_identity_provider_check;

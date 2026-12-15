@@ -2,7 +2,7 @@
  * A server of one's own hears that a newer release is out.
  *
  * Once a day the community edition's worker asks GitHub for the latest
- * release of `usetuff/tuff` and keeps the answer here, on the one settings
+ * release of `taskalignly/taskalignly` and keeps the answer here, on the one settings
  * row: its version, its page, when it was published, and whether it is a
  * security release (a `### Security` section in its notes). The owners'
  * Server settings read it; nobody else does.
@@ -11,7 +11,7 @@
  * and never reads the owner's: its row keeps nulls nobody asks for.
  *
  * What the worker may write is held to the shape the screen draws: a plain
- * `X.Y.Z`, and a page on GitHub under `usetuff/tuff`'s releases, so a reply
+ * `X.Y.Z`, and a page on GitHub under `taskalignly/taskalignly`'s releases, so a reply
  * that is not what it should be cannot put a link of somebody else's in
  * front of the owner.
  */
@@ -20,7 +20,7 @@ alter table instance_setting
   add column release_version text
     check (release_version ~ '^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$'),
   add column release_url text
-    check (release_url ~ '^https://github\.com/usetuff/tuff/releases/[A-Za-z0-9._/-]{1,200}$'),
+    check (release_url ~ '^https://github\.com/taskalignly/taskalignly/releases/[A-Za-z0-9._/-]{1,200}$'),
   add column release_published_at timestamptz,
   add column release_security boolean not null default false,
   /* When the worker last asked, whatever came of it — so a worker that

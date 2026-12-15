@@ -191,7 +191,7 @@ end
 $$;
 
 /*
- * A Tuff link posted in a project's Slack channel, previewed there: as 285
+ * A Taskalignly link posted in a project's Slack channel, previewed there: as 285
  * had it, and a template is no task to preview — it holds a number, and
  * `/tasks/<that number>` would have shown its title, list and words to the
  * whole channel. And `pg_temp` last, as every definer says.

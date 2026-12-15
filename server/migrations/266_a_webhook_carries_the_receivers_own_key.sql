@@ -4,7 +4,7 @@
  *
  * Many receivers take a request only with their own key in
  * `Authorization`: n8n's Header Auth, Make, Pipedream, a Grok bot behind
- * its own gateway. Tuff signed every delivery and sent nothing else, so an
+ * its own gateway. Taskalignly signed every delivery and sent nothing else, so an
  * agent connected to one of them could never be woken. Now a webhook may
  * hold one header value, sent as `Authorization` beside the signature.
  *
@@ -19,14 +19,14 @@ alter table webhook add column if not exists authorization_set boolean
 grant select (authorization_set) on webhook to tracker_app;
 
 /*
- * How an agent's webhook is sent. `tuff` is the signed JSON every webhook
+ * How an agent's webhook is sent. `taskalignly` is the signed JSON every webhook
  * has carried; a `claude_routine` is a Claude Code routine's API trigger,
  * which takes `{ "text": … }` with the routine's token in `Authorization`
  * and two headers of Anthropic's. Claude Code has no address of its own;
- * a routine's trigger is one. The workspace's own webhooks are `tuff`.
+ * a routine's trigger is one. The workspace's own webhooks are `taskalignly`.
  */
-alter table webhook add column if not exists shape text not null default 'tuff'
-  check (shape in ('tuff', 'claude_routine'));
+alter table webhook add column if not exists shape text not null default 'taskalignly'
+  check (shape in ('taskalignly', 'claude_routine'));
 grant select (shape) on webhook to tracker_app;
 
 /* The thirty-an-hour count reads a webhook's deliveries by time. */
@@ -94,7 +94,7 @@ grant execute on function agent_webhook_authorization(uuid, text) to tracker_app
 create or replace function agent_webhook_shape(p_agent uuid, p_shape text) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 begin
-  if not agent_may_be_managed(p_agent) or p_shape not in ('tuff', 'claude_routine') then
+  if not agent_may_be_managed(p_agent) or p_shape not in ('taskalignly', 'claude_routine') then
     return false;
   end if;
   update webhook set shape = p_shape

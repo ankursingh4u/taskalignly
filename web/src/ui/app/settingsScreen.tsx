@@ -99,7 +99,7 @@ const finds = (s: SettingsSection): string[] => {
     case 'integrations':
       return ['GitHub', 'Slack', HEADS.webhooks]
     case 'import':
-      return [IMPORT_FROM.head, 'Linear', 'Jira', 'Asana', 'ClickUp', 'Trello', 'Plane', 'Tuff']
+      return [IMPORT_FROM.head, 'Linear', 'Jira', 'Asana', 'ClickUp', 'Trello', 'Plane', 'Taskalignly']
     case 'export':
       return [WORKSPACE_EXPORT.line, '.zip']
     case 'audit':
@@ -201,7 +201,7 @@ export function SettingsScreen({
     .filter((x) => x.rows.length > 0)
   const go = (s: SettingsSection) => navigate({ view: 'settings', section: s })
   /* On a workspace's own domain, which keeps the workspace's sections shut,
-     their address at usetuff.com for whoever would have them there — the
+     their address at taskalignly.com for whoever would have them there — the
      door the workspace's menu held, under the group's heading. */
   const away = q ? null : doorsAway(me).settings
   /* The red dot of a workspace's own domain that stopped, on the section
@@ -375,7 +375,7 @@ export function SettingsScreen({
           {showing && (
             <div key={showing} data-whole="settings" data-section={showing}>
               <PageTitle>{sectionName(showing)}</PageTitle>
-              {/* On a workspace's own domain Security holds only the way to usetuff.com, which says itself what it is. */}
+              {/* On a workspace's own domain Security holds only the way to taskalignly.com, which says itself what it is. */}
               {!(showing === 'security' && host) && <p className="mt-1 px-1 text-base text-ink-3 lg:mt-2">{about(showing)}</p>}
               <SectionHeadsShown.Provider value={!(ONE_PART.has(showing) || (showing === 'security' && host))}>
                 <div className="[&>section:first-of-type]:mt-6">
@@ -447,7 +447,7 @@ function Body({
         <>
           <Face me={me} onChanged={load} />
           {/* Who you are on GitHub. The account's,
-              changed at usetuff.com from a workspace's own domain. */}
+              changed at taskalignly.com from a workspace's own domain. */}
           {!host && <GithubAccount />}
         </>
       )
@@ -466,7 +466,7 @@ function Body({
       return <CalendarLink />
     case 'security':
       /* On a workspace's own domain, what belongs to the account is changed
-         at usetuff.com. */
+         at taskalignly.com. */
       return host ? (
         <HostSecurity host={host} />
       ) : (

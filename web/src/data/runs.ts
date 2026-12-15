@@ -64,7 +64,7 @@ export const isLive = (r: Pick<Run, 'state'>) => r.state === 'queued' || r.state
  */
 export function asLine(title: string): string {
   /* Underscores mark emphasis only outside a word, as CommonMark has it:
-     `mcp__plugin_tuff_tuff__read_task` is a tool's name, and lost its
+     `mcp__plugin_taskalignly_taskalignly__read_task` is a tool's name, and lost its
      underscores in the step list while the run window kept them. */
   return title
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')

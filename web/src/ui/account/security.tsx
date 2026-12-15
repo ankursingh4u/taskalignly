@@ -77,7 +77,7 @@ export function Tokens({ agents = true, onSettings }: { agents?: boolean; onSett
           <div className="text-ink-3">{SAYS.copyItNow}</div>
           <code className="block break-all select-all text-ink">{fresh}</code>
           <code className="text-ink-3">
-            TUFF_TOKEN={fresh.slice(0, 8)}… TUFF_URL={location.origin}
+            TASKALIGNLY_TOKEN={fresh.slice(0, 8)}… TASKALIGNLY_URL={location.origin}
           </code>
         </div>
       )}

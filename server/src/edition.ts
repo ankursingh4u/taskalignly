@@ -112,7 +112,7 @@ async function nothingHeldBack(sql: postgres.Sql): Promise<void> {
 }
 
 /*
- * Tuff on your own server.
+ * Taskalignly on your own server.
  *
  * The mirror copies this file over `edition.ts`, and the tree it copies has
  * no `cloud/` folder: nothing to mount, nobody to pay, no operators, no
@@ -156,7 +156,37 @@ export const edition: Edition = {
   api() {},
   outside() {},
   sockets() {},
-  site() {},
+  /* Placeholder legal pages: this fork has no marketing site to carry
+     them, and the open-source build never did either — `/terms` and
+     `/privacy` otherwise 404 through to the SPA shell. Swap the body
+     text for real copy before this instance serves real users. */
+  site({ app }) {
+    const page = (title: string, body: string) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${title} — Taskalignly</title>
+<style>body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:680px;margin:3rem auto;padding:0 1.5rem;color:#1a1a1a}h1{font-size:1.6rem}a{color:#2563eb}</style>
+</head><body><h1>${title}</h1>${body}</body></html>`
+    app.get('/terms', (c) =>
+      c.html(
+        page(
+          'Terms of Service',
+          `<p>Placeholder Terms of Service for Taskalignly. This text has not been reviewed by a lawyer and must
+           be replaced with real terms before this instance is used by real customers.</p>
+           <p>Questions about these terms: <a href="mailto:support@taskalignly.com">support@taskalignly.com</a>.</p>`,
+        ),
+      ),
+    )
+    app.get('/privacy', (c) =>
+      c.html(
+        page(
+          'Privacy Policy',
+          `<p>Placeholder Privacy Policy for Taskalignly. This text has not been reviewed by a lawyer and must
+           be replaced with real policy before this instance is used by real customers.</p>
+           <p>Questions about this policy, or to exercise a data-privacy right: <a href="mailto:support@taskalignly.com">support@taskalignly.com</a>.</p>`,
+        ),
+      ),
+    )
+  },
   starting() {},
   watchErrors() {},
   /* After migrating, and again before serving on every start — a schema

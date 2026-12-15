@@ -353,7 +353,7 @@ test('a page keeps its old address for thirty days, and two renames at once cann
   assert.equal(owners.length, 1)
 })
 
-test('the confirmation mail is from Tuff with a plain subject, the page named only in its words', async () => {
+test('the confirmation mail is from Taskalignly with a plain subject, the page named only in its words', async () => {
   const { slug } = await setUp('Acme Support')
   const email = `fr-${stamp()}@example.com`
   await asker()('POST', `/${slug}/requests`, { title: 'x', email })
@@ -425,7 +425,7 @@ test('in production, Turnstile’s answer has to say where it was solved', async
   try {
     process.env.NODE_ENV = 'production'
     assert.equal(await turnstileOk('solved', '10.0.0.1'), false)
-    hostname = process.env.APP_URL ? new URL(process.env.APP_URL).hostname : 'usetuff.com'
+    hostname = process.env.APP_URL ? new URL(process.env.APP_URL).hostname : 'taskalignly.com'
     assert.equal(await turnstileOk('solved', '10.0.0.1'), true)
     process.env.NODE_ENV = 'test'
     hostname = undefined

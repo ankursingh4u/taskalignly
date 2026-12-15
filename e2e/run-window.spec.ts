@@ -49,7 +49,7 @@ const STEPS = [
   { seq: 8, kind: 'error', title: 'home.spec.ts: expected 5 to be 3' },
   /* An older runner's step: no tool, no act — read from its title. */
   { seq: 9, kind: 'tool', title: 'Bash — Run the tests again' },
-  { seq: 10, kind: 'tool', title: 'mcp__tuff__comment', tool: 'mcp__tuff__comment' },
+  { seq: 10, kind: 'tool', title: 'mcp__taskalignly__comment', tool: 'mcp__taskalignly__comment' },
   /* Agent text is data: a tag in it is drawn as its letters. */
   { seq: 11, kind: 'text', title: 'Cut the carousel <img src=x onerror=alert(1)>' },
 ]

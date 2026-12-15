@@ -1,4 +1,4 @@
-# How Tuff is built
+# How Taskalignly is built
 
 A map for somebody opening the code for the first time: what the packages
 are, the path a request takes, how changes reach other screens, what runs
@@ -9,7 +9,7 @@ The API itself is in [the contract](api.md); running a server is in
 ## The packages
 
 A pnpm workspace with three packages. The package and database names say
-`tracker`, the product's name before it was Tuff; renaming them would sign
+`tracker`, the product's name before it was Taskalignly; renaming them would sign
 everybody out and break every agent's configuration for a word nobody sees.
 
 | Folder | Package | What it is |
@@ -116,7 +116,7 @@ everything it does shows under its name in Activity.
   `/oauth/register`, `/oauth/token`); the person approves it on the app's
   own page. Coding agents connect with a token in a header.
 - **On a machine.** `pnpm --filter @tracker/server mcp` runs the same tools
-  over stdio, with `TUFF_TOKEN` and `TUFF_URL` set.
+  over stdio, with `TASKALIGNLY_TOKEN` and `TASKALIGNLY_URL` set.
 
 The tools (`server/src/mcp/tools.ts`) are each one HTTP call to the
 endpoint the web app uses, inside the process, so the permissions are the
@@ -149,7 +149,7 @@ serves `web/dist` itself: one origin, no CORS.
 ## The edition seam
 
 This repository is the open-source edition of the code that also runs the
-hosted service at usetuff.com. The two differ in one file per side:
+hosted service at taskalignly.com. The two differ in one file per side:
 `server/src/edition.ts` and `web/src/edition.tsx` say what the service adds
 (plans, billing, its website) through the hooks in `editionShape.ts`. Here
 those files add nothing, and a workspace has no limits.

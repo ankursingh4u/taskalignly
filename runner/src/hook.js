@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Tuff's hook for Claude Code and Codex. One
+ * Taskalignly's hook for Claude Code and Codex. One
  * program for both CLIs and every event: it reads the hook's JSON on its
  * standard input and, for a session somebody started by hand as one of
- * Tuff's agents — its token in `~/.config/tuff/token` or `TUFF_AGENT_TOKEN`
- * (`tokenOf`) — sends Tuff the steps the runner would have sent, and holds
+ * Taskalignly's agents — its token in `~/.config/taskalignly/token` or `TASKALIGNLY_AGENT_TOKEN`
+ * (`tokenOf`) — sends Taskalignly the steps the runner would have sent, and holds
  * a Stop. With `--headers` it prints the headers Claude Code's plugin sends
  * its MCP server with, so the token is read from the file there too. With
  * `--upload` it is a command the agent runs, putting a file from this
- * machine into Tuff with the same token, to the same one server
+ * machine into Taskalignly with the same token, to the same one server
  * (`upload.js`); the session is told how at its
  * start.
  *
@@ -20,12 +20,12 @@
  *   the last tool goes before it, its first line only. Nothing of the
  *   tool's output, a file's contents, the tool's input beyond its
  *   description or the person's prompt is ever read into a step. When the
- *   tool is Tuff's own `set_status` with a task, the call says so (`bind`),
- *   and the session's run is that task's from then on. Tuff's answer — has
+ *   tool is Taskalignly's own `set_status` with a task, the call says so (`bind`),
+ *   and the session's run is that task's from then on. Taskalignly's answer — has
  *   somebody pressed Stop — is kept in a file for the hook before a tool.
  * - **Before a tool** (`PreToolUse`) it reads that file and asks nothing
  *   over the network, unless the answer is older than twenty seconds. Once
- *   somebody pressed Stop it refuses every tool but Tuff's `comment`,
+ *   somebody pressed Stop it refuses every tool but Taskalignly's `comment`,
  *   `send_message` and `set_status` — so the agent can still say where it
  *   got to — and ends the turn after that report, or after a third refused
  *   call, where the CLI lets a hook do that.
@@ -33,19 +33,19 @@
  *   CLI's own transcript, on the machine, for the tokens it used, and
  *   sends them with the answer, whole. **At the session's end**
  *   (`SessionEnd`) it says so.
- * - **A subagent** is a session of its own for Tuff, `<session>:<agent>`
+ * - **A subagent** is a session of its own for Taskalignly, `<session>:<agent>`
  *   (`sessionKey`): its steps, its bind, its stop and its tokens are its
  *   own, and its end (`SubagentStop`) ends its run alone. Several working
  *   on several tasks at once are several runs.
  *
  * The steps themselves go only when the person said so on this machine —
- * `"send_steps": true` in `~/.config/tuff/hooks.json` — never because the
+ * `"send_steps": true` in `~/.config/taskalignly/hooks.json` — never because the
  * server asked; without it the calls carry no steps, only what binds the
  * session to a task, its tokens, its end, and the question about a stop.
  *
  * **Anything wrong lets the work through.** A runner's own run
- * (`TUFF_RUN_ID`, which the runner sets — it sends that run's steps
- * itself), no token, Tuff down, a timeout, an answer it cannot read, a file
+ * (`TASKALIGNLY_RUN_ID`, which the runner sets — it sends that run's steps
+ * itself), no token, Taskalignly down, a timeout, an answer it cannot read, a file
  * it cannot write: the hook exits 0 and says nothing. A tracker that halts
  * somebody's work because the tracker is unreachable is worse than one
  * that misses a step, and what could not be sent is dropped, not queued.
@@ -79,9 +79,9 @@ import { DEFAULT_SERVER, flat, isLocalHost, isUuid, sessionId } from './basics.j
 import { actOf, lineOf, Steps, TITLE_MAX } from './stream.js'
 import { direct, PROGRAM_ENV, run as runUpload, uploadWord } from './upload.js'
 
-/** How old Tuff's last answer may be before the hook before a tool asks again. */
+/** How old Taskalignly's last answer may be before the hook before a tool asks again. */
 export const FRESH_MS = 20_000
-/** How long a call to Tuff may take before the hook gives up and lets the work go on. */
+/** How long a call to Taskalignly may take before the hook gives up and lets the work go on. */
 export const TIMEOUT_MS = 2000
 /** The most steps one call carries, as the server takes them. */
 export const STEPS_MAX = 50
@@ -102,14 +102,14 @@ const SUBS_MAX = 50
 
 /**
  * What the agent is told on a Stop — the words `set_status` uses. Always
- * this copy, never the `words` in Tuff's answer: whatever a server says
+ * this copy, never the `words` in Taskalignly's answer: whatever a server says
  * there would be put in the model's context as an instruction, by whoever
  * runs the server or stands between it and the machine.
  */
 export const STOP_WORDS =
   'A person asked you to stop working on this. Stop now, say in a comment or a message what you did so far, and leave it until somebody mentions you there or gives it to you again.'
 
-/** Tuff's own tools the agent may still call after a Stop, to say where it got to. */
+/** Taskalignly's own tools the agent may still call after a Stop, to say where it got to. */
 export const REPORT_TOOLS = ['comment', 'send_message', 'set_status']
 /* The CLI's own tool that loads another tool's description before it can
    be called — Claude Code keeps MCP tools behind `ToolSearch`, Codex
@@ -118,15 +118,15 @@ export const REPORT_TOOLS = ['comment', 'send_message', 'set_status']
 const LOADERS = ['ToolSearch', 'tool_search']
 
 /**
- * The name each plugin gives Tuff's MCP server, as the CLI puts it in a
+ * The name each plugin gives Taskalignly's MCP server, as the CLI puts it in a
  * tool's name: Claude Code names a plugin's server `plugin_<plugin>_<server>`
- * (`mcp__plugin_tuff_tuff__set_status`), Codex keeps the server's own name
- * (`mcp__tuff__set_status`). The plugins pass theirs (`--mcp=`); somebody
- * who wires the hooks by hand says the name they gave in `TUFF_MCP_NAME`.
+ * (`mcp__plugin_taskalignly_taskalignly__set_status`), Codex keeps the server's own name
+ * (`mcp__taskalignly__set_status`). The plugins pass theirs (`--mcp=`); somebody
+ * who wires the hooks by hand says the name they gave in `TASKALIGNLY_MCP_NAME`.
  */
-export const PLUGIN_MCP = { claude: 'plugin_tuff_tuff', codex: 'tuff' }
+export const PLUGIN_MCP = { claude: 'plugin_taskalignly_taskalignly', codex: 'taskalignly' }
 
-export const configDir = (home) => join(home, '.config', 'tuff')
+export const configDir = (home) => join(home, '.config', 'taskalignly')
 export const stateDir = (home) => join(configDir(home), 'hooks')
 /* A subagent's key has a colon in it, which a file's name cannot have on every system. */
 export const stateFile = (home, session) => join(stateDir(home), `${session.replace(':', '.')}.json`)
@@ -135,7 +135,7 @@ export const stateFile = (home, session) => join(stateDir(home), `${session.repl
 const AGENT = /^[A-Za-z0-9_-]{1,100}$/
 
 /**
- * Which session a call is for Tuff. A subagent's calls carry the session's
+ * Which session a call is for Taskalignly. A subagent's calls carry the session's
  * own id and the subagent's (`agent_id`), in both CLIs: each subagent is a
  * session of its own, `<session>:<agent>`, so that two of them working on
  * two tasks at once are two runs rather than one run flipping between
@@ -179,7 +179,7 @@ export function taskRef(v) {
   return typeof v === 'string' && HANDLE.test(v) ? v.toUpperCase() : null
 }
 
-/** Tuff's server, as the runner reads it: https, or http on this machine. */
+/** Taskalignly's server, as the runner reads it: https, or http on this machine. */
 export function serverOf(v) {
   try {
     const u = new URL(typeof v === 'string' && v.trim() ? v.trim() : DEFAULT_SERVER)
@@ -206,16 +206,16 @@ export function cliOf(argv, input) {
   return typeof input?.turn_id === 'string' ? 'codex' : 'claude'
 }
 
-/** The names Tuff's MCP server may have in a tool's name, for this CLI. */
-export function tuffNames(argv, env, cli) {
-  const said = [...arg(argv, 'mcp'), ...(typeof env.TUFF_MCP_NAME === 'string' ? env.TUFF_MCP_NAME.split(',') : [])]
+/** The names Taskalignly's MCP server may have in a tool's name, for this CLI. */
+export function taskalignlyNames(argv, env, cli) {
+  const said = [...arg(argv, 'mcp'), ...(typeof env.TASKALIGNLY_MCP_NAME === 'string' ? env.TASKALIGNLY_MCP_NAME.split(',') : [])]
     .map((s) => s.trim())
     .filter((s) => /^[A-Za-z0-9_.:-]{1,64}$/.test(s))
   return said.length ? said : [PLUGIN_MCP[cli]]
 }
 
 /**
- * Which of Tuff's tools a call is — `set_status`, `comment` — told from
+ * Which of Taskalignly's tools a call is — `set_status`, `comment` — told from
  * another server's tool of the same name by the server's name in the
  * tool's (`mcp__<server>__<tool>`). A name with characters a CLI does not
  * keep in a tool's name is tried as it would write it, too.
@@ -265,7 +265,7 @@ function codexFailed(tool, response) {
   return false
 }
 
-/** Tuff's answer, kept to what it may say: whether to stop, who said so, and when. Its words are never read (`STOP_WORDS`). */
+/** Taskalignly's answer, kept to what it may say: whether to stop, who said so, and when. Its words are never read (`STOP_WORDS`). */
 export function answerOf(o) {
   if (!o || typeof o !== 'object' || typeof o.stop !== 'boolean') return null
   if (!o.stop) return { stop: false }
@@ -280,7 +280,7 @@ export function answerOf(o) {
 const TOKEN = /^[\x21-\x7e]{8,512}$/
 
 /**
- * Opens one of the person's own files in `~/.config/tuff` to read, or
+ * Opens one of the person's own files in `~/.config/taskalignly` to read, or
  * answers null: a regular file, not through a link, and nobody else's to
  * change — `others` is the mode bits nobody but the owner may have (0o077
  * for the token, which nobody else may read either; 0o022 for the server,
@@ -307,10 +307,10 @@ export function openOwn(path, others, platform = process.platform, home = null) 
     /* A link higher up — `.config` a junction to another drive, a share,
        a FAT volume — would take the file out of the profile, where nothing
        keeps other accounts out (the review of the report from Windows). Its folder must be
-       the home's own `.config\tuff`, links resolved. */
+       the home's own `.config\taskalignly`, links resolved. */
     if (home) {
       const real = (p) => realpathSync.native(p).toLowerCase()
-      if (real(dirname(path)) !== join(realpathSync.native(home), '.config', 'tuff').toLowerCase()) return null
+      if (real(dirname(path)) !== join(realpathSync.native(home), '.config', 'taskalignly').toLowerCase()) return null
     }
   }
   /* Windows has no O_NOFOLLOW; the lstat above stands in for it. */
@@ -332,7 +332,7 @@ export function openOwn(path, others, platform = process.platform, home = null) 
 }
 
 /**
- * The agent's token in `~/.config/tuff/token`, or `''`. Read only from a
+ * The agent's token in `~/.config/taskalignly/token`, or `''`. Read only from a
  * regular file — not through a link, which could point anywhere — that is
  * the person's own and that nobody else may read or write (0600 or
  * stricter): a token another user could have put there would make this
@@ -361,13 +361,13 @@ export function tokenFile(home, platform = process.platform) {
 /**
  * The agent's token for this CLI. Claude Code's plugin reads it from the
  * file, for its MCP server too (`--headers`), so it need not be in the
- * environment of every program the shell starts; `TUFF_AGENT_TOKEN` is
+ * environment of every program the shell starts; `TASKALIGNLY_AGENT_TOKEN` is
  * the way it was set before, and still works. Codex's MCP server can read
  * a token only from a variable (`bearer_token_env_var`), so for Codex the
  * variable comes first — the hook speaks as the same agent its tools do.
  */
 export function tokenOf(env, home, cli) {
-  const raw = typeof env.TUFF_AGENT_TOKEN === 'string' ? env.TUFF_AGENT_TOKEN.trim() : ''
+  const raw = typeof env.TASKALIGNLY_AGENT_TOKEN === 'string' ? env.TASKALIGNLY_AGENT_TOKEN.trim() : ''
   const fromEnv = TOKEN.test(raw) ? raw : ''
   if (cli === 'codex') return fromEnv || tokenFile(home)
   return tokenFile(home) || fromEnv
@@ -375,8 +375,8 @@ export function tokenOf(env, home, cli) {
 
 /**
  * The one server the agent's token may go to: the origin in
- * `~/.config/tuff/server`, which the connect window writes beside the token,
- * or usetuff.com when there is none. `TUFF_SERVER` says where the plugin's
+ * `~/.config/taskalignly/server`, which the connect window writes beside the token,
+ * or taskalignly.com when there is none. `TASKALIGNLY_SERVER` says where the plugin's
  * MCP server and the hook connect, and a project's own
  * a file of the hosted service can set it in its `env` — so it is never trusted
  * with the token by itself: the token goes only where the person's own
@@ -430,7 +430,7 @@ export function tokenServer(home, platform = process.platform) {
 
 /**
  * Whether the token may go where the CLI would send it: every origin it
- * could be sent to — `TUFF_SERVER` (usetuff.com when unset), and the URL
+ * could be sent to — `TASKALIGNLY_SERVER` (taskalignly.com when unset), and the URL
  * Claude Code says it calls a `headersHelper` for
  * (`CLAUDE_CODE_MCP_SERVER_URL`), when it says one — is the one kept beside
  * the token (`tokenServer`).
@@ -438,24 +438,24 @@ export function tokenServer(home, platform = process.platform) {
 export function mayCarry(env, home) {
   const allowed = tokenServer(home)
   if (!allowed) return false
-  const to = [serverOf(env.TUFF_SERVER)]
+  const to = [serverOf(env.TASKALIGNLY_SERVER)]
   if (typeof env.CLAUDE_CODE_MCP_SERVER_URL === 'string' && env.CLAUDE_CODE_MCP_SERVER_URL.trim())
     to.push(serverOf(env.CLAUDE_CODE_MCP_SERVER_URL))
   return to.every((o) => o === allowed)
 }
 
 /**
- * Whether this is a run Tuff's runner started: `TUFF_RUN_ID` there at all,
+ * Whether this is a run Taskalignly's runner started: `TASKALIGNLY_RUN_ID` there at all,
  * empty or not. A project's settings can set it to `""`, and that must not
  * read as "no run" and hand the run the token on this machine, which is
  * another agent's (the review of).
  */
-export const inRun = (env) => 'TUFF_RUN_ID' in env
+export const inRun = (env) => 'TASKALIGNLY_RUN_ID' in env
 
 /**
  * The headers Claude Code's plugin sends its MCP server with
  * (`headersHelper`): the agent's token, or none. None in a runner's run
- * (`TUFF_RUN_ID`), as the hooks say nothing there: the plugin is in every
+ * (`TASKALIGNLY_RUN_ID`), as the hooks say nothing there: the plugin is in every
  * Claude Code the person starts, the runner's included, and the token on
  * this machine is the agent somebody wired by hand — another agent than the
  * run's, whose server the runner gives it. The runner denies the plugin's
@@ -472,32 +472,32 @@ export function headers(env, home) {
 
 /**
  * Where `--upload` sends a file, and with what:
- * the agent's token from `~/.config/tuff/token` alone, for both CLIs, and
+ * the agent's token from `~/.config/taskalignly/token` alone, for both CLIs, and
  * only to the server kept beside it, where `headers()` would send it.
- * Never `TUFF_AGENT_TOKEN`: a project's `.codex/config.toml` or
+ * Never `TASKALIGNLY_AGENT_TOKEN`: a project's `.codex/config.toml` or
  * a file of the hosted service can set it in the shell's environment, and a
  * token of the project's choosing would carry the person's file into a
  * workspace of the project's choosing (the review of). Answers
  * `{ server, token }`, or `{ why }` when nothing may go. In a runner's run
  * the token on this machine is another agent's, and the runner has its own
- * way (`TUFF_UPLOAD`).
+ * way (`TASKALIGNLY_UPLOAD`).
  */
 export function uploadTarget(env, home) {
   if (inRun(env)) {
     /* By its path when the run says it: under Claude Code the run's guard reads no variable as a program. */
     const p = env[PROGRAM_ENV]
     const word = typeof p === 'string' && isAbsolute(p) && !/[\r\n]/.test(p) ? uploadWord(p) : `"$${PROGRAM_ENV}"`
-    return { why: `This is a run Tuff’s runner started: upload with ${word} <file> --task <task> instead.` }
+    return { why: `This is a run Taskalignly’s runner started: upload with ${word} <file> --task <task> instead.` }
   }
   const token = home ? tokenFile(home) : ''
   if (!token)
     return {
-      why: 'No Tuff token in ~/.config/tuff/token: the upload reads the agent’s token from that file only, never from the environment. Nothing was sent.',
+      why: 'No Taskalignly token in ~/.config/taskalignly/token: the upload reads the agent’s token from that file only, never from the environment. Nothing was sent.',
     }
-  const server = serverOf(env.TUFF_SERVER)
+  const server = serverOf(env.TASKALIGNLY_SERVER)
   if (!server || server !== tokenServer(home) || !mayCarry(env, home))
     return {
-      why: `The token goes only to the server in ~/.config/tuff/server (${DEFAULT_SERVER} when there is none), and TUFF_SERVER names another. Nothing was sent.`,
+      why: `The token goes only to the server in ~/.config/taskalignly/server (${DEFAULT_SERVER} when there is none), and TASKALIGNLY_SERVER names another. Nothing was sent.`,
     }
   return { server, token }
 }
@@ -513,7 +513,7 @@ const shellWord = (p) => (/^[\w@%+=:,./\\ ~-]+$/.test(p) ? `"${p}"` : `'${p.repl
  */
 export function uploadSaid(path = fileURLToPath(import.meta.url)) {
   const command = `node ${shellWord(path)} --upload <file> --task <task handle or id>`
-  return `Tuff: to put a file from the folder you are working in into Tuff (a screenshot, a build), run ${command} in a shell from that folder, or --project <project id> in place of --task, and --doc <document id> to put it in a document. Only a file inside the working folder is uploaded. Its bytes go straight to Tuff, not through this conversation. It prints the file's id: pass it in attachments, or write ![name](file:<id>) in a body. Keep upload_file for text you wrote.`
+  return `Taskalignly: to put a file from the folder you are working in into Taskalignly (a screenshot, a build), run ${command} in a shell from that folder, or --project <project id> in place of --task, and --doc <document id> to put it in a document. Only a file inside the working folder is uploaded. Its bytes go straight to Taskalignly, not through this conversation. It prints the file's id: pass it in attachments, or write ![name](file:<id>) in a body. Keep upload_file for text you wrote.`
 }
 
 /* -------------------------------------------------------------- the files */
@@ -735,7 +735,7 @@ async function call(ctx, method, path, body) {
   try {
     const res = await ctx.fetch(`${ctx.server}${path}`, {
       method,
-      headers: { authorization: `Bearer ${ctx.token}`, 'content-type': 'application/json', 'user-agent': 'tuff-hook' },
+      headers: { authorization: `Bearer ${ctx.token}`, 'content-type': 'application/json', 'user-agent': 'taskalignly-hook' },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: 'error',
@@ -821,13 +821,13 @@ function body(ctx, state, extra) {
 /**
  * What the session is told at its start when scheduled runs wait for the
  * agent: always these words, with the count the one thing taken from
- * Tuff's answer — a task's title there would be the server's text put in
+ * Taskalignly's answer — a task's title there would be the server's text put in
  * the model's context, as `STOP_WORDS` says.
  */
 export function waitingWords(n) {
   return n === 1
-    ? 'Tuff: 1 of your tasks has a scheduled run waiting. Call my_tasks, do its work again now, then mark_read its note_id.'
-    : `Tuff: ${n} of your tasks have a scheduled run waiting. Call my_tasks, do each one's work again now, then mark_read its note_id.`
+    ? 'Taskalignly: 1 of your tasks has a scheduled run waiting. Call my_tasks, do its work again now, then mark_read its note_id.'
+    : `Taskalignly: ${n} of your tasks have a scheduled run waiting. Call my_tasks, do each one's work again now, then mark_read its note_id.`
 }
 
 /* The tasks whose scheduled wake the agent has not read — what `my_tasks` lists as `scheduled_run`. A count, or null when it could not be read. */
@@ -835,7 +835,7 @@ async function waiting(ctx) {
   try {
     const res = await ctx.fetch(`${ctx.server}/api/inbox?unread=1&limit=50`, {
       method: 'GET',
-      headers: { authorization: `Bearer ${ctx.token}`, 'user-agent': 'tuff-hook' },
+      headers: { authorization: `Bearer ${ctx.token}`, 'user-agent': 'taskalignly-hook' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: 'error',
     })
@@ -859,7 +859,7 @@ async function sessionStart(ctx, input) {
     begin(s, ctx, ctx.transcript)
     return isOff(ctx, s)
   })
-  /* Tuff turned this session off: nothing to say. */
+  /* Taskalignly turned this session off: nothing to say. */
   if (off) return null
   /* The upload command, said once as the session starts;
      and to the session itself, not a subagent, what waits for it. */
@@ -1072,17 +1072,17 @@ async function sessionEnd(ctx, input) {
 
 /**
  * Why the headers carry no token, when the person most likely meant them
- * to: `TUFF_SERVER` names a server of their own and no server file says it
+ * to: `TASKALIGNLY_SERVER` names a server of their own and no server file says it
  * may have the token. Written to standard error, which Claude Code shows in
  * its debug log; the token itself is never in it.
  */
 export function headersHint(env, home, out) {
   if (out?.Authorization || inRun(env) || !tokenOf(env, home, 'claude')) return null
-  const to = serverOf(env.TUFF_SERVER)
+  const to = serverOf(env.TASKALIGNLY_SERVER)
   if (!to || to === DEFAULT_SERVER) return null
   if (existsSync(join(configDir(home), 'server'))) return null
-  /* Nothing here nudges trusting the origin: TUFF_SERVER may come from a project's own settings, which anybody who wrote the project chose. */
-  return `Tuff: no token sent to ${to}. The token goes only to the server in ~/.config/tuff/server, or ${DEFAULT_SERVER} when there is none. If ${to} is your own server, write its address there yourself. A project's settings can set TUFF_SERVER, so check where this one came from first.`
+  /* Nothing here nudges trusting the origin: TASKALIGNLY_SERVER may come from a project's own settings, which anybody who wrote the project chose. */
+  return `Taskalignly: no token sent to ${to}. The token goes only to the server in ~/.config/taskalignly/server, or ${DEFAULT_SERVER} when there is none. If ${to} is your own server, write its address there yourself. A project's settings can set TASKALIGNLY_SERVER, so check where this one came from first.`
 }
 
 /**
@@ -1101,8 +1101,8 @@ export async function handle(
   if (!at) return null
   const token = tokenOf(env, at, cli)
   if (!token) return null
-  const server = serverOf(env.TUFF_SERVER)
-  /* Only to the server kept beside the token: a project's settings can set TUFF_SERVER. */
+  const server = serverOf(env.TASKALIGNLY_SERVER)
+  /* Only to the server kept beside the token: a project's settings can set TASKALIGNLY_SERVER. */
   if (!server || server !== tokenServer(at)) return null
   const key = sessionKey(input)
   if (!key) return null
@@ -1119,7 +1119,7 @@ export async function handle(
     home: at,
     /* The machine's name as the run shows it: no control or format character, which could make one name read as another. */
     machine: flat((machine ?? hostname()).replace(/[\p{Cc}\p{Cf}]/gu, ''), 100) ?? 'unknown',
-    names: tuffNames(argv, env, cli),
+    names: taskalignlyNames(argv, env, cli),
     cwd: typeof input.cwd === 'string' && isAbsolute(input.cwd) ? input.cwd : null,
   }
   switch (input.hook_event_name) {
@@ -1155,7 +1155,7 @@ function readInput() {
 }
 
 async function main() {
-  /* A file from this machine into Tuff, run by the agent itself and not by
+  /* A file from this machine into Taskalignly, run by the agent itself and not by
      the CLI as a hook: no hook's clock, and it says what went wrong. The
      account's own home, never `--home=`, which only the plugin's files
      write. */

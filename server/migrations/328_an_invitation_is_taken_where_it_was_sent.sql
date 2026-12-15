@@ -7,10 +7,10 @@
  *    role's insert and update grants name neither column, so SQL run as
  *    the application cannot bind an invitation or free one. Not a
  *    reference: a domain's row deleted must not free its invitations for
- *    usetuff.com, where an account would have a password. A binding only
+ *    taskalignly.com, where an account would have a password. A binding only
  *    ever narrows where an invitation is taken.
  * 2. `invite_place(token_hash)`: an open invitation's workspace and binding,
- *    for a host deciding whether to answer it and for usetuff.com saying
+ *    for a host deciding whether to answer it and for taskalignly.com saying
  *    where it goes. The token's hash is the secret that opens it, as for
  *    `preview_invite`.
  * 3. `host_code.invite_hash`: a code asked beside an open invitation into
@@ -28,7 +28,7 @@
  *    itself (the independent review's S1). One whose address nobody proved
  *    is refused (`email_unverified`): the route sends it the letter that
  *    confirms it. An invitation bound to a domain is refused through
- *    anything else — usetuff.com included.
+ *    anything else — taskalignly.com included.
  * 5. `invite.mailed_domain` readable by the application, so the owner's list
  *    of invitations says which must be sent again once their domain stopped
  *    answering (the review's S2).
@@ -219,7 +219,7 @@ create function accept_invite(
   p_must_be_new boolean default false,
   p_pressed boolean default false,
   /* The domain the request came through, read from the Worker's signed
-     pair; null at usetuff.com. With it, the host's code: its browser's
+     pair; null at taskalignly.com. With it, the host's code: its browser's
      hash and the code's. */
   p_domain uuid default null,
   p_browser text default null,

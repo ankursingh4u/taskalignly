@@ -15,7 +15,7 @@ export const apple = new Hono()
  * The team and the bundle the apps are signed as: `APPLE_APP_ID`, else the
  * service's own (`edition.vendor`). On your own server there is none unless
  * it is set, and nothing is served — a server naming the service's app as
- * its own would hand its links to an app that talks only to usetuff.com.
+ * its own would hand its links to an app that talks only to taskalignly.com.
  * Read at each request, so a test can set it.
  */
 export function appleAppId(raw: string | undefined, vendor: string | null): string | null {

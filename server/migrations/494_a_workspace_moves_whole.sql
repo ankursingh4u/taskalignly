@@ -13,7 +13,7 @@
  *    role reads the row without the archive's key, and only the person who
  *    pressed, while they are still the owner; the link to the bytes is
  *    made by `workspace_export_key`, which asks the same.
- * 2. The import's row takes `tuff` as a source and `waiting` as a state,
+ * 2. The import's row takes `taskalignly` as a source and `waiting` as a state,
  *    and keeps the uploaded archive's key in a column nobody but the
  *    worker reads. Whichever way the import ends, the archive's bytes are
  *    queued for removal.
@@ -153,11 +153,11 @@ grant execute on function workspace_exports_expire() to tracker_worker;
 
 alter table linear_import drop constraint if exists linear_import_source_check;
 alter table linear_import add constraint linear_import_source_check
-  check (source in ('linear', 'jira', 'asana', 'plane', 'clickup', 'trello', 'notion', 'confluence', 'tuff'));
+  check (source in ('linear', 'jira', 'asana', 'plane', 'clickup', 'trello', 'notion', 'confluence', 'taskalignly'));
 /*
- * A Tuff archive waits for its press: uploaded and read, it is `waiting`
+ * A Taskalignly archive waits for its press: uploaded and read, it is `waiting`
  * while the screen shows what it will add and to whom, and starts only
- * when the owner says so (`tuff_import_start`). An hour unanswered and it
+ * when the owner says so (`taskalignly_import_start`). An hour unanswered and it
  * is let go, archive and all.
  */
 alter table linear_import drop constraint if exists linear_import_state_check;
@@ -167,7 +167,7 @@ alter table linear_import add constraint linear_import_state_check
 alter table linear_import add column if not exists archive_key text;
 /*
  * Which archive this is: the SHA-256 of the uploaded file's own bytes. A
- * project an import made says it — `tuff:<print>:<ref>` — and so does
+ * project an import made says it — `taskalignly:<print>:<ref>` — and so does
  * every row it remembers, so a later import takes up only what an import
  * of the same archive made, never a project another archive names by a
  * guessed or copied id.
@@ -197,11 +197,11 @@ drop trigger if exists linear_import_archive_goes on linear_import;
 create trigger linear_import_archive_goes before update or delete on linear_import
   for each row execute function linear_import_archive_goes();
 
-/* A Tuff archive uploaded: waiting for the worker to read what it would
+/* A Taskalignly archive uploaded: waiting for the worker to read what it would
    add, then for its press. Only the owner, in their own workspace, and only
    a key under the workspace's own prefix. Any earlier archive of theirs
    still waiting is let go. */
-create or replace function tuff_import_begin(p_id uuid, p_key_enc text, p_archive text, p_teams jsonb, p_print text)
+create or replace function taskalignly_import_begin(p_id uuid, p_key_enc text, p_archive text, p_teams jsonb, p_print text)
 returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 begin
@@ -214,11 +214,11 @@ begin
   update linear_import set state = 'failed', error = 'Stopped.', key_enc = null, finished_at = now()
   where workspace_id = current_workspace() and actor_id = current_actor() and state = 'waiting';
   insert into linear_import (id, workspace_id, actor_id, key_enc, teams, source, archive_key, archive_print, state)
-  values (p_id, current_workspace(), current_actor(), p_key_enc, p_teams, 'tuff', p_archive, p_print, 'waiting');
+  values (p_id, current_workspace(), current_actor(), p_key_enc, p_teams, 'taskalignly', p_archive, p_print, 'waiting');
   return true;
 end $$;
-revoke execute on function tuff_import_begin(uuid, text, text, jsonb, text) from public;
-grant execute on function tuff_import_begin(uuid, text, text, jsonb, text) to tracker_app;
+revoke execute on function taskalignly_import_begin(uuid, text, text, jsonb, text) from public;
+grant execute on function taskalignly_import_begin(uuid, text, text, jsonb, text) to tracker_app;
 
 /*
  * The worker's: the next waiting archive whose preview is not read yet —
@@ -226,12 +226,12 @@ grant execute on function tuff_import_begin(uuid, text, text, jsonb, text) to tr
  * be done in a request on the server every workspace shares. Then the
  * preview kept, for the screen and the press.
  */
-create or replace function tuff_import_to_prepare() returns table (id uuid, workspace_id uuid, actor_id uuid, key_enc text)
+create or replace function taskalignly_import_to_prepare() returns table (id uuid, workspace_id uuid, actor_id uuid, key_enc text)
 language sql volatile security definer set search_path = public, pg_temp as $$
   update linear_import i set claimed_at = now()
   where i.id = (
     select w.id from linear_import w
-    where w.state = 'waiting' and w.source = 'tuff' and w.key_enc is not null and not (w.progress ? 'preview')
+    where w.state = 'waiting' and w.source = 'taskalignly' and w.key_enc is not null and not (w.progress ? 'preview')
       and (w.claimed_at is null or w.claimed_at < now() - interval '10 minutes')
     order by w.created_at
     limit 1
@@ -239,7 +239,7 @@ language sql volatile security definer set search_path = public, pg_temp as $$
   )
   returning i.id, i.workspace_id, i.actor_id, i.key_enc
 $$;
-create or replace function tuff_import_prepared(p_id uuid, p_preview jsonb) returns void
+create or replace function taskalignly_import_prepared(p_id uuid, p_preview jsonb) returns void
 language sql volatile security definer set search_path = public, pg_temp as $$
   update linear_import set progress = jsonb_build_object('preview', p_preview), claimed_at = null
   where id = p_id and state = 'waiting'
@@ -249,32 +249,32 @@ $$;
    claim to lapse every ten minutes. `linear_import_finish` ends only a
    running one. Its archive goes the way a finished import's does; never
    started, it has no start in the log to end. */
-create or replace function tuff_import_unprepared(p_id uuid, p_error text) returns void
+create or replace function taskalignly_import_unprepared(p_id uuid, p_error text) returns void
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 begin
   update linear_import
   set state = 'failed', error = p_error, key_enc = null, finished_at = now(), claimed_at = null
-  where id = p_id and state = 'waiting' and source = 'tuff';
+  where id = p_id and state = 'waiting' and source = 'taskalignly';
 end $$;
-revoke execute on function tuff_import_unprepared(uuid, text) from public, tracker_app;
-grant execute on function tuff_import_unprepared(uuid, text) to tracker_worker;
+revoke execute on function taskalignly_import_unprepared(uuid, text) from public, tracker_app;
+grant execute on function taskalignly_import_unprepared(uuid, text) to tracker_worker;
 
-revoke execute on function tuff_import_to_prepare() from public, tracker_app;
-revoke execute on function tuff_import_prepared(uuid, jsonb) from public, tracker_app;
-grant execute on function tuff_import_to_prepare() to tracker_worker;
-grant execute on function tuff_import_prepared(uuid, jsonb) to tracker_worker;
+revoke execute on function taskalignly_import_to_prepare() from public, tracker_app;
+revoke execute on function taskalignly_import_prepared(uuid, jsonb) from public, tracker_app;
+grant execute on function taskalignly_import_to_prepare() to tracker_worker;
+grant execute on function taskalignly_import_prepared(uuid, jsonb) to tracker_worker;
 
 /* The press: a waiting archive of the asker's own, its preview read and
    shown, starts — unless another import is running in the workspace. The
    import's start goes in the audit log as every import's does. */
-create or replace function tuff_import_start(p_id uuid) returns boolean
+create or replace function taskalignly_import_start(p_id uuid) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 begin
   if current_actor() is null or role_in(current_workspace()) is distinct from 'owner' then
     return false;
   end if;
   update linear_import set state = 'running', claimed_at = null
-  where id = p_id and state = 'waiting' and source = 'tuff' and progress ? 'preview'
+  where id = p_id and state = 'waiting' and source = 'taskalignly' and progress ? 'preview'
     and actor_id = current_actor() and workspace_id = current_workspace()
     and created_at > now() - interval '1 hour';
   if not found then
@@ -285,8 +285,8 @@ begin
 exception when unique_violation then
   return false;
 end $$;
-revoke execute on function tuff_import_start(uuid) from public;
-grant execute on function tuff_import_start(uuid) to tracker_app;
+revoke execute on function taskalignly_import_start(uuid) from public;
+grant execute on function taskalignly_import_start(uuid) to tracker_app;
 
 /* Stopped by whoever started it, or by any owner of the workspace (372's
    rule) — and a waiting archive too, which is only ever its starter's. */
@@ -328,12 +328,12 @@ end $$;
 
 /* Which of these imports are still waiting or running — for the worker's
    sweep of its copies of archives on this machine's disk. */
-create or replace function tuff_imports_alive(p_ids uuid[]) returns setof uuid
+create or replace function taskalignly_imports_alive(p_ids uuid[]) returns setof uuid
 language sql stable security definer set search_path = public, pg_temp as $$
   select id from linear_import where id = any(p_ids) and state in ('waiting', 'running')
 $$;
-revoke execute on function tuff_imports_alive(uuid[]) from public, tracker_app;
-grant execute on function tuff_imports_alive(uuid[]) to tracker_worker;
+revoke execute on function taskalignly_imports_alive(uuid[]) from public, tracker_app;
+grant execute on function taskalignly_imports_alive(uuid[]) to tracker_worker;
 
 /*
  * The press that invites the archive's people who are not here, once an
@@ -341,28 +341,28 @@ grant execute on function tuff_imports_alive(uuid[]) to tracker_worker;
  * Marked before anything is sent, so two presses at once send
  * one set of invitations; the count is written after.
  */
-create or replace function tuff_import_invite_once(p_id uuid) returns boolean
+create or replace function taskalignly_import_invite_once(p_id uuid) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 begin
   if current_actor() is null or role_in(current_workspace()) is distinct from 'owner' then
     return false;
   end if;
   update linear_import set progress = progress || jsonb_build_object('invited', 0, 'invited_at', now())
-  where id = p_id and source = 'tuff' and state = 'done' and not (progress ? 'invited_at')
+  where id = p_id and source = 'taskalignly' and state = 'done' and not (progress ? 'invited_at')
     and actor_id = current_actor() and workspace_id = current_workspace();
   return found;
 end $$;
-revoke execute on function tuff_import_invite_once(uuid) from public;
-grant execute on function tuff_import_invite_once(uuid) to tracker_app;
+revoke execute on function taskalignly_import_invite_once(uuid) from public;
+grant execute on function taskalignly_import_invite_once(uuid) to tracker_app;
 
-create or replace function tuff_import_invited(p_id uuid, p_n integer) returns void
+create or replace function taskalignly_import_invited(p_id uuid, p_n integer) returns void
 language sql volatile security definer set search_path = public, pg_temp as $$
   update linear_import set progress = progress || jsonb_build_object('invited', greatest(0, p_n))
-  where id = p_id and source = 'tuff' and progress ? 'invited_at'
+  where id = p_id and source = 'taskalignly' and progress ? 'invited_at'
     and actor_id = current_actor() and workspace_id = current_workspace()
 $$;
-revoke execute on function tuff_import_invited(uuid, integer) from public;
-grant execute on function tuff_import_invited(uuid, integer) to tracker_app;
+revoke execute on function taskalignly_import_invited(uuid, integer) from public;
+grant execute on function taskalignly_import_invited(uuid, integer) to tracker_app;
 
 /*
  * Whether a number is taken in a project the asker's running import made,
@@ -372,22 +372,22 @@ grant execute on function tuff_import_invited(uuid, integer) to tracker_app;
  * what the asker may see: a draft of somebody else's holds its number too.
  * It says only yes or no, and only of the import's own projects.
  */
-create or replace function tuff_import_number_taken(p_import uuid, p_project uuid, p_number integer) returns boolean
+create or replace function taskalignly_import_number_taken(p_import uuid, p_project uuid, p_number integer) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1 from project p join linear_import i on i.id = p.import_id
     where p.id = p_project and p.import_id = p_import and p.workspace_id = current_workspace()
-      and i.actor_id = current_actor() and i.state = 'running' and i.source = 'tuff'
+      and i.actor_id = current_actor() and i.state = 'running' and i.source = 'taskalignly'
       and (exists (select 1 from post where project_id = p_project and number = p_number)
         or exists (select 1 from file where project_id = p_project and number = p_number)
         or exists (select 1 from event where project_id = p_project and number = p_number)))
 $$;
-revoke execute on function tuff_import_number_taken(uuid, uuid, integer) from public;
-grant execute on function tuff_import_number_taken(uuid, uuid, integer) to tracker_app;
+revoke execute on function taskalignly_import_number_taken(uuid, uuid, integer) from public;
+grant execute on function taskalignly_import_number_taken(uuid, uuid, integer) to tracker_app;
 
 /*
  * What a row of an archive became here, by its id there and the archive's
- * print — `tuff:<print>:<ref>`. In the workspace, as every table here; the
+ * print — `taskalignly:<print>:<ref>`. In the workspace, as every table here; the
  * object is one of the import's own kinds, and a lookup checks it is still
  * there.
  */

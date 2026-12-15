@@ -1,11 +1,11 @@
 {
-  "name": "tuff",
+  "name": "taskalignly",
   "interface": {
-    "displayName": "Tuff"
+    "displayName": "Taskalignly"
   },
   "plugins": [
     {
-      "name": "tuff",
+      "name": "taskalignly",
       "source": {
         "source": "local",
         "path": "./codex"

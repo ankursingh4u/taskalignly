@@ -6,7 +6,7 @@ const n = (k: number, a: string, b: string) => `${count(k)} ${one(k) ? a : b}`
 
 export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   line: 'Exportar espacio de trabajo',
-  hint: 'Descarga todo en un solo archivo .zip. Tuff puede importarlo aquí o en tu propio servidor.',
+  hint: 'Descarga todo en un solo archivo .zip. Taskalignly puede importarlo aquí o en tu propio servidor.',
   exportEllipsis: 'Exportar…',
   title: 'Exportar espacio de trabajo',
   what: (projects: number, people: number) =>
@@ -26,9 +26,9 @@ export const WORKSPACE_EXPORT: Words<typeof en.WORKSPACE_EXPORT> = {
   couldNotDownload: 'No se ha podido descargar el archivo. Vuelve a intentarlo.',
 }
 
-export const IMPORT_TUFF: Words<typeof en.IMPORT_TUFF> = {
-  title: 'Exportación de Tuff',
-  where: 'Elige el archivo .zip que creó Tuff al exportar el espacio de trabajo. No se importa nada hasta que pulses Importar.',
+export const IMPORT_TASKALIGNLY: Words<typeof en.IMPORT_TASKALIGNLY> = {
+  title: 'Exportación de Taskalignly',
+  where: 'Elige el archivo .zip que creó Taskalignly al exportar el espacio de trabajo. No se importa nada hasta que pulses Importar.',
   hint: 'Cada proyecto llega con sus tareas, documentos, archivos, eventos, anuncios y conversaciones, en las mismas direcciones y con los mismos números.',
   choose: 'Elegir archivo',
   uploading: 'Subiendo…',

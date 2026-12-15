@@ -213,7 +213,7 @@ export const PersonInWorkspace = z.object({
    */
   may_give_work: z.boolean().optional(),
   /**
-   * Whether Tuff can start this agent when it is given work — true for one
+   * Whether Taskalignly can start this agent when it is given work — true for one
    * reached by runner or webhook (a routine is a webhook), false for one
    * reached through MCP alone, which comes for its work when it next checks
    * its tasks. For agents only, in `/projects/:id/members`; the task's
@@ -709,7 +709,7 @@ export const MailSetup = z.object({
   user: z.string().nullable(),
   /** Whether a password (SMTP) or an API key (Resend) is set. */
   secret_set: z.boolean(),
-  /** Who letters are from: `tuff@example.com` or `Tuff <tuff@example.com>`. */
+  /** Who letters are from: `taskalignly@example.com` or `Taskalignly <taskalignly@example.com>`. */
   sender: z.string().nullable(),
 })
 /** `GET /auth/setup`, behind the setup link: what the first screen opens with. */
@@ -733,7 +733,7 @@ export const InstanceOwner = z.object({
   added_at: z.string(),
 })
 /**
- * A release of Tuff for your own server, as the daily check last heard of
+ * A release of Taskalignly for your own server, as the daily check last heard of
  * it.
  */
 export const ServerRelease = z.object({
@@ -912,7 +912,7 @@ export const MeActor = z.object({
   avatar_url: SignedLink.nullable().optional(),
 })
 /**
- * A workspace's own name and mark, worn in Tuff's place on what it shows to
+ * A workspace's own name and mark, worn in Taskalignly's place on what it shows to
  * people. The server works it out from the
  * plan at every read; null wherever it is not worn, which on your own
  * server is everywhere. `mark_tint` is never null here: a colour nobody
@@ -958,7 +958,7 @@ export const Me = z.object({
   /** The workspace's own domain this session was made on, when it was.
       Such a session sees this workspace only. */
   host: z.string().nullable().optional(),
-  /** On such a session, what the person's role allows at usetuff.com that
+  /** On such a session, what the person's role allows at taskalignly.com that
       the host refuses (`NEVER_ON_A_HOST`), so a client can point there
       instead of hiding it. Strings, as `can` is. */
   can_off_host: z.array(z.string()).optional(),
@@ -1475,7 +1475,7 @@ export const RunStep = z.object({
   detail: z.string().nullable().optional(),
   at: z.string(),
   /**
-   * For a tool: its own name (`Bash`, `Edit`, `mcp__tuff__comment`), what
+   * For a tool: its own name (`Bash`, `Edit`, `mcp__taskalignly__comment`), what
    * it did — `command`, `edit` (a file changed) or `read` — and the file's
    * path relative to the run's working folder. A string, so a kind of act
    * added later decodes. Each null when the runner
@@ -1744,7 +1744,7 @@ export const RunnerPresence = z.object({
    * the CLI — names and where they come from, never their configuration.
    */
   skills: z.record(z.string(), z.array(z.object({ name: z.string(), source: z.string() }))).optional(),
-  /** To whoever manages it: the MCP servers each CLI has, keyed by the CLI; `ours` for one that reaches this Tuff, which a run turns off. */
+  /** To whoever manages it: the MCP servers each CLI has, keyed by the CLI; `ours` for one that reaches this Taskalignly, which a run turns off. */
   mcp: z
     .record(z.string(), z.array(z.object({ name: z.string(), transport: z.string(), source: z.string(), ours: z.boolean() })))
     .optional(),
@@ -1789,7 +1789,7 @@ export const RunnerRun = z.object({
   handle: z.string().nullable(),
   title: z.string(),
   by_name: z.string(),
-  /** Where it opens, whole: `https://usetuff.com/acme/site/tasks/41`. */
+  /** Where it opens, whole: `https://taskalignly.com/acme/site/tasks/41`. */
   link: z.string(),
   path: z.string(),
   /** The last finished run's session on the same thing, to continue it. */
@@ -1974,9 +1974,9 @@ export const PullOnTask = z.object({
   merged_at: z.string().nullable().optional(),
   merged_by_name: z.string().nullable().optional(),
   merged_login: z.string().nullable().optional(),
-  /** Whether it is into the project's repository as linked now — a merge from Tuff needs it. */
+  /** Whether it is into the project's repository as linked now — a merge from Taskalignly needs it. */
   linked: z.boolean().optional(),
-  /** Whose branch it is — GitHub's `owner:branch` — and whether a fork's, which is never merged from Tuff. */
+  /** Whose branch it is — GitHub's `owner:branch` — and whether a fork's, which is never merged from Taskalignly. */
   head_label: z.string().nullable().optional(),
   from_fork: z.boolean().nullable().optional(),
   /**
@@ -3200,10 +3200,10 @@ export const ImportRun = WorkspaceImport.extend({
 export const ImportRuns = z.object({ imports: z.array(ImportRun) })
 
 /**
- * What another Tuff's archive would add, and whom it puts on which project
+ * What another Taskalignly's archive would add, and whom it puts on which project
  * with which rights — shown before the press.
  */
-export const TuffPreview = z.object({
+export const TaskalignlyPreview = z.object({
   /** The archive's workspace: its name and the address it had there. */
   from: z.string(),
   from_slug: z.string(),
@@ -3236,17 +3236,17 @@ export const TuffPreview = z.object({
   left_behind: z.record(z.string(), z.number().int()),
 })
 /**
- * One of the person's imports of a Tuff archive — `GET /api/import/tuff`.
+ * One of the person's imports of a Taskalignly archive — `GET /api/import/taskalignly`.
  * Its own door, so `ImportRun`'s sources and states stay what the apps decode.
  */
-export const TuffImport = z.object({
+export const TaskalignlyImport = z.object({
   id: Uuid,
   state: z.enum(['waiting', 'running', 'done', 'failed']),
   error: z.string().nullable(),
   created_at: z.string(),
   finished_at: z.string().nullable(),
   /** Null until the worker has read the archive through; then what the screen shows before the press. */
-  preview: TuffPreview.nullable(),
+  preview: TaskalignlyPreview.nullable(),
   /** Projects brought whole, of how many. */
   done: z.number().int(),
   of: z.number().int(),
@@ -3254,11 +3254,11 @@ export const TuffImport = z.object({
   /** People of the archive invited after it came, by the press that does that. */
   invited: z.number().int(),
 })
-export const TuffImports = z.object({ imports: z.array(TuffImport) })
+export const TaskalignlyImports = z.object({ imports: z.array(TaskalignlyImport) })
 /** An archive uploaded and checked, waiting for the worker's reading and then for its press. */
 export const ImportWaiting = z.object({ id: Uuid })
-/** Invitations sent to the archive's people who are not here — `POST /api/import/tuff/:id/invite`. */
-export const TuffInvited = z.object({
+/** Invitations sent to the archive's people who are not here — `POST /api/import/taskalignly/:id/invite`. */
+export const TaskalignlyInvited = z.object({
   /** Invited and mailed. */
   invited: z.number().int(),
   skipped: z.number().int(),
@@ -3352,7 +3352,7 @@ export const AgentRow = z.object({
   /** To whoever manages an agent reached by webhook: whether its webhook
       sends the receiver's own key as `Authorization` — never the key. */
   authorization_set: z.boolean().optional(),
-  /** To whoever manages it: `tuff`, signed JSON, or `claude_routine`, a
+  /** To whoever manages it: `taskalignly`, signed JSON, or `claude_routine`, a
       Claude Code routine's trigger. */
   webhook_shape: z.string().optional(),
   /** To whoever manages it: where its webhook is sent, so its page can
@@ -3362,7 +3362,7 @@ export const AgentRow = z.object({
       connected it was put out of the account. Its address is not said, and
       nothing is sent until its reach is set again, with a new secret. */
   webhook_stopped: z.boolean().optional(),
-  /** To whoever manages it: the connections Tuff's remote MCP connector
+  /** To whoever manages it: the connections Taskalignly's remote MCP connector
       signed in as it, still alive — which client, when, by whom. */
   connections: z
     .array(z.object({ id: Uuid, client: z.string(), created_at: z.string(), linked_by_name: z.string() }))
@@ -3978,7 +3978,7 @@ export const FeedbackPublic = z.object({
   turnstile_site_key: z.string().nullable(),
   moved_to: z.string().optional(),
   /** The workspace's name and mark at the foot in place of "Made with
-      Tuff", where its plan wears them and the page is `available`; null,
+      Taskalignly", where its plan wears them and the page is `available`; null,
       and nothing about the workspace, anywhere else. */
   brand: Brand.nullable().optional(),
 })

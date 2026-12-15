@@ -39,7 +39,7 @@ if (host && here === '/') history.replaceState(null, '', stored() ? `/${host.slu
    the landing is the site's, for somebody deciding whether to sign up, and
    whoever opened the app has decided. The bridge
    is there before any of the page's scripts run. */
-const inMacApp = 'tuffDesktop' in window
+const inMacApp = 'taskalignlyDesktop' in window
 /* And it lets the Mac's own sidebar material through its frame — the bar
    across the top and the column down the side — where the work stays
    solid: Said by the bridge
@@ -81,8 +81,8 @@ const confirming = /^\/verify\/([^/?#]+)/.exec(location.pathname)?.[1]
 const Setup = lazy(() => import('./ui/Setup.jsx').then((m) => ({ default: m.Setup })))
 const settingUp =
   here === '/setup' &&
-  (document.querySelector('meta[name="tuff-setup"]')?.getAttribute('content') === 'open' ||
-    (!document.querySelector('meta[name="tuff-providers"]') && new URLSearchParams(location.search).has('token')))
+  (document.querySelector('meta[name="taskalignly-setup"]')?.getAttribute('content') === 'open' ||
+    (!document.querySelector('meta[name="taskalignly-providers"]') && new URLSearchParams(location.search).has('token')))
 import './theme.css'
 
 /* An invitation is answered before the app: whoever follows one may have no
@@ -109,7 +109,7 @@ const app =
 /* A branded workspace's icon and name, as the tab last wore them, before
    the server has said again — `data/brand.ts`. */
 if (app) wearKept(stored()?.workspace_id)
-/* A screen's address in a browser that chose to open Tuff's links in the
+/* A screen's address in a browser that chose to open Taskalignly's links in the
    Mac app: handed to it before the app is drawn, so the app never shows
    behind the page that says so.
    Never on a workspace's own domain, never in the app. */

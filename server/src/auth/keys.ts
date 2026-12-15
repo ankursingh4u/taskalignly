@@ -32,7 +32,7 @@ export type Purpose =
   /* Not a signature: what a refresh's successor token is made from, so it
      can be made again for the same request asked twice. */
   | 'refresh-successor'
-  /* A provider's start sealed on a workspace's own domain for usetuff.com
+  /* A provider's start sealed on a workspace's own domain for taskalignly.com
      to open. */
   | 'host-handoff'
   /* A link to a workspace's whole archive, for its one person. */
@@ -45,9 +45,9 @@ export function keyFor(purpose: Purpose): Buffer {
   if (!k) {
     /* A label no earlier use of the secret signed, so nobody can have been
        handed this key as a signature: `totp-v1`, `github-v1`,
-       `tuff:preview-picture`, `digest.off.<id>`, `github:…`, `slack:…`,
+       `taskalignly:preview-picture`, `digest.off.<id>`, `github:…`, `slack:…`,
        `<key>.<expiry>`, and a JWT's `eyJ…`. */
-    k = createHmac('sha256', env.jwtSecret).update(`tuff.key.v1/${purpose}`).digest()
+    k = createHmac('sha256', env.jwtSecret).update(`taskalignly.key.v1/${purpose}`).digest()
     made.set(purpose, k)
   }
   return k

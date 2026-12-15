@@ -2,8 +2,8 @@
  * A merge or pull request on a GitLab or Gitea link is linked to the page
  * people open: the repository's own page, kept on the link when it is
  * made (`forge_link.web_url`), with the change's number after it. It was
- * the page the delivery named, kept only when it was on the address Tuff
- * asks — and on a server Tuff reaches inside its network (`http://gitea:3000`)
+ * the page the delivery named, kept only when it was on the address Taskalignly
+ * asks — and on a server Taskalignly reaches inside its network (`http://gitea:3000`)
  * while people open it at another (`https://git.example.com`), that was
  * never, and every change linked to the server's root.
  *

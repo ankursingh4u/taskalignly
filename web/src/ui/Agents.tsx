@@ -79,14 +79,14 @@ type Agent_ = {
   /** To whoever manages one reached by webhook: whether it sends the
       receiver's own key, never the key. */
   authorization_set?: boolean
-  /** `tuff` or `claude_routine`. */
+  /** `taskalignly` or `claude_routine`. */
   webhook_shape?: string
   /** To whoever manages it: where its webhook is sent — migration 268. */
   webhook_url?: string
   /** To whoever manages it: its webhook was turned off when the account
       that connected it changed hands; its reach set again starts it. */
   webhook_stopped?: boolean
-  /** To whoever manages it: what Tuff's connector signed in as it. */
+  /** To whoever manages it: what Taskalignly's connector signed in as it. */
   connections?: { id: string; client: string; created_at: string; linked_by_name: string }[]
   /** Stopped because whoever connected it was put out of the account; a
       new token starts it again. */
@@ -181,7 +181,7 @@ function Copyable({ label, text, testId }: { label: string; text: string; testId
 }
 
 /**
- * How their agent reaches Tuff from where it works:
+ * How their agent reaches Taskalignly from where it works:
  * the MCP server with its token, for the agent they run,
  * and what to tell it. Shown once with the token, and on the agent's page
  * after, with a placeholder where the token was.
@@ -1079,7 +1079,7 @@ export function AgentPage({
           </div>
         </div>
 
-        {/* What Tuff's connector signed in as it, for whoever may take it
+        {/* What Taskalignly's connector signed in as it, for whoever may take it
             away — its connector, and the owner: seen, and ended one by one. */}
         {agent.can_disconnect && (connections.length > 0 || endSaid) && (
           <div className="mt-5" data-agent-connections>
@@ -1862,7 +1862,7 @@ function NewToken({ agent, onClose, onChanged }: { agent: Agent; onClose: () => 
 /**
  * Allowed without asking. The standing
  * approvals the reader may take back (the server reads no others), each
- * with Take back; and in one line what Tuff holds: the runner refuses the
+ * with Take back; and in one line what Taskalignly holds: the runner refuses the
  * irreversible kinds until approved, and any other agent's own setup is
  * what obeys an approval. Opened on the last answer, so the rows are there
  * when the page is.

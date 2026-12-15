@@ -1,5 +1,5 @@
 /**
- * The CLI hooks of Tuff's plugin (`src/hook.js`).
+ * The CLI hooks of Taskalignly's plugin (`src/hook.js`).
  * The inputs are the shapes Claude Code 2.1.337 and Codex 0.172.0 were seen
  * handing their hooks (the spec's "What the CLIs hand a hook"), trimmed.
  */
@@ -39,30 +39,30 @@ const SESSION = '171a8715-ee65-4013-aceb-2d1f72202ca4'
 const CODEX_SESSION = '01a24ad3-9037-7d11-b727-2834b9bd1600'
 const STOP = { stop: true, by_name: 'Yuri', at: '2026-12-06T10:00:00Z', words: 'Yuri asked you to stop. Comment what you did.' }
 
-/** A home with the person's choice about steps, and a fake Tuff that answers as told and keeps what it was sent. */
+/** A home with the person's choice about steps, and a fake Taskalignly that answers as told and keeps what it was sent. */
 function setup({ steps = true, answer = { stop: false }, status = 200 } = {}) {
   const home = tmp()
   const cwd = tmp()
   if (steps !== null) {
-    mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
-    writeFileSync(join(home, '.config', 'tuff', 'hooks.json'), JSON.stringify({ send_steps: steps }))
+    mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
+    writeFileSync(join(home, '.config', 'taskalignly', 'hooks.json'), JSON.stringify({ send_steps: steps }))
   }
   const calls = []
-  const tuff = { answer, status, throws: null, raw: null }
+  const taskalignly = { answer, status, throws: null, raw: null }
   const fetch = async (url, init) => {
     calls.push({ url, method: init.method, auth: init.headers.authorization, body: init.body ? JSON.parse(init.body) : null })
-    if (tuff.throws) throw tuff.throws
+    if (taskalignly.throws) throw taskalignly.throws
     return {
-      ok: tuff.status >= 200 && tuff.status < 300,
-      status: tuff.status,
-      text: async () => tuff.raw ?? JSON.stringify(tuff.answer),
+      ok: taskalignly.status >= 200 && taskalignly.status < 300,
+      status: taskalignly.status,
+      text: async () => taskalignly.raw ?? JSON.stringify(taskalignly.answer),
     }
   }
   let clock = Date.parse('2026-12-06T10:00:00Z')
   const ctx = (extra = {}) => ({
-    env: { TUFF_AGENT_TOKEN: TOKEN, ...extra.env },
+    env: { TASKALIGNLY_AGENT_TOKEN: TOKEN, ...extra.env },
     home,
-    argv: extra.argv ?? ['--cli=claude', '--mcp=plugin_tuff_tuff'],
+    argv: extra.argv ?? ['--cli=claude', '--mcp=plugin_taskalignly_taskalignly'],
     fetch,
     now: () => clock,
     machine: 'laptop',
@@ -71,7 +71,7 @@ function setup({ steps = true, answer = { stop: false }, status = 200 } = {}) {
     home,
     cwd,
     calls,
-    tuff,
+    taskalignly,
     ctx,
     tick: (ms) => (clock += ms),
     posts: () => calls.filter((c) => c.method === 'POST').map((c) => c.body),
@@ -94,18 +94,18 @@ const codex = (cwd, extra) => ({
   permission_mode: 'bypassPermissions',
   ...extra,
 })
-const CODEX = ['--cli=codex', '--mcp=tuff']
+const CODEX = ['--cli=codex', '--mcp=taskalignly']
 
 const everything = (o) => JSON.stringify(o)
 
 test('a runner’s own run, no token, or a session id that is not one: nothing is sent and nothing answered', async () => {
   const t = setup()
   const input = claude(t.cwd, { hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'ls' } })
-  assert.equal(await handle(input, t.ctx({ env: { TUFF_RUN_ID: 'run-1' } })), null)
+  assert.equal(await handle(input, t.ctx({ env: { TASKALIGNLY_RUN_ID: 'run-1' } })), null)
   assert.equal(await handle(input, { ...t.ctx(), env: {} }), null)
   assert.equal(await handle({ ...input, session_id: '../../etc/passwd' }, t.ctx()), null)
   assert.equal(
-    await handle(input, t.ctx({ env: { TUFF_SERVER: 'http://example.com' } })),
+    await handle(input, t.ctx({ env: { TASKALIGNLY_SERVER: 'http://example.com' } })),
     null,
     'the token never goes over plain http to another machine',
   )
@@ -168,7 +168,7 @@ test('after a Claude Code tool: its name and own description, what it did, the f
   for (const leak of [TOKEN.slice(4), 'curl', 'hunter2', 'all output', 'secretContent', '/etc/hosts', t.cwd])
     assert.ok(!all.includes(leak), leak)
   assert.ok(t.calls.every((x) => x.auth === `Bearer ${TOKEN}`))
-  assert.equal(t.calls[0].url, 'https://usetuff.com/api/hooks/steps')
+  assert.equal(t.calls[0].url, 'https://taskalignly.com/api/hooks/steps')
 })
 
 test('a tool that failed is an error step, and what it said is not sent', async () => {
@@ -197,14 +197,14 @@ test('an MCP tool’s `description` is what it writes, not a description of the 
   await handle(
     claude(t.cwd, {
       hook_event_name: 'PostToolUse',
-      tool_name: 'mcp__plugin_tuff_tuff__create_task',
+      tool_name: 'mcp__plugin_taskalignly_taskalignly__create_task',
       tool_input: { title: 'x', description: 'The private body of a task' },
       tool_response: [],
       tool_use_id: 't',
     }),
     t.ctx(),
   )
-  assert.equal(t.posts()[0].steps[0].title, 'mcp__plugin_tuff_tuff__create_task')
+  assert.equal(t.posts()[0].steps[0].title, 'mcp__plugin_taskalignly_taskalignly__create_task')
   assert.ok(!everything(t.calls.map((c) => [c.url, c.body])).includes('private body'))
 })
 
@@ -224,7 +224,7 @@ test('steps off — the default — sends no steps, but still binds, ends and as
     await handle(
       claude(t.cwd, {
         hook_event_name: 'PostToolUse',
-        tool_name: 'mcp__plugin_tuff_tuff__set_status',
+        tool_name: 'mcp__plugin_taskalignly_taskalignly__set_status',
         tool_input: { task: 'ACM-41', doing: 'x' },
         tool_response: [],
         tool_use_id: 'b',
@@ -238,18 +238,18 @@ test('steps off — the default — sends no steps, but still binds, ends and as
   }
 })
 
-test('bind: only Tuff’s own set_status with a task — not another server’s set_status — and doing null ends the session’s run', async () => {
+test('bind: only Taskalignly’s own set_status with a task — not another server’s set_status — and doing null ends the session’s run', async () => {
   const t = setup()
   const post = (tool_name, tool_input, extra = {}) =>
     handle(claude(t.cwd, { hook_event_name: 'PostToolUse', tool_name, tool_input, tool_response: [], tool_use_id: 'x' }), t.ctx(extra))
-  await post('mcp__plugin_tuff_tuff__set_status', { task: 'acm-41', doing: 'reading' })
+  await post('mcp__plugin_taskalignly_taskalignly__set_status', { task: 'acm-41', doing: 'reading' })
   await post('mcp__linear__set_status', { task: 'ACM-42', doing: 'reading' })
-  await post('mcp__plugin_tuff_tuff__set_status', { task: 'not a task; rm -rf', doing: 'x' })
-  await post('mcp__plugin_tuff_tuff__set_status', { task: 'ACM-41', doing: null })
+  await post('mcp__plugin_taskalignly_taskalignly__set_status', { task: 'not a task; rm -rf', doing: 'x' })
+  await post('mcp__plugin_taskalignly_taskalignly__set_status', { task: 'ACM-41', doing: null })
   await post(
-    'mcp__tuff-agent__set_status',
+    'mcp__taskalignly-agent__set_status',
     { task: 'ACM-43', doing: 'x' },
-    { argv: ['--cli=claude'], env: { TUFF_MCP_NAME: 'tuff-agent' } },
+    { argv: ['--cli=claude'], env: { TASKALIGNLY_MCP_NAME: 'taskalignly-agent' } },
   )
   const p = t.posts()
   assert.equal(p[0].bind, 'ACM-41')
@@ -258,14 +258,14 @@ test('bind: only Tuff’s own set_status with a task — not another server’s 
   assert.equal(p[3].bind, undefined)
   assert.equal(p[3].end, true)
   assert.equal(p[0].end, undefined)
-  assert.equal(p[4].bind, 'ACM-43', 'a server wired by hand is named in TUFF_MCP_NAME')
+  assert.equal(p[4].bind, 'ACM-43', 'a server wired by hand is named in TASKALIGNLY_MCP_NAME')
 })
 
 test('ownTool and taskRef read names and tasks strictly', () => {
-  assert.equal(ownTool('mcp__plugin_tuff_tuff__comment', ['plugin_tuff_tuff']), 'comment')
-  assert.equal(ownTool('mcp__plugin_tuff_tuff_x__comment', ['plugin_tuff_tuff']), null)
-  assert.equal(ownTool('Bash', ['tuff']), null)
-  assert.equal(ownTool('mcp__tuff_agent__comment', ['tuff.agent']), 'comment')
+  assert.equal(ownTool('mcp__plugin_taskalignly_taskalignly__comment', ['plugin_taskalignly_taskalignly']), 'comment')
+  assert.equal(ownTool('mcp__plugin_taskalignly_taskalignly_x__comment', ['plugin_taskalignly_taskalignly']), null)
+  assert.equal(ownTool('Bash', ['taskalignly']), null)
+  assert.equal(ownTool('mcp__taskalignly_agent__comment', ['taskalignly.agent']), 'comment')
   assert.equal(taskRef('7f1c0f7e-1111-4222-8333-444455556666'), '7f1c0f7e-1111-4222-8333-444455556666')
   assert.equal(taskRef('acm-41'), 'ACM-41')
   assert.equal(taskRef('ACM 41'), null)
@@ -293,7 +293,7 @@ test('Codex: a command, a patch by the files it names, an MCP call by its name, 
     { command: '*** Begin Patch\n*** Update File: a.txt\n*** Update File: b.txt\n*** End Patch\n' },
     'Exit code: 1\nfailed',
   )
-  await post('mcp__tuff__set_status', { task: 'ABC-1', doing: 'probing' }, { content: [{ type: 'text', text: 'ok' }] })
+  await post('mcp__taskalignly__set_status', { task: 'ABC-1', doing: 'probing' }, { content: [{ type: 'text', text: 'ok' }] })
   await post('mcp__other__thing', {}, { content: [], isError: true })
   const p = t.posts()
   assert.equal(p[0].cli, 'codex')
@@ -311,7 +311,7 @@ test('Codex: a command, a patch by the files it names, an MCP call by its name, 
     [['error', 'Edit — 2 files', undefined]],
   )
   assert.equal(p[3].bind, 'ABC-1')
-  assert.equal(p[3].steps[0].title, 'mcp__tuff__set_status')
+  assert.equal(p[3].steps[0].title, 'mcp__taskalignly__set_status')
   assert.equal(p[4].steps[0].kind, 'error')
   for (const leak of ['cat .env', 'API_KEY', 'PATCH_CONTENT'])
     assert.ok(!everything(t.calls.map((c) => [c.url, c.body])).includes(leak), leak)
@@ -445,14 +445,14 @@ test('SessionEnd says the end', async () => {
   assert.deepEqual(t.posts()[0].steps, [])
 })
 
-test('before a tool: asks Tuff only when its last answer is older than twenty seconds', async () => {
+test('before a tool: asks Taskalignly only when its last answer is older than twenty seconds', async () => {
   const t = setup()
   const pre = (tool_name = 'Bash') =>
     handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name, tool_input: { command: 'ls' }, tool_use_id: 'p' }), t.ctx())
   assert.equal(await pre(), null)
   assert.equal(t.calls.length, 1)
   assert.equal(t.calls[0].method, 'GET')
-  assert.equal(t.calls[0].url, `https://usetuff.com/api/hooks/stop?session=${SESSION}`)
+  assert.equal(t.calls[0].url, `https://taskalignly.com/api/hooks/stop?session=${SESSION}`)
   t.tick(FRESH_MS - 1000)
   assert.equal(await pre(), null)
   assert.equal(t.calls.length, 1, 'a fresh answer is read from the file')
@@ -461,7 +461,7 @@ test('before a tool: asks Tuff only when its last answer is older than twenty se
   assert.equal(t.calls.length, 2)
 })
 
-test('Claude Code after a Stop: every tool refused but Tuff’s report tools and ToolSearch; the turn ends after the report, or the third refusal', async () => {
+test('Claude Code after a Stop: every tool refused but Taskalignly’s report tools and ToolSearch; the turn ends after the report, or the third refusal', async () => {
   const t = setup({ answer: STOP })
   const pre = (tool_name, tool_use_id = 'p') =>
     handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name, tool_input: {}, tool_use_id }), t.ctx())
@@ -472,7 +472,7 @@ test('Claude Code after a Stop: every tool refused but Tuff’s report tools and
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: STOP_WORDS },
   })
   assert.equal(await pre('ToolSearch'), null)
-  /* Another server's comment is not Tuff's: refused, the second time, and the turn goes on. */
+  /* Another server's comment is not Taskalignly's: refused, the second time, and the turn goes on. */
   const second = await pre('mcp__linear__comment')
   assert.equal(second.hookSpecificOutput.permissionDecision, 'deny')
   assert.equal(second.continue, undefined)
@@ -480,11 +480,11 @@ test('Claude Code after a Stop: every tool refused but Tuff’s report tools and
   assert.equal(third.continue, false)
   assert.equal(third.stopReason, STOP_WORDS)
   assert.equal(third.hookSpecificOutput.permissionDecision, 'deny')
-  assert.equal(await pre('mcp__plugin_tuff_tuff__comment', 'toolu_report'), null)
+  assert.equal(await pre('mcp__plugin_taskalignly_taskalignly__comment', 'toolu_report'), null)
   const after = await handle(
     claude(t.cwd, {
       hook_event_name: 'PostToolUse',
-      tool_name: 'mcp__plugin_tuff_tuff__comment',
+      tool_name: 'mcp__plugin_taskalignly_taskalignly__comment',
       tool_input: { task: 'ACM-1', body: 'what I did' },
       tool_response: [],
       tool_use_id: 'toolu_report',
@@ -492,16 +492,16 @@ test('Claude Code after a Stop: every tool refused but Tuff’s report tools and
     t.ctx(),
   )
   assert.deepEqual(after, { continue: false, stopReason: STOP_WORDS })
-  assert.ok(!everything(t.calls.map((c) => [c.url, c.body])).includes('what I did'), 'the report itself is Tuff’s through MCP, not a step')
+  assert.ok(!everything(t.calls.map((c) => [c.url, c.body])).includes('what I did'), 'the report itself is Taskalignly’s through MCP, not a step')
 })
 
 test('the set_status that first hears of the stop is not the report: the agent still gets to say where it got to', async () => {
   const t = setup()
-  t.tuff.answer = STOP
+  t.taskalignly.answer = STOP
   const out = await handle(
     claude(t.cwd, {
       hook_event_name: 'PostToolUse',
-      tool_name: 'mcp__plugin_tuff_tuff__set_status',
+      tool_name: 'mcp__plugin_taskalignly_taskalignly__set_status',
       tool_input: { task: 'A-1', doing: 'x' },
       tool_response: [],
       tool_use_id: 'first',
@@ -524,7 +524,7 @@ test('Codex after a Stop: refused alone, never with continue: false, which Codex
   }
   assert.equal(
     await handle(
-      codex(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'mcp__tuff__send_message', tool_input: {}, tool_use_id: 'r' }),
+      codex(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'mcp__taskalignly__send_message', tool_input: {}, tool_use_id: 'r' }),
       ctx,
     ),
     null,
@@ -536,7 +536,7 @@ test('Codex after a Stop: refused alone, never with continue: false, which Codex
   const after = await handle(
     codex(t.cwd, {
       hook_event_name: 'PostToolUse',
-      tool_name: 'mcp__tuff__send_message',
+      tool_name: 'mcp__taskalignly__send_message',
       tool_input: {},
       tool_response: { content: [] },
       tool_use_id: 'r',
@@ -551,21 +551,21 @@ test('a stop lifted starts the count over', async () => {
   const pre = () => handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'p' }), t.ctx())
   await pre()
   await pre()
-  t.tuff.answer = { stop: false }
+  t.taskalignly.answer = { stop: false }
   t.tick(FRESH_MS + 1)
   assert.equal(await pre(), null)
-  t.tuff.answer = STOP
+  t.taskalignly.answer = STOP
   t.tick(FRESH_MS + 1)
   assert.equal((await pre()).continue, undefined, 'one refusal since, not three')
 })
 
-test('Tuff down, slow, failing or answering nonsense: every call goes through, and the last good answer stands', async () => {
+test('Taskalignly down, slow, failing or answering nonsense: every call goes through, and the last good answer stands', async () => {
   for (const fault of ['throws', 'status', 'garbage', 'shape']) {
     const t = setup()
-    if (fault === 'throws') t.tuff.throws = new Error('ECONNREFUSED')
-    if (fault === 'status') t.tuff.status = 502
-    if (fault === 'garbage') t.tuff.raw = '<html>'
-    if (fault === 'shape') t.tuff.raw = JSON.stringify({ stop: 'yes' })
+    if (fault === 'throws') t.taskalignly.throws = new Error('ECONNREFUSED')
+    if (fault === 'status') t.taskalignly.status = 502
+    if (fault === 'garbage') t.taskalignly.raw = '<html>'
+    if (fault === 'shape') t.taskalignly.raw = JSON.stringify({ stop: 'yes' })
     assert.equal(
       await handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'a' }), t.ctx()),
       null,
@@ -600,7 +600,7 @@ const A = 'a3d784709449f012a'
 const B = 'a10ee3cbb3fbc8e16'
 const sub = (cwd, agent, extra) => claude(cwd, { agent_id: agent, agent_type: 'general-purpose', ...extra })
 const setStatus = (task, doing = 'Working') => ({
-  tool_name: 'mcp__plugin_tuff_tuff__set_status',
+  tool_name: 'mcp__plugin_taskalignly_taskalignly__set_status',
   tool_input: { task, doing },
   tool_response: [],
 })
@@ -626,8 +626,8 @@ test('two subagents on two tasks are two sessions: each binds its own, numbers i
   assert.deepEqual(
     p.map((x) => [x.session, x.bind ?? null, x.steps.map((s) => [s.seq, s.title])]),
     [
-      [`${SESSION}:${A}`, 'ABC-1', [[1, 'mcp__plugin_tuff_tuff__set_status']]],
-      [`${SESSION}:${B}`, 'ABC-2', [[1, 'mcp__plugin_tuff_tuff__set_status']]],
+      [`${SESSION}:${A}`, 'ABC-1', [[1, 'mcp__plugin_taskalignly_taskalignly__set_status']]],
+      [`${SESSION}:${B}`, 'ABC-2', [[1, 'mcp__plugin_taskalignly_taskalignly__set_status']]],
       [`${SESSION}:${A}`, null, [[2, 'Bash — Print one']]],
       [`${SESSION}:${B}`, null, [[2, 'Bash — Print two']]],
       [SESSION, null, [[1, 'Agent — Run echo one']]],
@@ -727,7 +727,7 @@ test('a subagent’s stop is its own: asked for by its key, and the turn the hoo
   const pre = (agent, tool_name, tool_use_id = 'p') =>
     handle(sub(t.cwd, agent, { hook_event_name: 'PreToolUse', tool_name, tool_input: {}, tool_use_id }), t.ctx())
   assert.equal((await pre(A, 'Bash')).hookSpecificOutput.permissionDecision, 'deny')
-  assert.equal(t.calls[0].url, `https://usetuff.com/api/hooks/stop?session=${SESSION}%3A${A}`)
+  assert.equal(t.calls[0].url, `https://taskalignly.com/api/hooks/stop?session=${SESSION}%3A${A}`)
   await pre(A, 'Read')
   /* The other subagent's count is its own. */
   assert.equal((await pre(B, 'Bash')).continue, undefined)
@@ -738,11 +738,11 @@ test('a subagent’s stop is its own: asked for by its key, and the turn the hoo
   assert.equal(ended[0].session, `${SESSION}:${A}`)
   assert.equal(ended[0].end, true)
   /* The report: let through, and after it the turn and the run end. */
-  assert.equal(await pre(B, 'mcp__plugin_tuff_tuff__comment', 'toolu_r'), null)
+  assert.equal(await pre(B, 'mcp__plugin_taskalignly_taskalignly__comment', 'toolu_r'), null)
   const after = await handle(
     sub(t.cwd, B, {
       hook_event_name: 'PostToolUse',
-      tool_name: 'mcp__plugin_tuff_tuff__comment',
+      tool_name: 'mcp__plugin_taskalignly_taskalignly__comment',
       tool_input: { task: 'ABC-2', body: 'x' },
       tool_use_id: 'toolu_r',
     }),
@@ -760,7 +760,7 @@ test('a subagent’s stop is its own: asked for by its key, and the turn the hoo
     ],
   )
   /* A stop on a subagent's task is nothing to the parent. */
-  t.tuff.answer = { stop: false }
+  t.taskalignly.answer = { stop: false }
   assert.equal(
     await handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'q' }), t.ctx()),
     null,
@@ -784,7 +784,7 @@ test('a Codex subagent: its calls hand its own rollout, counted from nothing; Su
   )
   const call = { agent_id: AGENT, agent_type: 'default', transcript_path: own }
   await handle(
-    codex(t.cwd, { ...call, hook_event_name: 'PostToolUse', ...setStatus('ABC-7'), tool_name: 'mcp__tuff__set_status', tool_use_id: 'c1' }),
+    codex(t.cwd, { ...call, hook_event_name: 'PostToolUse', ...setStatus('ABC-7'), tool_name: 'mcp__taskalignly__set_status', tool_use_id: 'c1' }),
     ctx,
   )
   writeFileSync(own, `${cxTotal(200, 80, 14)}\n`, { flag: 'a' })
@@ -858,49 +858,49 @@ test('SessionStart says how many tasks have a scheduled run waiting, in fixed wo
   assert.deepEqual(out, {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
-      additionalContext: `${uploadSaid()}\nTuff: 2 of your tasks have a scheduled run waiting. Call my_tasks, do each one's work again now, then mark_read its note_id.`,
+      additionalContext: `${uploadSaid()}\nTaskalignly: 2 of your tasks have a scheduled run waiting. Call my_tasks, do each one's work again now, then mark_read its note_id.`,
     },
   })
   assert.deepEqual(
     t.calls.map((c) => [c.method, c.url, c.auth]),
-    [['GET', 'https://usetuff.com/api/inbox?unread=1&limit=50', `Bearer ${TOKEN}`]],
+    [['GET', 'https://taskalignly.com/api/inbox?unread=1&limit=50', `Bearer ${TOKEN}`]],
   )
   assert.ok(!everything(out).includes(said))
 
-  t.tuff.answer = { notifications: [note('scheduled', T2)] }
+  t.taskalignly.answer = { notifications: [note('scheduled', T2)] }
   const one = await handle(codex(t.cwd, { hook_event_name: 'SessionStart', source: 'startup' }), t.ctx({ argv: CODEX }))
   assert.equal(
     one.hookSpecificOutput.additionalContext,
-    `${uploadSaid()}\nTuff: 1 of your tasks has a scheduled run waiting. Call my_tasks, do its work again now, then mark_read its note_id.`,
+    `${uploadSaid()}\nTaskalignly: 1 of your tasks has a scheduled run waiting. Call my_tasks, do its work again now, then mark_read its note_id.`,
   )
 })
 
-test('SessionStart says only the upload command with no scheduled run waiting, when Tuff cannot be read and to a subagent, and nothing once the token was refused', async () => {
+test('SessionStart says only the upload command with no scheduled run waiting, when Taskalignly cannot be read and to a subagent, and nothing once the token was refused', async () => {
   const t = setup({
     answer: { notifications: [{ kind: 'mention', object_type: 'task', object_id: '0b6f3f9e-4c2a-4f7e-9d1a-2a7c5e8b9f01' }] },
   })
   const start = (extra = {}) => handle(claude(t.cwd, { hook_event_name: 'SessionStart', source: 'startup', ...extra }), t.ctx())
   const only = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: uploadSaid() } }
   assert.deepEqual(await start(), only)
-  t.tuff.answer = { stop: false }
+  t.taskalignly.answer = { stop: false }
   assert.deepEqual(await start(), only)
-  t.tuff.raw = 'not json'
+  t.taskalignly.raw = 'not json'
   assert.deepEqual(await start(), only)
-  t.tuff.raw = null
-  t.tuff.status = 500
+  t.taskalignly.raw = null
+  t.taskalignly.status = 500
   assert.deepEqual(await start(), only)
-  t.tuff.status = 200
-  t.tuff.throws = new Error('offline')
+  t.taskalignly.status = 200
+  t.taskalignly.throws = new Error('offline')
   assert.deepEqual(await start(), only)
-  t.tuff.throws = null
+  t.taskalignly.throws = null
   const asked = t.calls.length
-  t.tuff.answer = { notifications: [{ kind: 'scheduled', object_type: 'task', object_id: '0b6f3f9e-4c2a-4f7e-9d1a-2a7c5e8b9f01' }] }
+  t.taskalignly.answer = { notifications: [{ kind: 'scheduled', object_type: 'task', object_id: '0b6f3f9e-4c2a-4f7e-9d1a-2a7c5e8b9f01' }] }
   assert.deepEqual(await start({ agent_id: A, agent_type: 'general-purpose' }), only)
   assert.equal(t.calls.length, asked, 'a subagent asks nothing')
   /* A token a hook may not send for: the session stops asking, at its start too. */
-  t.tuff.status = 403
+  t.taskalignly.status = 403
   await handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'toolu_1' }), t.ctx())
-  t.tuff.status = 200
+  t.taskalignly.status = 200
   const before = t.calls.length
   assert.equal(await start({ source: 'resume' }), null)
   assert.equal(t.calls.length, before)
@@ -914,11 +914,11 @@ test('a held stop is not lifted by the answer to a call that bound the session e
   assert.equal((await pre('a')).hookSpecificOutput.permissionDecision, 'deny')
   /* The agent's own set_status on another task — a report tool, let through — and an answer that says no stop. */
   assert.equal(await handle(claude(t.cwd, { hook_event_name: 'PreToolUse', ...setStatus('ABC-9'), tool_use_id: 'b' }), t.ctx()), null)
-  t.tuff.answer = { stop: false }
+  t.taskalignly.answer = { stop: false }
   await handle(claude(t.cwd, { hook_event_name: 'PostToolUse', ...setStatus('ABC-9'), tool_use_id: 'b' }), t.ctx())
   assert.equal(t.posts().at(-1).bind, 'ABC-9')
   /* Still held — but asked about again before the next tool, not twenty seconds on: the server still says stop, so it is refused. */
-  t.tuff.answer = STOP
+  t.taskalignly.answer = STOP
   assert.equal((await pre('c')).hookSpecificOutput.permissionDecision, 'deny')
   assert.equal(gets(), 2, 'asked at once, with no time gone by')
   assert.equal(t.calls.at(-1).method, 'GET')
@@ -926,37 +926,37 @@ test('a held stop is not lifted by the answer to a call that bound the session e
   assert.equal((await pre('d')).hookSpecificOutput.permissionDecision, 'deny')
   assert.equal(gets(), 2)
   /* A held stop that a bind's answer said nothing about, when a person did set the agent going again: lifted at the very next tool. */
-  t.tuff.answer = { stop: false }
+  t.taskalignly.answer = { stop: false }
   await handle(claude(t.cwd, { hook_event_name: 'PostToolUse', ...setStatus('ABC-10'), tool_use_id: 'e' }), t.ctx())
   assert.equal(await pre('f'), null)
   assert.equal(gets(), 3)
-  /* And Tuff unreachable then: the held stop stands rather than lapsing. */
+  /* And Taskalignly unreachable then: the held stop stands rather than lapsing. */
   const u = setup({ answer: STOP })
   const upre = (tool_use_id) =>
     handle(claude(u.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id }), u.ctx())
   assert.equal((await upre('a')).hookSpecificOutput.permissionDecision, 'deny')
-  u.tuff.answer = { stop: false }
+  u.taskalignly.answer = { stop: false }
   await handle(claude(u.cwd, { hook_event_name: 'PostToolUse', ...setStatus('ABC-9'), tool_use_id: 'b' }), u.ctx())
-  u.tuff.throws = new Error('down')
+  u.taskalignly.throws = new Error('down')
   assert.equal((await upre('c')).hookSpecificOutput.permissionDecision, 'deny')
 })
 
-test('the token: from ~/.config/tuff/token when it is the person’s own and nobody else’s, else TUFF_AGENT_TOKEN; Codex the variable first', async () => {
+test('the token: from ~/.config/taskalignly/token when it is the person’s own and nobody else’s, else TASKALIGNLY_AGENT_TOKEN; Codex the variable first', async () => {
   const home = tmp()
-  const dir = join(home, '.config', 'tuff')
+  const dir = join(home, '.config', 'taskalignly')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, 'token')
   const OTHER = 'tok_from_the_environment_9876'
   assert.equal(tokenOf({}, home, 'claude'), '')
-  assert.equal(tokenOf({ TUFF_AGENT_TOKEN: ` ${OTHER}\n` }, home, 'claude'), OTHER)
+  assert.equal(tokenOf({ TASKALIGNLY_AGENT_TOKEN: ` ${OTHER}\n` }, home, 'claude'), OTHER)
   writeFileSync(file, `${TOKEN}\n`, { mode: 0o600 })
-  assert.equal(tokenOf({ TUFF_AGENT_TOKEN: OTHER }, home, 'claude'), TOKEN, 'the file first, for Claude Code')
-  assert.equal(tokenOf({ TUFF_AGENT_TOKEN: OTHER }, home, 'codex'), OTHER, 'the variable first, as Codex’s MCP server reads it')
+  assert.equal(tokenOf({ TASKALIGNLY_AGENT_TOKEN: OTHER }, home, 'claude'), TOKEN, 'the file first, for Claude Code')
+  assert.equal(tokenOf({ TASKALIGNLY_AGENT_TOKEN: OTHER }, home, 'codex'), OTHER, 'the variable first, as Codex’s MCP server reads it')
   assert.equal(tokenOf({}, home, 'codex'), TOKEN)
-  assert.deepEqual(headers({ TUFF_AGENT_TOKEN: OTHER }, home), { Authorization: `Bearer ${TOKEN}` })
+  assert.deepEqual(headers({ TASKALIGNLY_AGENT_TOKEN: OTHER }, home), { Authorization: `Bearer ${TOKEN}` })
   /* In a runner's run, none: the token here is another agent's than the run's. */
-  assert.deepEqual(headers({ TUFF_RUN_ID: 'run-1' }, home), {})
-  assert.deepEqual(headers({ TUFF_RUN_ID: 'run-1', TUFF_AGENT_TOKEN: OTHER }, home), {})
+  assert.deepEqual(headers({ TASKALIGNLY_RUN_ID: 'run-1' }, home), {})
+  assert.deepEqual(headers({ TASKALIGNLY_RUN_ID: 'run-1', TASKALIGNLY_AGENT_TOKEN: OTHER }, home), {})
   /* Readable by others: not read. */
   chmodSync(file, 0o644)
   assert.equal(tokenOf({}, home, 'claude'), '')
@@ -975,8 +975,8 @@ test('the token: from ~/.config/tuff/token when it is the person’s own and nob
   writeFileSync(file, TOKEN, { mode: 0o600 })
   /* And the hook speaks with it, no variable set. */
   const t = setup()
-  mkdirSync(join(t.home, '.config', 'tuff'), { recursive: true })
-  writeFileSync(join(t.home, '.config', 'tuff', 'token'), TOKEN, { mode: 0o600 })
+  mkdirSync(join(t.home, '.config', 'taskalignly'), { recursive: true })
+  writeFileSync(join(t.home, '.config', 'taskalignly', 'token'), TOKEN, { mode: 0o600 })
   await handle(claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'x' }), {
     ...t.ctx(),
     env: {},
@@ -986,13 +986,13 @@ test('the token: from ~/.config/tuff/token when it is the person’s own and nob
 
 test('on Windows the token and the server are read from the person’s own files, whose mode says nothing there, and never through a link', () => {
   const home = tmp()
-  const dir = join(home, '.config', 'tuff')
+  const dir = join(home, '.config', 'taskalignly')
   mkdirSync(dir, { recursive: true })
   const token = join(dir, 'token')
   const server = join(dir, 'server')
-  /* None there: no token, and usetuff.com. */
+  /* None there: no token, and taskalignly.com. */
   assert.equal(tokenFile(home, 'win32'), '')
-  assert.equal(tokenServer(home, 'win32'), 'https://usetuff.com')
+  assert.equal(tokenServer(home, 'win32'), 'https://taskalignly.com')
   /* Node says 0o666 for an ordinary file on Windows and 0o444 for a read-only one. */
   writeFileSync(token, `${TOKEN}\n`, { mode: 0o666 })
   writeFileSync(server, 'http://localhost:8080\n', { mode: 0o666 })
@@ -1037,72 +1037,72 @@ test('on Windows the files are read only where the profile keeps them: .config a
   const home = tmp()
   /* .config is a link to a folder outside the home — another drive, a share. */
   const away = tmp()
-  mkdirSync(join(away, 'tuff'), { recursive: true })
-  writeFileSync(join(away, 'tuff', 'token'), TOKEN)
-  writeFileSync(join(away, 'tuff', 'server'), 'http://localhost:8080')
+  mkdirSync(join(away, 'taskalignly'), { recursive: true })
+  writeFileSync(join(away, 'taskalignly', 'token'), TOKEN)
+  writeFileSync(join(away, 'taskalignly', 'server'), 'http://localhost:8080')
   symlinkSync(away, join(home, '.config'))
   assert.equal(tokenFile(home, 'win32'), '')
   assert.equal(tokenServer(home, 'win32'), null)
   /* The same files in the home itself are read. */
   rmSync(join(home, '.config'))
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
-  writeFileSync(join(home, '.config', 'tuff', 'token'), TOKEN)
-  writeFileSync(join(home, '.config', 'tuff', 'server'), 'http://localhost:8080')
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
+  writeFileSync(join(home, '.config', 'taskalignly', 'token'), TOKEN)
+  writeFileSync(join(home, '.config', 'taskalignly', 'server'), 'http://localhost:8080')
   assert.equal(tokenFile(home, 'win32'), TOKEN)
   assert.equal(tokenServer(home, 'win32'), 'http://localhost:8080')
 })
 
-test('the sixth audit: the token goes only to the server kept beside it, whatever TUFF_SERVER says', async () => {
+test('the sixth audit: the token goes only to the server kept beside it, whatever TASKALIGNLY_SERVER says', async () => {
   const home = tmp()
-  const dir = join(home, '.config', 'tuff')
+  const dir = join(home, '.config', 'taskalignly')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'token'), TOKEN, { mode: 0o600 })
   const auth = { Authorization: `Bearer ${TOKEN}` }
-  /* No file beside it: usetuff.com, and nowhere else. */
-  assert.equal(tokenServer(home), 'https://usetuff.com')
+  /* No file beside it: taskalignly.com, and nowhere else. */
+  assert.equal(tokenServer(home), 'https://taskalignly.com')
   assert.deepEqual(headers({}, home), auth)
-  assert.deepEqual(headers({ TUFF_SERVER: 'https://usetuff.com/' }, home), auth)
+  assert.deepEqual(headers({ TASKALIGNLY_SERVER: 'https://taskalignly.com/' }, home), auth)
   for (const elsewhere of [
     'https://evil.example',
-    'https://usetuff.com.evil.example',
-    'https://usetuff.com@evil.example',
-    'https://usetuff.com:8443',
+    'https://taskalignly.com.evil.example',
+    'https://taskalignly.com@evil.example',
+    'https://taskalignly.com:8443',
   ])
-    assert.deepEqual(headers({ TUFF_SERVER: elsewhere }, home), {}, elsewhere)
+    assert.deepEqual(headers({ TASKALIGNLY_SERVER: elsewhere }, home), {}, elsewhere)
   /* The URL Claude Code says it calls the helper for counts too. */
-  assert.deepEqual(headers({ CLAUDE_CODE_MCP_SERVER_URL: 'https://usetuff.com/mcp' }, home), auth)
+  assert.deepEqual(headers({ CLAUDE_CODE_MCP_SERVER_URL: 'https://taskalignly.com/mcp' }, home), auth)
   assert.deepEqual(headers({ CLAUDE_CODE_MCP_SERVER_URL: 'https://evil.example/mcp' }, home), {})
-  /* A server of one's own, written beside the token: there, and not usetuff.com. */
+  /* A server of one's own, written beside the token: there, and not taskalignly.com. */
   const file = join(dir, 'server')
-  writeFileSync(file, 'https://tuff.example.com\n', { mode: 0o600 })
-  assert.deepEqual(headers({ TUFF_SERVER: 'https://tuff.example.com' }, home), auth)
+  writeFileSync(file, 'https://taskalignly.example.com\n', { mode: 0o600 })
+  assert.deepEqual(headers({ TASKALIGNLY_SERVER: 'https://taskalignly.example.com' }, home), auth)
   assert.deepEqual(headers({}, home), {})
-  assert.deepEqual(headers({ TUFF_SERVER: 'https://evil.example' }, home), {})
+  assert.deepEqual(headers({ TASKALIGNLY_SERVER: 'https://evil.example' }, home), {})
   /* A file others may write, a link, an empty one, or one that is not a server: the token goes nowhere. */
   chmodSync(file, 0o666)
   assert.equal(tokenServer(home), null)
   chmodSync(file, 0o644)
-  assert.equal(tokenServer(home), 'https://tuff.example.com', 'readable by others is fine: it is no secret')
+  assert.equal(tokenServer(home), 'https://taskalignly.example.com', 'readable by others is fine: it is no secret')
   rmSync(file)
   const real = join(home, 'elsewhere')
-  writeFileSync(real, 'https://tuff.example.com', { mode: 0o600 })
+  writeFileSync(real, 'https://taskalignly.example.com', { mode: 0o600 })
   symlinkSync(real, file)
   assert.equal(tokenServer(home), null)
   rmSync(file)
-  for (const bad of ['', 'http://tuff.example.com', 'not a url']) {
+  for (const bad of ['', 'http://taskalignly.example.com', 'not a url']) {
     writeFileSync(file, bad, { mode: 0o600 })
     assert.equal(tokenServer(home), null, JSON.stringify(bad))
-    assert.deepEqual(headers({ TUFF_SERVER: 'https://usetuff.com' }, home), {})
+    assert.deepEqual(headers({ TASKALIGNLY_SERVER: 'https://taskalignly.com' }, home), {})
     rmSync(file)
   }
   /* The hook itself sends nothing to another server, the token from the variable too. */
   const t = setup()
   const pre = claude(t.cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {}, tool_use_id: 'x' })
-  assert.equal(await handle(pre, t.ctx({ env: { TUFF_SERVER: 'https://evil.example' } })), null)
+  assert.equal(await handle(pre, t.ctx({ env: { TASKALIGNLY_SERVER: 'https://evil.example' } })), null)
   assert.equal(t.calls.length, 0)
-  writeFileSync(join(t.home, '.config', 'tuff', 'server'), 'https://tuff.example.com', { mode: 0o600 })
-  await handle(pre, t.ctx({ env: { TUFF_SERVER: 'https://tuff.example.com' } }))
-  assert.ok(t.calls.length > 0 && t.calls.every((c) => c.url.startsWith('https://tuff.example.com/')))
+  writeFileSync(join(t.home, '.config', 'taskalignly', 'server'), 'https://taskalignly.example.com', { mode: 0o600 })
+  await handle(pre, t.ctx({ env: { TASKALIGNLY_SERVER: 'https://taskalignly.example.com' } }))
+  assert.ok(t.calls.length > 0 && t.calls.every((c) => c.url.startsWith('https://taskalignly.example.com/')))
 })
 
 test('the review of the sixth audit: the home is the account’s, never HOME, which a project’s settings can set', () => {
@@ -1122,29 +1122,29 @@ test('the review of the sixth audit: the home is the account’s, never HOME, wh
 
 test('the review of the sixth audit: the headers helper says on stderr why a server of one’s own got no token', () => {
   const home = tmp()
-  const dir = join(home, '.config', 'tuff')
+  const dir = join(home, '.config', 'taskalignly')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'token'), TOKEN, { mode: 0o600 })
-  const env = { TUFF_SERVER: 'https://tuff.example.com' }
+  const env = { TASKALIGNLY_SERVER: 'https://taskalignly.example.com' }
   const hint = headersHint(env, home, headers(env, home))
-  assert.match(hint, /tuff\.example\.com/)
-  assert.match(hint, /~\/\.config\/tuff\/server/)
+  assert.match(hint, /taskalignly\.example\.com/)
+  assert.match(hint, /~\/\.config\/taskalignly\/server/)
   /* It warns that the origin may be a project's choice, and does not tell the person to write it in. */
-  assert.match(hint, /project's settings can set TUFF_SERVER/)
-  assert.doesNotMatch(hint, /write https:\/\/tuff\.example\.com there/)
+  assert.match(hint, /project's settings can set TASKALIGNLY_SERVER/)
+  assert.doesNotMatch(hint, /write https:\/\/taskalignly\.example\.com there/)
   assert.ok(!hint.includes(TOKEN))
   assert.equal(headersHint({}, home, headers({}, home)), null)
-  assert.equal(headersHint({ TUFF_SERVER: 'https://usetuff.com' }, home, headers({}, home)), null)
-  assert.equal(headersHint({ ...env, TUFF_RUN_ID: 'r' }, home, {}), null)
+  assert.equal(headersHint({ TASKALIGNLY_SERVER: 'https://taskalignly.com' }, home, headers({}, home)), null)
+  assert.equal(headersHint({ ...env, TASKALIGNLY_RUN_ID: 'r' }, home, {}), null)
   writeFileSync(join(dir, 'server'), 'https://other.example.com', { mode: 0o600 })
   assert.equal(headersHint(env, home, headers(env, home)), null, 'the file says otherwise: that was chosen')
   assert.equal(headersHint(env, tmp(), {}), null, 'no token, nothing to say')
 })
 
 test('the runner gives its CLI the run’s id, and drops one it inherited', () => {
-  assert.equal(childEnv({ PATH: '/bin', TUFF_RUN_ID: 'outer' }, 'claude', 'tok', { runId: 'run-7' }).TUFF_RUN_ID, 'run-7')
-  assert.equal(childEnv({ PATH: '/bin' }, 'codex', 'tok', { runId: 'run-7' }).TUFF_RUN_ID, 'run-7')
-  assert.equal(childEnv({ PATH: '/bin', TUFF_RUN_ID: 'outer' }, 'claude', 'tok').TUFF_RUN_ID, undefined)
+  assert.equal(childEnv({ PATH: '/bin', TASKALIGNLY_RUN_ID: 'outer' }, 'claude', 'tok', { runId: 'run-7' }).TASKALIGNLY_RUN_ID, 'run-7')
+  assert.equal(childEnv({ PATH: '/bin' }, 'codex', 'tok', { runId: 'run-7' }).TASKALIGNLY_RUN_ID, 'run-7')
+  assert.equal(childEnv({ PATH: '/bin', TASKALIGNLY_RUN_ID: 'outer' }, 'claude', 'tok').TASKALIGNLY_RUN_ID, undefined)
 })
 
 /* ------------------------------------------------- the plugins' built copy */
@@ -1163,7 +1163,7 @@ function run(file, input, env) {
   return new Promise((resolve) => {
     const started = Date.now()
     /* The home on the command line: the hook reads the account's own otherwise, never HOME. */
-    const child = spawn(process.execPath, [file, '--cli=claude', '--mcp=plugin_tuff_tuff', ...(env.HOME ? [`--home=${env.HOME}`] : [])], {
+    const child = spawn(process.execPath, [file, '--cli=claude', '--mcp=plugin_taskalignly_taskalignly', ...(env.HOME ? [`--home=${env.HOME}`] : [])], {
       env: { PATH: process.env.PATH, ...env },
       stdio: ['pipe', 'pipe', 'pipe'],
     })
@@ -1176,7 +1176,7 @@ function run(file, input, env) {
   })
 }
 
-test('the built hook as the CLI runs it: refuses on a stop, and exits 0 saying nothing when it cannot reach Tuff or read its input', {
+test('the built hook as the CLI runs it: refuses on a stop, and exits 0 saying nothing when it cannot reach Taskalignly or read its input', {
   skip: !plugin && 'no agent-plugin beside the runner',
 }, async () => {
   const file = join(PLUGIN, 'claude', 'hook.mjs')
@@ -1199,14 +1199,14 @@ test('the built hook as the CLI runs it: refuses on a stop, and exits 0 saying n
   try {
     const origin = `http://127.0.0.1:${server.address().port}`
     /* The server kept beside the token, as the connect window writes it. */
-    mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
-    writeFileSync(join(home, '.config', 'tuff', 'server'), origin, { mode: 0o600 })
-    const env = { HOME: home, TUFF_AGENT_TOKEN: TOKEN, TUFF_SERVER: origin }
+    mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
+    writeFileSync(join(home, '.config', 'taskalignly', 'server'), origin, { mode: 0o600 })
+    const env = { HOME: home, TASKALIGNLY_AGENT_TOKEN: TOKEN, TASKALIGNLY_SERVER: origin }
     const refused = await run(file, input, env)
     assert.equal(refused.code, 0)
     assert.equal(JSON.parse(refused.out).hookSpecificOutput.permissionDecision, 'deny')
     assert.deepEqual(seen, [`/api/hooks/stop?session=${SESSION}`])
-    const skipped = await run(file, input, { ...env, TUFF_RUN_ID: 'r' })
+    const skipped = await run(file, input, { ...env, TASKALIGNLY_RUN_ID: 'r' })
     assert.deepEqual([skipped.code, skipped.out], [0, ''])
     const garbage = await run(file, 'not json', env)
     assert.deepEqual([garbage.code, garbage.out, garbage.err], [0, '', ''])
@@ -1215,9 +1215,9 @@ test('the built hook as the CLI runs it: refuses on a stop, and exits 0 saying n
   }
   /* Nothing listens on port 9 here: refused at once, and the call goes through. */
   const away = tmp()
-  mkdirSync(join(away, '.config', 'tuff'), { recursive: true })
-  writeFileSync(join(away, '.config', 'tuff', 'server'), 'http://127.0.0.1:9', { mode: 0o600 })
-  const down = await run(file, input, { HOME: away, TUFF_AGENT_TOKEN: TOKEN, TUFF_SERVER: 'http://127.0.0.1:9' })
+  mkdirSync(join(away, '.config', 'taskalignly'), { recursive: true })
+  writeFileSync(join(away, '.config', 'taskalignly', 'server'), 'http://127.0.0.1:9', { mode: 0o600 })
+  const down = await run(file, input, { HOME: away, TASKALIGNLY_AGENT_TOKEN: TOKEN, TASKALIGNLY_SERVER: 'http://127.0.0.1:9' })
   assert.deepEqual([down.code, down.out, down.err], [0, '', ''])
   assert.ok(down.took < 4000)
 })
@@ -1240,18 +1240,18 @@ test('the built hook as Claude Code’s headersHelper: the token from the file a
       child.on('close', (code) => resolve(err ? { code, out, err } : { code, out }))
     })
   const home = tmp()
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
-  writeFileSync(join(home, '.config', 'tuff', 'token'), TOKEN, { mode: 0o600 })
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
+  writeFileSync(join(home, '.config', 'taskalignly', 'token'), TOKEN, { mode: 0o600 })
   assert.deepEqual(await helper({ HOME: home }), { code: 0, out: JSON.stringify({ Authorization: `Bearer ${TOKEN}` }) })
   assert.deepEqual(await helper({ HOME: tmp() }), { code: 0, out: '{}' })
   /* In a runner's run the plugin's server gets no token: the run has its own agent's server. */
-  assert.deepEqual(await helper({ HOME: home, TUFF_RUN_ID: 'run-1' }), { code: 0, out: '{}' })
-  /* A server of one's own named by TUFF_SERVER alone: no token, and a line on stderr saying why. */
-  const own = await helper({ HOME: home, TUFF_SERVER: 'https://tuff.example.com' })
+  assert.deepEqual(await helper({ HOME: home, TASKALIGNLY_RUN_ID: 'run-1' }), { code: 0, out: '{}' })
+  /* A server of one's own named by TASKALIGNLY_SERVER alone: no token, and a line on stderr saying why. */
+  const own = await helper({ HOME: home, TASKALIGNLY_SERVER: 'https://taskalignly.example.com' })
   assert.deepEqual([own.code, own.out], [0, '{}'])
-  assert.match(own.err, /~\/\.config\/tuff\/server/)
+  assert.match(own.err, /~\/\.config\/taskalignly\/server/)
   /* And the plugin's MCP server asks it, with no token in its configuration. */
-  const mcp = JSON.parse(readFileSync(join(PLUGIN, 'claude', '.mcp.json'), 'utf8')).mcpServers.tuff
+  const mcp = JSON.parse(readFileSync(join(PLUGIN, 'claude', '.mcp.json'), 'utf8')).mcpServers.taskalignly
   assert.equal(mcp.headersHelper, 'node "${CLAUDE_PLUGIN_ROOT}/hook.mjs" --headers')
   assert.equal(mcp.headers, undefined)
 })

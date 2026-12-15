@@ -1,17 +1,17 @@
 {
-  "name": "tuff",
+  "name": "taskalignly",
   "owner": {
-    "name": "Tuff",
-    "url": "https://usetuff.com"
+    "name": "Taskalignly",
+    "url": "https://taskalignly.com"
   },
   "metadata": {
-    "description": "Tuff's plugin for Claude Code."
+    "description": "Taskalignly's plugin for Claude Code."
   },
   "plugins": [
     {
-      "name": "tuff",
+      "name": "taskalignly",
       "source": "./claude",
-      "description": "Tuff for an agent you start yourself: Tuff's MCP server as the agent, the steps it takes shown on its task, and a Stop that holds.",
+      "description": "Taskalignly for an agent you start yourself: Taskalignly's MCP server as the agent, the steps it takes shown on its task, and a Stop that holds.",
       "version": "0.1.5",
       "category": "productivity"
     }

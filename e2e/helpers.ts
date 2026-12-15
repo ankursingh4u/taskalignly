@@ -664,7 +664,7 @@ export const NEEDS_MAIL = 'follows a letter, and this server has no mail set up'
  * letter is sent after the answer.
  */
 export async function letterTo(email: string, path: string): Promise<string> {
-  const file = process.env.MAIL_OUTBOX_FILE ?? '/tmp/tuff-outbox.jsonl'
+  const file = process.env.MAIL_OUTBOX_FILE ?? '/tmp/taskalignly-outbox.jsonl'
   const find = new RegExp(`/${path}/([^\\s"<]+)`)
   let link: string | null = null
   await expect

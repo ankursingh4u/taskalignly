@@ -19,25 +19,25 @@ export const ERRORS_UK: ErrorWords = {
   exact: {
     /* A whole workspace moved. */
     'An export is already being made.': 'Експорт уже виконується.',
-    'Choose the .zip Tuff made.': 'Виберіть файл .zip, створений Tuff.',
-    'Couldn’t read that file. Choose the .zip Tuff made.': 'Не вдалося прочитати файл. Виберіть файл .zip, створений Tuff.',
+    'Choose the .zip Taskalignly made.': 'Виберіть файл .zip, створений Taskalignly.',
+    'Couldn’t read that file. Choose the .zip Taskalignly made.': 'Не вдалося прочитати файл. Виберіть файл .zip, створений Taskalignly.',
     'Only the owner can export the workspace.': 'Експортувати робочий простір може лише власник.',
     'Part of the archive is missing.': 'Частина архіву відсутня.',
     'That archive is too large to import here.': 'Цей архів завеликий для імпорту сюди.',
-    'That isn’t a Tuff archive.': 'Це не архів Tuff.',
+    'That isn’t a Taskalignly archive.': 'Це не архів Taskalignly.',
     'The file is still being read. Try again in a moment.': 'Файл ще читається. Спробуйте ще раз за мить.',
     'There’s nothing in that archive to import.': 'У цьому архіві немає чого імпортувати.',
     'These people were already invited.': 'Цих людей уже запрошено.',
-    'This archive is from a newer version of Tuff. Update this server and try again.':
-      'Цей архів створено в новішій версії Tuff. Оновіть цей сервер і спробуйте ще раз.',
+    'This archive is from a newer version of Taskalignly. Update this server and try again.':
+      'Цей архів створено в новішій версії Taskalignly. Оновіть цей сервер і спробуйте ще раз.',
     'You can export three times a day. Try again tomorrow.': 'Експортувати можна тричі на день. Спробуйте ще раз завтра.',
     /* Mark all as read. */
     'One to five hundred room ids': 'Вкажіть від 1 до 500 ідентифікаторів розмов.',
-    'A schedule’s time is set by a person, in Tuff.': 'Час розкладу задає людина в Tuff.',
+    'A schedule’s time is set by a person, in Taskalignly.': 'Час розкладу задає людина в Taskalignly.',
     /* A workspace's own domain, and a session made on it. */
     'Passwords aren’t used here. Sign in with a code sent to your email.':
       'Паролі тут не використовуються. Увійдіть з кодом, надісланим на вашу пошту.',
-    'Open Tuff at usetuff.com to change this.': 'Щоб змінити це, відкрийте Tuff на usetuff.com.',
+    'Open Taskalignly at taskalignly.com to change this.': 'Щоб змінити це, відкрийте Taskalignly на taskalignly.com.',
     /* A project's feedback page. */
     'This page doesn’t exist.': 'Цієї сторінки не існує.',
     'This page is paused. Try again later.': 'Цю сторінку призупинено. Спробуйте пізніше.',
@@ -59,7 +59,7 @@ export const ERRORS_UK: ErrorWords = {
     'Use 3 to 40 lowercase letters, numbers and dashes.': 'Використайте від 3 до 40 малих літер, цифр і дефісів.',
     /* Signing in, signing up and the links mail sends. */
     'Enter a code from your authenticator app.': 'Введіть код із застосунку автентифікації.',
-    'That didn’t send. Write to hello@usetuff.com.': 'Не вдалося надіслати. Напишіть на hello@usetuff.com.',
+    'That didn’t send. Write to hello@taskalignly.com.': 'Не вдалося надіслати. Напишіть на hello@taskalignly.com.',
     'Connected tools can’t import.': 'Підключені інструменти не можуть імпортувати.',
     'That doesn’t look like a Linear API key.': 'Це не схоже на API-ключ Linear.',
     'Linear didn’t accept that key.': 'Linear не прийняв цей ключ.',
@@ -158,8 +158,8 @@ export const ERRORS_UK: ErrorWords = {
     /* Account: the name, the password, the address, the second factor, the data. */
     'Enter your name.': 'Введіть своє ім’я.',
     'Connected tools can’t change your password.': 'Підключені інструменти не можуть змінювати ваш пароль.',
-    'You can only manage your calendar link from Tuff itself, signed in.':
-      'Керувати посиланням на календар можна лише в самому Tuff, увійшовши в обліковий запис.',
+    'You can only manage your calendar link from Taskalignly itself, signed in.':
+      'Керувати посиланням на календар можна лише в самому Taskalignly, увійшовши в обліковий запис.',
     'Fill in both passwords.': 'Заповніть обидва паролі.',
     'Use at least 12 characters.': 'Використайте щонайменше 12 символів.',
     'Your account doesn’t have a password yet.': 'У вашого акаунта ще немає пароля.',
@@ -203,10 +203,10 @@ export const ERRORS_UK: ErrorWords = {
     'You are no longer in this workspace.': 'Вас більше немає в цьому робочому просторі.',
     'Connected tools can’t change how you sign in.': 'Підключені інструменти не можуть змінювати спосіб вашого входу.',
     'This sign-in method isn’t set up.': 'Цей спосіб входу не налаштовано.',
-    'Only the Tuff app can do this.': 'Це може зробити лише застосунок Tuff.',
+    'Only the Taskalignly app can do this.': 'Це може зробити лише застосунок Taskalignly.',
     'Start again.': 'Почніть знову.',
     'This took too long. Try again.': 'Це тривало надто довго. Спробуйте ще раз.',
-    'That account already signs in to another Tuff account.': 'Цей акаунт уже використовується для входу в інший акаунт Tuff.',
+    'That account already signs in to another Taskalignly account.': 'Цей акаунт уже використовується для входу в інший акаунт Taskalignly.',
     'This is how you sign in. Set a password before removing it.': 'Це ваш спосіб входу. Задайте пароль, перш ніж прибрати його.',
     'Enter a valid email address.': 'Введіть дійсну адресу електронної пошти.',
     'That’s already your email address.': 'Це вже ваша адреса електронної пошти.',
@@ -315,32 +315,32 @@ export const ERRORS_UK: ErrorWords = {
     'Slack isn’t set up on this server.': 'Slack не налаштовано на цьому сервері.',
     'That link has run out. Connect Slack again.': 'Це посилання більше не дійсне. Підключіть Slack знову.',
     'Slack didn’t confirm it. Try again.': 'Slack цього не підтвердив. Спробуйте ще раз.',
-    'That Slack workspace is connected to another Tuff workspace.':
-      'Цей робочий простір Slack підключено до іншого робочого простору Tuff.',
+    'That Slack workspace is connected to another Taskalignly workspace.':
+      'Цей робочий простір Slack підключено до іншого робочого простору Taskalignly.',
     'Slack didn’t answer. Try again in a moment.': 'Slack не відповів. Спробуйте ще раз за мить.',
     'Connect Slack in the workspace’s settings first.': 'Спершу підключіть Slack у налаштуваннях робочого простору.',
-    'Slack stopped accepting Tuff. The owner connects it again in Settings.':
-      'Slack перестав приймати Tuff. Власник має підключити його знову в налаштуваннях.',
-    'Tuff can’t post in that channel. In a private channel, add the app first.':
-      'Tuff не може публікувати в цьому каналі. У приватному каналі спершу додайте застосунок.',
+    'Slack stopped accepting Taskalignly. The owner connects it again in Settings.':
+      'Slack перестав приймати Taskalignly. Власник має підключити його знову в налаштуваннях.',
+    'Taskalignly can’t post in that channel. In a private channel, add the app first.':
+      'Taskalignly не може публікувати в цьому каналі. У приватному каналі спершу додайте застосунок.',
     'GitHub isn’t set up on this server.': 'GitHub не налаштовано на цьому сервері.',
     'That link has run out. Connect GitHub again.': 'Це посилання більше не дійсне. Підключіть GitHub знову.',
     'That installation isn’t one this workspace started.': 'Це встановлення розпочато не з цього робочого простору.',
     'That GitHub account is connected to another workspace.': 'Цей акаунт GitHub підключено до іншого робочого простору.',
     'Connect GitHub in the workspace’s settings first.': 'Спершу підключіть GitHub у налаштуваннях робочого простору.',
-    'The Tuff app can’t see that repository.': 'Застосунок Tuff не має доступу до цього репозиторію.',
+    'The Taskalignly app can’t see that repository.': 'Застосунок Taskalignly не має доступу до цього репозиторію.',
     'Type the repository’s full name to confirm: it’s public, and so will everything synced to it be.':
       'Для підтвердження введіть повну назву репозиторію: він публічний, і все, що з ним синхронізується, теж буде публічним.',
     'GitHub didn’t confirm it. Try again.': 'GitHub цього не підтвердив. Спробуйте ще раз.',
     'That GitHub account is linked to somebody else.': 'Цей акаунт GitHub пов’язано з іншою людиною.',
-    'Connect your own GitHub in Account settings first, so Tuff can see this installation is yours.':
-      'Спершу підключіть власний GitHub у налаштуваннях акаунта, щоб Tuff бачив, що це встановлення ваше.',
+    'Connect your own GitHub in Account settings first, so Taskalignly can see this installation is yours.':
+      'Спершу підключіть власний GitHub у налаштуваннях акаунта, щоб Taskalignly бачив, що це встановлення ваше.',
     'Connect your own GitHub with access to that repository to link it.':
       'Щоб зв’язати цей репозиторій, підключіть власний GitHub з доступом до нього.',
     'Waiting for GitHub. Try again in a moment.': 'Чекаємо на GitHub. Спробуйте ще раз за мить.',
     /* `http/pullMerge.ts`: Approve & merge on a task's pull request. */
     'Only you can merge, signed in here.': 'Злити можете лише ви, увійшовши тут.',
-    'Connect your GitHub to merge from Tuff.': 'Підключіть свій GitHub, щоб зливати з Tuff.',
+    'Connect your GitHub to merge from Taskalignly.': 'Підключіть свій GitHub, щоб зливати з Taskalignly.',
     'Say merge: true, a method (squash, merge or rebase) and the head commit.':
       'Вкажіть merge: true, метод (squash, merge або rebase) і головний коміт.',
     'This can’t be merged now.': 'Зараз це не можна злити.',
@@ -373,7 +373,7 @@ export const ERRORS_UK: ErrorWords = {
       'Виберіть GitLab або Gitea та вкажіть адресу репозиторію і токен доступу.',
     'That isn’t a repository address. Use one like https://gitlab.com/group/project.':
       'Це не адреса репозиторію. Використайте адресу на кшталт https://gitlab.com/group/project.',
-    'Tuff can’t reach addresses on a private network from here.': 'Tuff не може звертатися звідси до адрес приватної мережі.',
+    'Taskalignly can’t reach addresses on a private network from here.': 'Taskalignly не може звертатися звідси до адрес приватної мережі.',
     'Use an https address.': 'Використайте адресу https.',
     'Couldn’t reach that server. Check the address and try again.':
       'Не вдалося зв’язатися із сервером. Перевірте адресу та спробуйте знову.',
@@ -592,21 +592,21 @@ export const ERRORS_UK: ErrorWords = {
     'This server is set up for another email. Use the one in OWNER_EMAIL.':
       'Цей сервер налаштовано на іншу пошту. Використайте ту, що в OWNER_EMAIL.',
     'That’s the development account. Use your own email.': 'Це акаунт для розробки. Використайте власну пошту.',
-    'Write the sender as tuff@example.com or Tuff <tuff@example.com>.':
-      'Укажіть відправника як tuff@example.com або Tuff <tuff@example.com>.',
+    'Write the sender as taskalignly@example.com or Taskalignly <taskalignly@example.com>.':
+      'Укажіть відправника як taskalignly@example.com або Taskalignly <taskalignly@example.com>.',
     'That isn’t a Resend API key.': 'Це не API-ключ Resend.',
     'Write the server as smtp.example.com, without smtp:// or a port.': 'Укажіть сервер як smtp.example.com, без smtp:// і порту.',
     'Use port 465, 587, 25 or 2525.': 'Використайте порт 465, 587, 25 або 2525.',
-    'Without TLS, Tuff only sends through a server on this machine or its own network, with no user or password.':
-      'Без TLS Tuff надсилає лише через сервер на цій машині або в її власній мережі, без користувача й пароля.',
+    'Without TLS, Taskalignly only sends through a server on this machine or its own network, with no user or password.':
+      'Без TLS Taskalignly надсилає лише через сервер на цій машині або в її власній мережі, без користувача й пароля.',
     'Mail is set by the server’s environment. Change SMTP_URL or RESEND_API_KEY there.':
       'Пошту задає середовище сервера. Змініть там SMTP_URL або RESEND_API_KEY.',
     'Enter the password. It’s asked again when the server or the user changes.':
       'Введіть пароль. Його буде запитано знову, коли зміниться сервер або користувач.',
     'Enter the API key.': 'Введіть API-ключ.',
     'Couldn’t find that server. Check its name.': 'Не вдалося знайти цей сервер. Перевірте його назву.',
-    'That server is on a private network. Tuff sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
-      'Цей сервер у приватній мережі. Tuff надсилає лише на публічні поштові сервери, якщо на сервері не задано SMTP_ALLOW_PRIVATE=1.',
+    'That server is on a private network. Taskalignly sends only to public mail servers unless SMTP_ALLOW_PRIVATE=1 is set on the server.':
+      'Цей сервер у приватній мережі. Taskalignly надсилає лише на публічні поштові сервери, якщо на сервері не задано SMTP_ALLOW_PRIVATE=1.',
     'Not allowed.': 'Не дозволено.',
     /* Read only, and a project's AI budget. */
     'Only whoever connected this agent can give it full access.': 'Дати цьому агентові повний доступ може лише той, хто його підключив.',

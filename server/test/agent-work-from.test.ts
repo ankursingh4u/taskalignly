@@ -33,7 +33,7 @@ async function send(method: string, path: string, token: string, body?: unknown)
   })
   return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> }
 }
-const HOOK = 'https://93.184.215.14/tuff'
+const HOOK = 'https://93.184.215.14/taskalignly'
 const naming = (id: string) => ({
   type: 'doc',
   content: [

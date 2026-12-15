@@ -1,11 +1,11 @@
 name: Feature request
-description: Something Tuff doesn't do and you'd like it to.
+description: Something Taskalignly doesn't do and you'd like it to.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea. Tuff keeps to a few things done well, so not every request is built, but every one is read.
+        Thanks for the idea. Taskalignly keeps to a few things done well, so not every request is built, but every one is read.
   - type: textarea
     id: problem
     attributes:
@@ -21,8 +21,8 @@ body:
   - type: dropdown
     id: where
     attributes:
-      label: Where you use Tuff
+      label: Where you use Taskalignly
       options:
         - My own server
-        - usetuff.com
+        - taskalignly.com
         - Both

@@ -4,7 +4,7 @@
  * kind and where they come from — never their configuration. A server's
  * command, address, headers and environment stay here; so does a skill's
  * text. Only `ours` says anything about where a server points: whether it
- * reaches the same Tuff, which a run already turns off (`mcp.js`).
+ * reaches the same Taskalignly, which a run already turns off (`mcp.js`).
  *
  * Claude Code: skills in `~/.claude/skills/<name>/SKILL.md`, in the working
  * folder's `.claude/skills` and above, and in the enabled plugins'

@@ -12418,8 +12418,8 @@
         "imports"
       ]
     },
-    "TuffPreview": {
-      "title": "TuffPreview",
+    "TaskalignlyPreview": {
+      "title": "TaskalignlyPreview",
       "type": "object",
       "properties": {
         "from": {
@@ -12581,8 +12581,8 @@
         "left_behind"
       ]
     },
-    "TuffImport": {
-      "title": "TuffImport",
+    "TaskalignlyImport": {
+      "title": "TaskalignlyImport",
       "type": "object",
       "properties": {
         "id": {
@@ -12617,7 +12617,7 @@
         "preview": {
           "anyOf": [
             {
-              "$ref": "#/$defs/TuffPreview"
+              "$ref": "#/$defs/TaskalignlyPreview"
             },
             {
               "type": "null"
@@ -12656,14 +12656,14 @@
         "invited"
       ]
     },
-    "TuffImports": {
-      "title": "TuffImports",
+    "TaskalignlyImports": {
+      "title": "TaskalignlyImports",
       "type": "object",
       "properties": {
         "imports": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/TuffImport"
+            "$ref": "#/$defs/TaskalignlyImport"
           }
         }
       },
@@ -12685,8 +12685,8 @@
         "id"
       ]
     },
-    "TuffInvited": {
-      "title": "TuffInvited",
+    "TaskalignlyInvited": {
+      "title": "TaskalignlyInvited",
       "type": "object",
       "properties": {
         "invited": {

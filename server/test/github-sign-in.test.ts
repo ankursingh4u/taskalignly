@@ -113,7 +113,7 @@ async function signIn(
       headers: opts.forge === 'cookie' ? {} : { cookie },
     })
     assert.equal(back.status, 302)
-    browser = /__Host-tuff_handoff=([^;]+)/.exec(back.headers.get('set-cookie') ?? '')?.[1] ?? ''
+    browser = /__Host-taskalignly_handoff=([^;]+)/.exec(back.headers.get('set-cookie') ?? '')?.[1] ?? ''
     return back.headers.get('location')!
   }
   /* A cookie the Google start made, with its own state, brought to
@@ -126,7 +126,7 @@ async function signIn(
 }
 
 const ticketIn = (location: string) => {
-  const handoff = new URL(location, 'https://usetuff.com').searchParams.get('handoff')
+  const handoff = new URL(location, 'https://taskalignly.com').searchParams.get('handoff')
   assert.ok(handoff, `no handoff in ${location}`)
   return handoff
 }
@@ -138,8 +138,8 @@ async function exchange(handoff: string, opts: { cookie?: string; verifier?: str
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      ...(opts.native ? {} : { origin: 'https://usetuff.com', 'sec-fetch-site': 'same-origin' }),
-      ...(opts.cookie ? { cookie: `__Host-tuff_handoff=${opts.cookie}` } : {}),
+      ...(opts.native ? {} : { origin: 'https://taskalignly.com', 'sec-fetch-site': 'same-origin' }),
+      ...(opts.cookie ? { cookie: `__Host-taskalignly_handoff=${opts.cookie}` } : {}),
     },
     body: JSON.stringify({ handoff, ...(opts.verifier ? { verifier: opts.verifier } : {}) }),
   })
@@ -330,7 +330,7 @@ test('a sheet that sends no challenge gets a ticket bound to its browser, which 
   const back = await app.request(`/auth/oauth/github/callback?code=${code}&state=${to.searchParams.get('state')}`, {
     headers: { cookie: (start.headers.get('set-cookie') ?? '').split(';')[0]! },
   })
-  assert.match(back.headers.get('set-cookie') ?? '', /__Host-tuff_handoff=hob_[^;]+; Path=\/; Max-Age=120; HttpOnly; Secure; SameSite=Lax/)
+  assert.match(back.headers.get('set-cookie') ?? '', /__Host-taskalignly_handoff=hob_[^;]+; Path=\/; Max-Age=120; HttpOnly; Secure; SameSite=Lax/)
   assert.equal((await exchange(ticketIn(back.headers.get('location')!))).status, 401)
 })
 
@@ -347,7 +347,7 @@ test('the Mac app’s start sends the browser to the way back, and its ticket is
   await session(await signIn(who))
   const mac = pairOf(`mac-${stamp}`)
   const back = await signIn(who, { challenge: mac.challenge, sheet: true, client: 'desktop' })
-  const at = new URL(back, 'https://usetuff.com')
+  const at = new URL(back, 'https://taskalignly.com')
   assert.equal(at.pathname, '/signin')
   assert.equal(at.searchParams.get('app_client'), 'desktop')
   // Never the code the Mac shows: the page asks for it, and is never told it.
@@ -359,8 +359,8 @@ test('the Mac app’s start sends the browser to the way back, and its ticket is
   assert.equal((await exchange(ticketIn(back), { native: true, verifier: mac.verifier })).status, 200)
   // A phone's sheet is sent back as it always was.
   const phone = await signIn(who, { challenge: pairOf(`phone-${stamp}`).challenge, sheet: true })
-  assert.equal(new URL(phone, 'https://usetuff.com').searchParams.get('app_client'), null)
-  assert.equal(new URL(phone, 'https://usetuff.com').searchParams.get('app_code'), null)
+  assert.equal(new URL(phone, 'https://taskalignly.com').searchParams.get('app_client'), null)
+  assert.equal(new URL(phone, 'https://taskalignly.com').searchParams.get('app_code'), null)
 })
 
 /* The same vector as `desktop/test/signin.test.js`: the server and the app
@@ -380,7 +380,7 @@ async function typeCode(handoff: string, code: string, from: string): Promise<Re
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      origin: 'https://usetuff.com',
+      origin: 'https://taskalignly.com',
       'sec-fetch-site': 'same-origin',
       'x-forwarded-for': from,
     },
@@ -540,13 +540,13 @@ test('the Mac app’s word counts only beside a challenge that does, and no othe
   await session(await signIn(who))
   // From a page's link, with a challenge in it: the ticket is the browser's, and no way back is offered.
   const fromPage = await signIn(who, { challenge: pairOf(`page-${stamp}`).challenge, client: 'desktop' })
-  assert.equal(new URL(fromPage, 'https://usetuff.com').searchParams.get('app_client'), null)
-  assert.equal(new URL(fromPage, 'https://usetuff.com').searchParams.get('app_code'), null)
+  assert.equal(new URL(fromPage, 'https://taskalignly.com').searchParams.get('app_client'), null)
+  assert.equal(new URL(fromPage, 'https://taskalignly.com').searchParams.get('app_code'), null)
   assert.match(browser, /^hob_/)
   assert.equal((await exchange(ticketIn(fromPage), { cookie: browser })).status, 200)
   // From outside, with no challenge: the browser's too.
   const bare = await signIn(who, { sheet: true, client: 'desktop' })
-  assert.equal(new URL(bare, 'https://usetuff.com').searchParams.get('app_client'), null)
+  assert.equal(new URL(bare, 'https://taskalignly.com').searchParams.get('app_client'), null)
   assert.match(browser, /^hob_/)
   // A word nobody knows is refused, as a bad challenge is, and spends no challenge.
   const other = pairOf(`other-${stamp}`)
@@ -555,7 +555,7 @@ test('the Mac app’s word counts only beside a challenge that does, and no othe
   })
   assert.equal(odd.headers.get('location'), '/signin?oauth=failed')
   const after = await signIn(who, { challenge: other.challenge, sheet: true, client: 'desktop' })
-  assert.equal(new URL(after, 'https://usetuff.com').searchParams.get('app_client'), 'desktop')
+  assert.equal(new URL(after, 'https://taskalignly.com').searchParams.get('app_client'), 'desktop')
 })
 
 test('a page that brings the Mac app’s ticket burns it, whatever it says', async () => {

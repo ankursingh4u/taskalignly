@@ -1,8 +1,8 @@
 /**
- * The person's own MCP servers that reach the same Tuff. A run is given
- * `tuff_agent`, Tuff signed in as the agent; but the CLI also loads the
+ * The person's own MCP servers that reach the same Taskalignly. A run is given
+ * `taskalignly_agent`, Taskalignly signed in as the agent; but the CLI also loads the
  * servers the person set up, and a person's Claude Code is often connected
- * to Tuff as themselves. A prompt-injected run could write through that
+ * to Taskalignly as themselves. A prompt-injected run could write through that
  * connection as the person. So before each run the runner reads the CLI's
  * own config, finds every server with the configured server's address in
  * it, and cuts it off for that run: Claude Code by `--disallowedTools`,
@@ -22,7 +22,7 @@
  * and a workspace's config cannot turn off a server of the person's own:
  * theirs wins by name. What it has is permission rules for one session
  * (`--settings`), and a deny rule holds in every mode, trusted included.
- * So a server of theirs that reaches this Tuff stays connected and every
+ * So a server of theirs that reaches this Taskalignly stays connected and every
  * one of its tools is denied, `mcp(<name>/*)` — tried against agy 1.5.18
  * and again on 1.5.21, where the call ends "Permission denied … Matches
  * user-configured deny rule", a saved "always allow" for it, and a
@@ -67,7 +67,7 @@ const json = (file) => {
 
 /* A host as compared: lower case, without a leading `www.` or a trailing
    dot, whatever its port or scheme — a server of the person's on another
-   port of the same host is taken for this Tuff rather than missed (the
+   port of the same host is taken for this Taskalignly rather than missed (the
    second review, L4). */
 /* This machine's own names: `localhost` and its subdomains, `127.x`, `::1`. */
 const loopback = (host) => host === 'localhost' || host.endsWith('.localhost') || /^127\./.test(host) || host === '[::1]' || host === '::1'
@@ -76,7 +76,7 @@ const hostKey = (u) => {
     .toLowerCase()
     .replace(/\.$/, '')
     .replace(/^www\./, '')
-  /* Every name of this machine is one host: a Tuff on `localhost` is the same one as on `127.0.0.1`. */
+  /* Every name of this machine is one host: a Taskalignly on `localhost` is the same one as on `127.0.0.1`. */
   return loopback(h) ? 'loopback' : h
 }
 const portOf = (u) => u.port || (u.protocol === 'http:' ? '80' : '443')
@@ -95,10 +95,10 @@ function addresses(value, out = []) {
 }
 
 /**
- * Whether a server's config points at the configured Tuff. A Tuff on this
+ * Whether a server's config points at the configured Taskalignly. A Taskalignly on this
  * machine — a server of one's own, or one being built — shares its host
  * with every local MCP server of the person's, so there its port counts
- * too (a local Figma on 3845 is not a Tuff on 8787); anywhere else the
+ * too (a local Figma on 3845 is not a Taskalignly on 8787); anywhere else the
  * host alone does.
  */
 export function pointsAt(config, server) {
@@ -330,8 +330,8 @@ const CODEX_NAME = /^[A-Za-z0-9_-]+$/
 
 /**
  * What a run in `dir` must cut off. For Claude Code: the tool prefixes of
- * the person's servers that reach this Tuff, and whether one of them is
- * itself called `tuff_agent` — which no rule can tell from the agent's own,
+ * the person's servers that reach this Taskalignly, and whether one of them is
+ * itself called `taskalignly_agent` — which no rule can tell from the agent's own,
  * so the run then loads no server of the person's at all. For Codex: the
  * names to turn off (with `all`, every server of the person's), and the
  * environment policy the agent's token is kept out of the shell with.
@@ -538,7 +538,7 @@ const MANIFESTS = [
 ]
 /* The folders a workspace keeps Antigravity's customisations in. */
 export const DOT_DIRS = ['.agents', '_agents']
-/* As many as are looked at: entries in one folder, files in all, plugins.json files followed and how deep. Past any of them the run does not start: what was not read could be this Tuff. */
+/* As many as are looked at: entries in one folder, files in all, plugins.json files followed and how deep. Past any of them the run does not start: what was not read could be this Taskalignly. */
 const MOST = { entries: 200, files: 4000, manifests: 32, depth: 4 }
 
 /** The folders of a run as Antigravity may see them: each as given and as its real path, links followed. */
@@ -789,7 +789,7 @@ const expand = (s, env) =>
     return typeof v === 'string' ? v : m
   })
 
-/** Whether strings reach this Tuff, as written or with the environment's variables put in. */
+/** Whether strings reach this Taskalignly, as written or with the environment's variables put in. */
 function reaches(strings, server, env) {
   try {
     return (
@@ -862,16 +862,16 @@ function agyGranted(home) {
  * What a run of Antigravity must deny, or why it cannot start.
  *
  * `deny`: every name a rule must hold — each server of the person's that
- * reaches this Tuff, by every name it may go by (written as it is or with
+ * reaches this Taskalignly, by every name it may go by (written as it is or with
  * the run's environment in it); each name Antigravity has connected to
  * before or been told to allow, whose config the runner cannot find, since
  * it may come from somewhere the runner does not read; and with `all`,
  * every server of the person's it can name.
  *
- * `refuse`: what stops the run — a server called `tuff_agent` in any
+ * `refuse`: what stops the run — a server called `taskalignly_agent` in any
  * spelling, which would stand in front of the agent's own, since theirs
- * wins by name (`clash`); one that reaches this Tuff under a name no rule
- * can hold (`name`); a config file that names this Tuff and cannot be read
+ * wins by name (`clash`); one that reaches this Taskalignly under a name no rule
+ * can hold (`name`); a config file that names this Taskalignly and cannot be read
  * (`unreadable`), or that names it somewhere other than a server the
  * runner read (`hidden`); a subagent's definition that names it, whose
  * servers no rule is known to hold (`agent`); more of the person's config
@@ -880,7 +880,7 @@ function agyGranted(home) {
  * (`wildcard`); the person's settings file that cannot be read, whose
  * denies would be lost (`settings`).
  *
- * `skipped`: servers of theirs, not this Tuff, that `all` could not name.
+ * `skipped`: servers of theirs, not this Taskalignly, that `all` could not name.
  * `names`: every server name the runner knows, for the watch while it runs.
  * `watch`: the paths of the person's config to fingerprint; `soft` those
  * Antigravity writes itself (its cache) and the grants, which are read again
@@ -921,7 +921,7 @@ export function agyIsolation({ dir, more = [], above = [], server, home = homedi
       if (reaches([f.text], server, env)) refuse.push({ file: f.file, why: 'unreadable' })
       continue
     }
-    /* This Tuff written more often in the file than in the servers read
+    /* This Taskalignly written more often in the file than in the servers read
        from it: somewhere a reader other than this one might take it from. */
     const count = (strings) => strings.filter((s) => reaches([s], server, env)).length
     const inServers = f.servers.reduce((n, s) => n + count(s.strings), 0)

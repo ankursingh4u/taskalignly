@@ -39,7 +39,7 @@ import { Icon } from '../glyphs.jsx'
  */
 export const LANE: React.CSSProperties = { background: 'var(--lane)', borderRadius: 'var(--r-card)' }
 
-const shutKey = (id: string) => `tuff:reports-shut-${id}`
+const shutKey = (id: string) => `taskalignly:reports-shut-${id}`
 const wasShut = (id: string) => {
   try {
     return localStorage.getItem(shutKey(id)) === '1'

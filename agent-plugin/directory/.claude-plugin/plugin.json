@@ -1,22 +1,22 @@
 {
-  "name": "tuff",
-  "displayName": "Tuff",
+  "name": "taskalignly",
+  "displayName": "Taskalignly",
   "version": "1.0.1",
-  "description": "Tuff's MCP server in Claude Code, signed in as you: read and write your projects' tasks, docs, chat and announcements.",
+  "description": "Taskalignly's MCP server in Claude Code, signed in as you: read and write your projects' tasks, docs, chat and announcements.",
   "author": {
-    "name": "Tuff",
-    "url": "https://usetuff.com"
+    "name": "Taskalignly",
+    "url": "https://taskalignly.com"
   },
-  "homepage": "https://usetuff.com",
-  "repository": "https://github.com/usetuff/tuff-plugin",
+  "homepage": "https://taskalignly.com",
+  "repository": "https://github.com/taskalignly/taskalignly-plugin",
   "license": "AGPL-3.0-only",
-  "privacyPolicyUrl": "https://usetuff.com/privacy",
-  "termsOfServiceUrl": "https://usetuff.com/terms",
-  "supportUrl": "https://usetuff.com/help",
-  "documentationUrl": "https://usetuff.com/help/connect-claude-code",
+  "privacyPolicyUrl": "https://taskalignly.com/privacy",
+  "termsOfServiceUrl": "https://taskalignly.com/terms",
+  "supportUrl": "https://taskalignly.com/help",
+  "documentationUrl": "https://taskalignly.com/help/connect-claude-code",
   "icon": ".claude-plugin/icon.png",
   "keywords": [
-    "tuff",
+    "taskalignly",
     "project-management",
     "tasks",
     "mcp"

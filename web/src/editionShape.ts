@@ -41,7 +41,7 @@ export type WebFront = {
   boot(path: string, signedIn: boolean): void
   /**
    * Once, before the app is drawn at a screen's address: when this browser
-   * chose to open Tuff's links in the Mac app, the address handed to it and
+   * chose to open Taskalignly's links in the Mac app, the address handed to it and
    * the page that says so, holding the app for a press that stays here.
    * Null to draw the app.
    * `warm` fetches the app's files ahead of that press.
@@ -109,7 +109,7 @@ export type WebEdition = {
    */
   vendor: { support: string; mailDomain: string } | null
   /**
-   * The Mac app, which speaks to usetuff.com
+   * The Mac app, which speaks to taskalignly.com
    * alone. Its pieces of the page: each does nothing, and draws nothing,
    * where the page is not inside the app. Null on your own server.
    */
@@ -166,7 +166,7 @@ export type WebEdition = {
     ThisMac: ComponentType<{ unread: () => Promise<number> }>
     /** Account in the app: the see-through frame, on this Mac. */
     MacLook: ComponentType
-    /** Account, in a browser on a Mac: whether links to Tuff open in the app. Draws nothing anywhere else. */
+    /** Account, in a browser on a Mac: whether links to Taskalignly open in the app. Draws nothing anywhere else. */
     OpenLinks: ComponentType
     /** What the sign-in says only in the app. */
     say: { busy: string; cancel: string }

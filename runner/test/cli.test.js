@@ -97,7 +97,7 @@ test('a copy that is there but will not start is reported as broken, not missing
   const agy = join(bin, 'agy')
   writeFileSync(agy, Buffer.from([0xcf, 0xfa, 0xed, 0xfe, 7, 0, 0, 1, 3, 0, 0, 0, 2, 0, 0, 0]))
   chmodSync(agy, 0o755)
-  const env = { PATH: '', HOME: home, TUFF_RUNNER_NO_SYSTEM_DIRS: '1' }
+  const env = { PATH: '', HOME: home, TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' }
   const found = await findCli('agy', { env })
   assert.deepEqual([found.path, found.version, found.outdated, found.broken], [agy, null, true, true])
   assert.deepEqual(forHello({ agy: found }), [{ name: 'agy', version: null, path: agy, outdated: true, broken: true, others: [] }])
@@ -221,21 +221,21 @@ test('the login shell’s answer is kept half an hour, and asked again when PATH
 test('what an interactive shell prints around the answer is ignored; an alias is a path', () => {
   const out = [
     'Welcome back! oh-my-zsh is up to date',
-    '__TUFF_ENV__',
+    '__TASKALIGNLY_ENV__',
     'HOME=/Users/x',
     'PATH=/Users/x/.nvm/versions/node/v22/bin:/usr/bin',
     'SHELL=/bin/zsh',
-    '__TUFF_CMD__',
+    '__TASKALIGNLY_CMD__',
     'alias claude=/Users/x/.claude/local/claude',
     '/Users/x/.nvm/versions/node/v22/bin/codex',
-    '__TUFF_END__',
+    '__TASKALIGNLY_END__',
     'bye',
   ].join('\n')
   assert.deepEqual(parseShell(out), {
     path: '/Users/x/.nvm/versions/node/v22/bin:/usr/bin',
     found: ['/Users/x/.claude/local/claude', '/Users/x/.nvm/versions/node/v22/bin/codex'],
   })
-  assert.deepEqual(parseShell("__TUFF_ENV__\nPATH=/a\n__TUFF_CMD__\nalias claude='/opt/c/claude'\n__TUFF_END__").found, ['/opt/c/claude'])
+  assert.deepEqual(parseShell("__TASKALIGNLY_ENV__\nPATH=/a\n__TASKALIGNLY_CMD__\nalias claude='/opt/c/claude'\n__TASKALIGNLY_END__").found, ['/opt/c/claude'])
   assert.equal(parseShell('nothing here'), null)
 })
 
@@ -243,13 +243,13 @@ test('Antigravity is found where its installer puts it, ~/.gemini/bin, held to 1
   const home = tmp()
   mkdirSync(join(home, '.gemini', 'bin'), { recursive: true })
   const path = stub(join(home, '.gemini', 'bin'), 'agy', { version: '1.5.21' })
-  const found = await findCli('agy', { env: { PATH: tmp(), HOME: home, TUFF_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
+  const found = await findCli('agy', { env: { PATH: tmp(), HOME: home, TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
   assert.deepEqual([found.path, found.version, found.outdated], [path, '1.5.21', false])
   assert.equal(AGY_MIN, '1.5.21')
   assert.ok(isOutdated('agy', '1.5.20') && !isOutdated('agy', '1.5.21') && !isOutdated('agy', '1.6.0'))
   /* A version with no number in it is too old where there is an oldest that works; Codex has none. */
   assert.ok(isOutdated('agy', null) && !isOutdated('claude', null) && !isOutdated('codex', null))
-  const all = await probe({ env: { PATH: tmp(), HOME: home, TUFF_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
+  const all = await probe({ env: { PATH: tmp(), HOME: home, TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
   assert.deepEqual(
     forHello(all).map((c) => c.name),
     ['agy'],
@@ -257,7 +257,7 @@ test('Antigravity is found where its installer puts it, ~/.gemini/bin, held to 1
 })
 
 test('nowhere at all: nothing found', async () => {
-  const found = await findCli('codex', { env: { PATH: tmp(), HOME: tmp(), TUFF_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
+  const found = await findCli('codex', { env: { PATH: tmp(), HOME: tmp(), TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' }, shell: async () => null })
   assert.equal(found, null)
 })
 

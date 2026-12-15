@@ -15,12 +15,12 @@ export const groupOf = (s: SettingsSection): SettingsGroup =>
 /**
  * Whether a section is here at all: this edition has it, and this address
  * does — a workspace's own domain keeps what belongs to the account at
- * usetuff.com. A section that is not here
+ * taskalignly.com. A section that is not here
  * is an address that settles on another, not a page that says no.
  */
 export function sectionHere(s: SettingsSection): boolean {
   if (s === 'plan') return edition.Plan !== null
-  /* Push and the tokens are the account's, changed at usetuff.com; and a
+  /* Push and the tokens are the account's, changed at taskalignly.com; and a
      calendar link, which outlives a session made on a host as a token does. */
   if (s === 'notifications' || s === 'tokens' || s === 'calendar') return !onHost()
   return true

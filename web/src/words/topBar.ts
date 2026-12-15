@@ -15,7 +15,7 @@ export const TOP_BAR = say('topBar', 'TOP_BAR', {
   away: 'Away',
   busy: 'Do not disturb',
   help: 'Help',
-  /* A door the workspace's own domain keeps shut, opened at usetuff.com. */
+  /* A door the workspace's own domain keeps shut, opened at taskalignly.com. */
   opensAt: (where: string) => `Opens ${where} in a new tab`,
   role: (r: string | null | undefined) => r,
 })

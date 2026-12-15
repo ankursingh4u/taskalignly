@@ -73,7 +73,7 @@ step "Build"
 [ "$(pnpm typecheck 2>&1 | grep -cE 'error TS')" = 0 ] && ok "types" || bad "types"
 # The web's own few, about what it writes rather than how it looks.
 pnpm --filter @tracker/web test 2>&1 | grep -q "^ℹ fail 0" && ok "web: what a body is written as" || bad "web unit tests"
-# The runner on a person's machine (`runner/`), against a fake Tuff and stub
+# The runner on a person's machine (`runner/`), against a fake Taskalignly and stub
 # CLIs on localhost: no database, no model, about ten seconds. It is not in
 # the pnpm workspace — it has no dependencies and nothing to build — so it is
 # run with node directly.
@@ -96,10 +96,10 @@ sleep 1
 # itself has finished, and the run looks hung when it is done.
 # Letters go to a file too, which the browser tests read to follow a link
 # from an email as a person would (`letterTo` in `e2e/helpers.ts`).
-rm -f /tmp/tuff-outbox.jsonl
+rm -f /tmp/taskalignly-outbox.jsonl
 # And an agent given a task wakes at once, rather than when the task has been
 # quiet a minute: the browser tests give a task and take its run in the next line.
-(MAIL_OUTBOX_FILE=/tmp/tuff-outbox.jsonl WAKE_SETTLE_SECONDS=0 pnpm --filter @tracker/server start >/dev/null 2>&1 </dev/null &)
+(MAIL_OUTBOX_FILE=/tmp/taskalignly-outbox.jsonl WAKE_SETTLE_SECONDS=0 pnpm --filter @tracker/server start >/dev/null 2>&1 </dev/null &)
 # Built, not the dev server. The browser tests are tests of what ships, and
 # the dev server is a different thing answering for it — one that compiles on
 # demand and holds an HMR socket while it proxies every API call. CI failed

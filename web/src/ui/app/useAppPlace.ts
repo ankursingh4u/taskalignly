@@ -323,7 +323,7 @@ export function useAppPlace({
   /*
    * The Mac app's doors, once: its new-task key
    * opens the composer `c` opens, its sidebar button presses the side
-   * column's own toggle, and a notification pressed or a `tuff://open/`
+   * column's own toggle, and a notification pressed or a `taskalignly://open/`
    * link goes to its address as a step in the history, as a link pressed
    * does. While somebody is signed in, and nothing in a browser.
    */

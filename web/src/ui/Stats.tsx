@@ -116,7 +116,7 @@ export type Week = { week: string; done: number; said: number }
 
 /* Folded or not, kept on this device and one for both pages it is on:
    somebody who has folded it has said they read the work, not the charts. */
-const SHUT = 'tuff:stats-shut'
+const SHUT = 'taskalignly:stats-shut'
 const wasShut = () => {
   try {
     return localStorage.getItem(SHUT) === '1'

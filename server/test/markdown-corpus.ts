@@ -11,7 +11,7 @@ Make the board load in under 200 ms on a project with **10 000 tasks**.
 ## What it needs
 
 - An index on \`(project_id, position)\`
-- The query moved off the view, see [the spec](https://usetuff.com/docs/specs/board.md)
+- The query moved off the view, see [the spec](https://taskalignly.com/docs/specs/board.md)
 - A probe in \`pnpm load\`
 
 Done when the load table is green.`,
@@ -212,7 +212,7 @@ A line with a separator\u2028inside it.
 
 ## Context
 
-The team ships to **three** clients: web, iOS and Android. See https://usetuff.com.
+The team ships to **three** clients: web, iOS and Android. See https://taskalignly.com.
 
 ## Milestones
 
@@ -233,7 +233,7 @@ The team ships to **three** clients: web, iOS and Android. See https://usetuff.c
 
 ---
 
-Questions go in [chat](https://usetuff.com/studio/chat/1).`,
+Questions go in [chat](https://taskalignly.com/studio/chat/1).`,
 
   'crlf body': '# Title\r\n\r\n- a\r\n- b\r\n\r\n| x | y |\r\n|---|---|\r\n| 1 | 2 |\r\n',
 

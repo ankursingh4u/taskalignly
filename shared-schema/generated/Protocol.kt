@@ -4,7 +4,7 @@
 
 @file:UseSerializers(LocalDateSerializer::class)
 
-package com.usetuff.api
+package com.taskalignly.api
 
 import java.time.LocalDate
 
@@ -918,17 +918,17 @@ data class Contract (
     @SerialName("Tokens")
     val tokens: TokensClass? = null,
 
-    @SerialName("TuffImport")
-    val tuffImport: TuffImport? = null,
+    @SerialName("TaskalignlyImport")
+    val taskalignlyImport: TaskalignlyImport? = null,
 
-    @SerialName("TuffImports")
-    val tuffImports: TuffImports? = null,
+    @SerialName("TaskalignlyImports")
+    val taskalignlyImports: TaskalignlyImports? = null,
 
-    @SerialName("TuffInvited")
-    val tuffInvited: TuffInvited? = null,
+    @SerialName("TaskalignlyInvited")
+    val tuffInvited: TaskalignlyInvited? = null,
 
-    @SerialName("TuffPreview")
-    val tuffPreview: TuffPreview? = null,
+    @SerialName("TaskalignlyPreview")
+    val tuffPreview: TaskalignlyPreview? = null,
 
     @SerialName("TwoFactor")
     val twoFactor: TwoFactor? = null,
@@ -7477,7 +7477,7 @@ data class TokensClass (
 )
 
 @Serializable
-data class TuffImport (
+data class TaskalignlyImport (
     @SerialName("created_at")
     val createdAt: String,
 
@@ -7490,13 +7490,13 @@ data class TuffImport (
     val id: String,
     val invited: Long,
     val of: Long,
-    val preview: TuffPreview? = null,
+    val preview: TaskalignlyPreview? = null,
     val report: Map<String, Long>,
-    val state: TuffImportState
+    val state: TaskalignlyImportState
 )
 
 @Serializable
-data class TuffPreview (
+data class TaskalignlyPreview (
     val absent: List<Absent>,
     val channels: Long,
 
@@ -7513,7 +7513,7 @@ data class TuffPreview (
 
     val matched: Long,
     val partial: Boolean,
-    val projects: List<TuffPreviewProject>,
+    val projects: List<TaskalignlyPreviewProject>,
     val unmatched: Long
 )
 
@@ -7525,7 +7525,7 @@ data class Absent (
 )
 
 @Serializable
-data class TuffPreviewProject (
+data class TaskalignlyPreviewProject (
     val docs: Long,
     val events: Long,
     val exists: Boolean,
@@ -7546,7 +7546,7 @@ data class ProjectPerson (
 )
 
 @Serializable
-enum class TuffImportState(val value: String) {
+enum class TaskalignlyImportState(val value: String) {
     @SerialName("done") Done("done"),
     @SerialName("failed") Failed("failed"),
     @SerialName("running") Running("running"),
@@ -7554,12 +7554,12 @@ enum class TuffImportState(val value: String) {
 }
 
 @Serializable
-data class TuffImports (
-    val imports: List<TuffImport>
+data class TaskalignlyImports (
+    val imports: List<TaskalignlyImport>
 )
 
 @Serializable
-data class TuffInvited (
+data class TaskalignlyInvited (
     val invited: Long,
 
     @SerialName("not_sent")

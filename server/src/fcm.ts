@@ -95,7 +95,7 @@ export async function askAndroid(token: string, told: Told, send: Send = viaFetc
         android: {
           priority: 'high',
           notification: {
-            channel_id: 'tuff',
+            channel_id: 'taskalignly',
             ...(t.tag ? { tag: t.tag } : {}),
             ...(t.unread === undefined ? {} : { notification_count: t.unread }),
           },

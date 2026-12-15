@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Puts a backup of the database back.
 #
-#   scripts/restore.sh tuff-1.2.0-m301-20261120-101500.dump   # one the server took, in the db-backups volume
-#   scripts/restore.sh backups/tuff-2026-01-31.dump            # a dump of your own, on this machine
+#   scripts/restore.sh taskalignly-1.2.0-m301-20261120-101500.dump   # one the server took, in the db-backups volume
+#   scripts/restore.sh backups/taskalignly-2026-01-31.dump            # a dump of your own, on this machine
 #
 #   --yes   don't ask first (needed when nobody is at the terminal)
 #
@@ -14,8 +14,8 @@
 # dropped and the old database renamed back. The old one is kept until you
 # drop it; the command is printed at the end.
 #
-# Then put TUFF_VERSION in .env back to the version the backup was taken on
-# — the version is in the name, tuff-<version>-… — check out its tag, and
+# Then put TASKALIGNLY_VERSION in .env back to the version the backup was taken on
+# — the version is in the name, taskalignly-<version>-… — check out its tag, and
 # run docker compose up -d.
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
@@ -36,7 +36,7 @@ done
 [ -n "$src" ] || die "Which backup? See scripts/restore.sh --help. The server's own: docker compose exec postgres ls -l /backups"
 
 [ -L .env ] && die ".env is a link. Make it a plain file and run this again."
-[ -f .env ] || die "There is no .env here. Run this from the folder Tuff was installed in."
+[ -f .env ] || die "There is no .env here. Run this from the folder Taskalignly was installed in."
 command -v docker >/dev/null 2>&1 || die "docker isn't installed or isn't on the PATH."
 
 # The compose project this folder's .env names, or the one compose makes of
@@ -124,12 +124,12 @@ restore pg_restore -U tracker -d postgres --create --exit-on-error
 trap - INT TERM ERR
 
 bold "Restored."
-version=$(printf '%s' "$(basename "$src")" | sed -n 's/^tuff-\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)-.*/\1/p')
+version=$(printf '%s' "$(basename "$src")" | sed -n 's/^taskalignly-\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)-.*/\1/p')
 cat <<EOF
   The database before this restore is kept as $old.
 
 Next:
-  1. Put TUFF_VERSION in .env back to ${version:-the version the backup was taken on}${version:+, the version it was taken on}, and check out its tag.
+  1. Put TASKALIGNLY_VERSION in .env back to ${version:-the version the backup was taken on}${version:+, the version it was taken on}, and check out its tag.
   2. docker compose -p $project up -d
 
 Once you've checked everything is there, drop the old database:

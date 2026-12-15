@@ -137,7 +137,7 @@ function encrypt(payload: string, p256dh: string, auth: string): Buffer {
  * checking it. Twelve hours because the services refuse anything longer, and
  * `sub` has to be a `mailto:` or an `https:` URI (RFC 8292) — Apple in
  * particular refuses without one; the service has always signed with
- * `https://usetuff.com`.
+ * `https://taskalignly.com`.
  */
 async function vapid(endpoint: string, pair: VapidPair): Promise<string> {
   const aud = new URL(endpoint).origin

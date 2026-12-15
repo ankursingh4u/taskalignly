@@ -129,7 +129,7 @@ async function page(request) {
     /* Nor a public page written out as HTML: it is
        the app's page with a page of words in it, and opened offline as
        the app it would show those words first. */
-    if (res.ok && (res.headers.get('content-type') ?? '').startsWith('text/html') && !res.headers.get('x-tuff-written')) {
+    if (res.ok && (res.headers.get('content-type') ?? '').startsWith('text/html') && !res.headers.get('x-taskalignly-written')) {
       const copy = res.clone()
       keepShell(copy).catch(() => {})
     }
@@ -199,7 +199,7 @@ self.addEventListener('push', (event) => {
   const said = String((self.navigator && self.navigator.language) || '').slice(0, 2).toLowerCase()
   /* And in Portuguese. */
   const body = { fr: 'Du nouveau pour vous', pt: 'Novidades para você' }[said] || 'Something for you'
-  let told = { title: 'Tuff', body, url: '/' }
+  let told = { title: 'Taskalignly', body, url: '/' }
   try {
     told = { ...told, ...event.data.json() }
   } catch (e) {

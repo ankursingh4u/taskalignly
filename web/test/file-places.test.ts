@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
  * file. The kinds' old addresses are still read, as their kind,
  * for the screen to settle on `?type=`.
  */
-;(globalThis as { location?: unknown }).location = new URL('https://usetuff.test/')
+;(globalThis as { location?: unknown }).location = new URL('https://taskalignly.test/')
 const { format, known, parse } = await import('../src/data/route.js')
 
 const P = '0190a000-0000-7000-8000-000000000001'

@@ -47,7 +47,7 @@ async function asOwner(page: Page, server: { current: string; commit: string; ch
   )
 }
 
-const NOTES = 'https://github.com/usetuff/tuff/releases/tag/v1.3.0'
+const NOTES = 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0'
 
 test('a security release: a red dot on the owner’s face and on Server settings, and the row with its notes and the command', async ({
   page,
@@ -73,7 +73,7 @@ test('a security release: a red dot on the owner’s face and on Server settings
   const version = page.getByTestId('instance-version')
   await expect(version).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('instance-version-current')).toHaveText('Version 1.2.0')
-  await expect(version).toContainText('Tuff checks for new versions once a day.')
+  await expect(version).toContainText('Taskalignly checks for new versions once a day.')
   const row = page.getByTestId('instance-version-latest')
   await expect(row).toHaveAttribute('data-security', 'yes')
   await expect(row).toContainText('Version 1.3.0 is out')
@@ -94,7 +94,7 @@ test('an ordinary release is a quiet row and no dot; a check turned off says so 
     check: false,
     latest: {
       version: '1.2.1',
-      url: 'https://github.com/usetuff/tuff/releases/tag/v1.2.1',
+      url: 'https://github.com/taskalignly/taskalignly/releases/tag/v1.2.1',
       published_at: '2026-11-10T12:00:00Z',
       security: false,
     },

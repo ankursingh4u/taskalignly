@@ -15,27 +15,27 @@ function setup(platform) {
   const out = []
   const ran = []
   const exec = (cmd, args) => ran.push([cmd, ...args])
-  const deps = { service: { platform, exec, uid: 501, node: '/usr/local/bin/node', script: '/opt/tuff/bin/runner.js' } }
+  const deps = { service: { platform, exec, uid: 501, node: '/usr/local/bin/node', script: '/opt/taskalignly/bin/runner.js' } }
   const go = (args) => main(args, { env: { HOME: home }, log: (l) => out.push(l), cwd: dir, deps })
   return { home, dir, out, ran, go, deps }
 }
 
 test('install on macOS writes a launchd agent and a settings file only this user can read', async () => {
   const { home, dir, ran, go } = setup('darwin')
-  assert.equal(await go(['install', '--token', 'tuff_secret', '--cli', 'codex', '--max', '2']), 0)
+  assert.equal(await go(['install', '--token', 'taskalignly_secret', '--cli', 'codex', '--max', '2']), 0)
   const p = plistPath(home)
-  assert.equal(p, join(home, 'Library', 'LaunchAgents', 'com.usetuff.runner.plist'))
+  assert.equal(p, join(home, 'Library', 'LaunchAgents', 'com.taskalignly.runner.plist'))
   const plist = readFileSync(p, 'utf8')
   assert.match(plist, new RegExp(`<string>${LABEL}</string>`))
   assert.match(
     plist,
-    /<string>\/usr\/local\/bin\/node<\/string>\s*<string>\/opt\/tuff\/bin\/runner\.js<\/string>\s*<string>--config<\/string>/,
+    /<string>\/usr\/local\/bin\/node<\/string>\s*<string>\/opt\/taskalignly\/bin\/runner\.js<\/string>\s*<string>--config<\/string>/,
   )
   assert.match(plist, /<key>RunAtLoad<\/key>\s*<true\/>/)
-  assert.ok(!plist.includes('tuff_secret'), 'the token is not in the plist')
+  assert.ok(!plist.includes('taskalignly_secret'), 'the token is not in the plist')
 
   const settings = JSON.parse(readFileSync(configPath(home), 'utf8'))
-  assert.deepEqual(settings, { server: 'https://usetuff.com', token: 'tuff_secret', cli: 'codex', dir, max: 2 })
+  assert.deepEqual(settings, { server: 'https://taskalignly.com', token: 'taskalignly_secret', cli: 'codex', dir, max: 2 })
   assert.equal(statSync(configPath(home)).mode & 0o777, 0o600)
   assert.deepEqual(ran, [
     ['launchctl', 'bootout', `gui/501/${LABEL}`],
@@ -57,7 +57,7 @@ test('install keeps what the settings file already says, trusted included, and n
 
 test('install with --preset careful over a trusted file writes careful, and says so', async () => {
   const { home, out, go } = setup('darwin')
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
   writeFileSync(configPath(home), JSON.stringify({ token: 'a', preset: 'trusted', send_output: true }))
   assert.equal(await go(['install', '--preset', 'careful']), 0)
   const s = JSON.parse(readFileSync(configPath(home), 'utf8'))
@@ -77,7 +77,7 @@ test('install with --preset careful over a trusted file writes careful, and says
 
 test('install with --preset careful over a preset it cannot read rewrites it, and says so', async () => {
   const { home, out, go } = setup('darwin')
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
   writeFileSync(configPath(home), JSON.stringify({ token: 'a', preset: 'Trusted' }))
   assert.equal(await go(['install', '--preset', 'careful']), 0)
   assert.equal(JSON.parse(readFileSync(configPath(home), 'utf8')).preset, 'careful')
@@ -90,7 +90,7 @@ test('install with --preset careful over a preset it cannot read rewrites it, an
 
 test('install with no preset flag over a trusted file keeps trusted; --preset trusted is refused and changes nothing', async () => {
   const { home, out, go } = setup('darwin')
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
   writeFileSync(configPath(home), JSON.stringify({ token: 'a', preset: 'trusted' }))
   assert.equal(await go(['install']), 0)
   assert.equal(JSON.parse(readFileSync(configPath(home), 'utf8')).preset, 'trusted')
@@ -121,18 +121,18 @@ test('install writes the settings as a new 600 file renamed into place, and repl
   const { home, out, go } = setup('darwin')
   const elsewhere = join(tmp(), 'victim.json')
   writeFileSync(elsewhere, '{"keep": true}\n', { mode: 0o644 })
-  mkdirSync(join(home, '.config', 'tuff'), { recursive: true })
+  mkdirSync(join(home, '.config', 'taskalignly'), { recursive: true })
   symlinkSync(elsewhere, configPath(home))
   assert.equal(await go(['install']), 78, 'no token yet')
   out.length = 0
-  const env = { HOME: home, TUFF_TOKEN: 'tuff_from_env' }
+  const env = { HOME: home, TASKALIGNLY_TOKEN: 'taskalignly_from_env' }
   assert.equal(await main(['install'], { env, log: (l) => out.push(l), cwd: home, deps: setup('darwin').deps }), 0)
   assert.ok(!lstatSync(configPath(home)).isSymbolicLink(), 'the link is replaced')
   assert.equal(readFileSync(elsewhere, 'utf8'), '{"keep": true}\n', 'and what it pointed at is untouched')
   assert.equal(statSync(configPath(home)).mode & 0o777, 0o600)
-  assert.equal(JSON.parse(readFileSync(configPath(home), 'utf8')).token, 'tuff_from_env')
+  assert.equal(JSON.parse(readFileSync(configPath(home), 'utf8')).token, 'taskalignly_from_env')
   assert.deepEqual(
-    readdirSync(join(home, '.config', 'tuff')).filter((n) => n.endsWith('.tmp')),
+    readdirSync(join(home, '.config', 'taskalignly')).filter((n) => n.endsWith('.tmp')),
     [],
     'no temporary file is left',
   )
@@ -141,22 +141,22 @@ test('install writes the settings as a new 600 file renamed into place, and repl
 
 test('a token given with --token still works, with one line saying where it is better kept', async () => {
   const { out, go } = setup('darwin')
-  assert.equal(await go(['install', '--token', 'tuff_secret']), 0)
+  assert.equal(await go(['install', '--token', 'taskalignly_secret']), 0)
   assert.equal(out.filter((l) => l === TOKEN_HINT).length, 1)
-  assert.match(TOKEN_HINT, /TUFF_TOKEN/)
+  assert.match(TOKEN_HINT, /TASKALIGNLY_TOKEN/)
   assert.match(TOKEN_HINT, /install/)
 })
 
 test('install on Linux writes a systemd user unit', async () => {
   const { home, ran, go } = setup('linux')
-  assert.equal(await go(['install', '--token', 'tuff_secret']), 0)
+  assert.equal(await go(['install', '--token', 'taskalignly_secret']), 0)
   const p = unitPath(home)
-  assert.equal(p, join(home, '.config', 'systemd', 'user', 'tuff-runner.service'))
+  assert.equal(p, join(home, '.config', 'systemd', 'user', 'taskalignly-runner.service'))
   const unit = readFileSync(p, 'utf8')
-  assert.match(unit, /^ExecStart="\/usr\/local\/bin\/node" "\/opt\/tuff\/bin\/runner\.js" "--config" ".*runner\.json"$/m)
+  assert.match(unit, /^ExecStart="\/usr\/local\/bin\/node" "\/opt\/taskalignly\/bin\/runner\.js" "--config" ".*runner\.json"$/m)
   assert.match(unit, /^WantedBy=default\.target$/m)
   assert.match(unit, /^RestartPreventExitStatus=78$/m)
-  assert.ok(!unit.includes('tuff_secret'))
+  assert.ok(!unit.includes('taskalignly_secret'))
   assert.deepEqual(ran, [
     ['systemctl', '--user', 'daemon-reload'],
     ['systemctl', '--user', 'enable', '--now', UNIT],
@@ -185,12 +185,12 @@ test('started through npx, the service asks npx for the same version rather than
   const node = process.execPath
   const args = command({
     node,
-    script: '/Users/x/.npm/_npx/abc/node_modules/@usetuff/runner/bin/runner.js',
+    script: '/Users/x/.npm/_npx/abc/node_modules/@taskalignly/runner/bin/runner.js',
     version: '0.1.0',
     config: '/c.json',
   })
   const npxBeside = existsSync(join(node, '..', 'npx'))
-  if (npxBeside) assert.deepEqual(args.slice(1), ['-y', '@usetuff/runner@0.1.0', '--config', '/c.json'])
+  if (npxBeside) assert.deepEqual(args.slice(1), ['-y', '@taskalignly/runner@0.1.0', '--config', '/c.json'])
   assert.deepEqual(command({ node, script: '/opt/r/bin/runner.js', version: '0.1.0', config: '/c.json' }), [
     node,
     '/opt/r/bin/runner.js',

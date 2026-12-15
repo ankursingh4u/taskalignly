@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Moves this server to another release of Tuff.
+# Moves this server to another release of Taskalignly.
 #
 #   scripts/update.sh              # the latest release
 #   scripts/update.sh 1.2.0        # that release
@@ -10,14 +10,14 @@
 #
 # In order: it finds the release (the latest one from GitHub, unless you
 # name one), shows what changed since yours, pulls the new image while the
-# old one keeps serving, sets TUFF_VERSION in .env, restarts, and waits
+# old one keeps serving, sets TASKALIGNLY_VERSION in .env, restarts, and waits
 # until the app is healthy and reports the new version. If it isn't, it
 # prints the exact commands to go back to the version you had, with your
 # data as it was.
 #
 # The backup is the server's: before the new version applies a migration,
 # the app dumps the database into the db-backups volume
-# (/backups/tuff-<old version>-m<migration>-<date>-<time>.dump), and doesn't start if
+# (/backups/taskalignly-<old version>-m<migration>-<date>-<time>.dump), and doesn't start if
 # the dump fails. This script says which dump it took.
 #
 # Migrations only go forward. The app migrates the database when it starts,
@@ -37,8 +37,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REPO=${TUFF_REPO:-usetuff/tuff}
-WAIT=${TUFF_UPDATE_WAIT:-300}
+REPO=${TASKALIGNLY_REPO:-taskalignly/taskalignly}
+WAIT=${TASKALIGNLY_UPDATE_WAIT:-300}
 
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 say()  { printf '%s\n' "$*"; }
@@ -62,9 +62,9 @@ newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n
 
 # --------------------------------------------------------------- where we are
 [ -L .env ] && die ".env is a link. Make it a plain file and run this again."
-[ -f .env ] || die "There is no .env here. Run scripts/setup.sh first, or run this from the folder Tuff was installed in."
+[ -f .env ] || die "There is no .env here. Run scripts/setup.sh first, or run this from the folder Taskalignly was installed in."
 command -v docker >/dev/null 2>&1 || die "docker isn't installed or isn't on the PATH."
-docker compose version >/dev/null 2>&1 || die "docker compose isn't available. Tuff needs Docker Compose 2.24 or newer."
+docker compose version >/dev/null 2>&1 || die "docker compose isn't available. Taskalignly needs Docker Compose 2.24 or newer."
 command -v curl >/dev/null 2>&1 || die "curl is needed to find the release. Install it and run this again."
 
 # A value from .env, read rather than sourced: sourcing would run whatever
@@ -73,7 +73,7 @@ env_value() { sed -n "s/^$1=//p" .env | tail -1 | sed -e 's/^"\(.*\)"$/\1/' -e "
 
 case "$(env_value COMPOSE_FILE)" in
   *docker-compose.build.yml*)
-    die "This server builds Tuff from this checkout (docker-compose.build.yml is in COMPOSE_FILE), so
+    die "This server builds Taskalignly from this checkout (docker-compose.build.yml is in COMPOSE_FILE), so
 there is no image for this script to move. The app backs the database up before it migrates. Run:
   git fetch --tags && git checkout v<version>
   docker compose up -d --build
@@ -81,9 +81,9 @@ Or, to run the released images instead, take docker-compose.build.yml out of COM
 and run this again." ;;
 esac
 
-current=$(env_value TUFF_VERSION)
+current=$(env_value TASKALIGNLY_VERSION)
 if [ -n "$current" ] && ! is_version "$current"; then
-  die "TUFF_VERSION in .env is \"$current\", which isn't a version like 1.2.0. Set it to the release you run and try again."
+  die "TASKALIGNLY_VERSION in .env is \"$current\", which isn't a version like 1.2.0. Set it to the release you run and try again."
 fi
 
 # ------------------------------------------------------------ where to go
@@ -111,9 +111,9 @@ updated (see the end of docs/self-hosting.md), then run this with --force."
   say "This only works on a database restored from a backup taken on $target or earlier."
 fi
 
-bold "Tuff ${current:-(version unknown)} → $target"
+bold "Taskalignly ${current:-(version unknown)} → $target"
 if [ -z "$current" ]; then
-  say "TUFF_VERSION isn't in .env yet: this server was built from source before releases had"
+  say "TASKALIGNLY_VERSION isn't in .env yet: this server was built from source before releases had"
   say "images. It will run the released image from now on."
 fi
 
@@ -157,7 +157,7 @@ fi
 
 # The target's version, for compose only: .env is not changed until the
 # image is here.
-dc_target() { TUFF_VERSION=$target docker compose "$@"; }
+dc_target() { TASKALIGNLY_VERSION=$target docker compose "$@"; }
 
 # ------------------------------------------------------------- the image
 bold "Pulling $target"
@@ -174,7 +174,7 @@ case "$(env_value SKIP_PRE_MIGRATION_BACKUP)" in
 esac
 dumps() {
   docker compose exec -T postgres sh -c 'ls -1 /backups 2>/dev/null' 2>/dev/null \
-    | tr -d '\r' | grep -E '^tuff-[A-Za-z0-9.]+-m[0-9]+-[0-9]{8}-[0-9]{6}\.dump$' | sort || true
+    | tr -d '\r' | grep -E '^taskalignly-[A-Za-z0-9.]+-m[0-9]+-[0-9]{8}-[0-9]{6}\.dump$' | sort || true
 }
 # The backup this update stands on. First what the app said since it was
 # started — "Backed up the database to …", or "… already holds the database
@@ -217,11 +217,11 @@ fi
 set_version() {
   local tmp
   tmp=$(umask 077; mktemp .env.update.XXXXXX)
-  if grep -q '^TUFF_VERSION=' .env; then
-    sed "s/^TUFF_VERSION=.*/TUFF_VERSION=$1/" .env > "$tmp"
+  if grep -q '^TASKALIGNLY_VERSION=' .env; then
+    sed "s/^TASKALIGNLY_VERSION=.*/TASKALIGNLY_VERSION=$1/" .env > "$tmp"
   else
-    awk -v v="$1" '{ print } /^COMPOSE_FILE=/ && !done { print ""; print "# The release that runs. scripts/update.sh moves it forward."; print "TUFF_VERSION=" v; done = 1 }
-                   END { if (!done) { print ""; print "TUFF_VERSION=" v } }' .env > "$tmp"
+    awk -v v="$1" '{ print } /^COMPOSE_FILE=/ && !done { print ""; print "# The release that runs. scripts/update.sh moves it forward."; print "TASKALIGNLY_VERSION=" v; done = 1 }
+                   END { if (!done) { print ""; print "TASKALIGNLY_VERSION=" v } }' .env > "$tmp"
   fi
   chmod 600 "$tmp"
   mv -f "$tmp" .env
@@ -255,9 +255,9 @@ EOF
     printf '  docker compose stop app worker\n' >&2
   fi
   if [ -n "$current" ]; then
-    printf '  sed -i.bak "s/^TUFF_VERSION=.*/TUFF_VERSION=%s/" .env && rm .env.bak\n' "$current" >&2
+    printf '  sed -i.bak "s/^TASKALIGNLY_VERSION=.*/TASKALIGNLY_VERSION=%s/" .env && rm .env.bak\n' "$current" >&2
   else
-    printf '  # take the TUFF_VERSION line out of .env, add docker-compose.build.yml to COMPOSE_FILE,\n  # and check out the commit you ran before (git log)\n' >&2
+    printf '  # take the TASKALIGNLY_VERSION line out of .env, add docker-compose.build.yml to COMPOSE_FILE,\n  # and check out the commit you ran before (git log)\n' >&2
   fi
   cat >&2 <<EOF
   docker compose up -d
@@ -316,11 +316,11 @@ while :; do
   fi
   sleep 3
 done
-[ "$running" = "$target" ] || rollback "Tuff $target didn't become healthy${running:+ (it says it is $running)}."
+[ "$running" = "$target" ] || rollback "Taskalignly $target didn't become healthy${running:+ (it says it is $running)}."
 
 worker=$(docker compose ps --status running -q worker 2>/dev/null || true)
 
-bold "Tuff is on $target."
+bold "Taskalignly is on $target."
 dump=$(taken)
 keep=$(env_value BACKUP_RETENTION_DAYS)
 [[ "$keep" =~ ^[1-9][0-9]*$ ]] || keep=30

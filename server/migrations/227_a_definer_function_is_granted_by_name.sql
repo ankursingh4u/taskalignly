@@ -87,7 +87,7 @@ begin
           'feedback_ship', 'feedback_ship_count', 'feedback_show', 'feedback_stage',
           'feedback_unsubscribe', 'feedback_vote_by_key', 'feedback_votes',
           'billing_customer_of_actor', 'rate_peek', 'slack_person_link',
-          'tuff_import_begin', 'tuff_import_start', 'workspace_export_key'
+          'taskalignly_import_begin', 'taskalignly_import_start', 'workspace_export_key'
         ])
         -- The first `new_workspace`, three arguments, which sign-up stopped calling.
         or p.oid = to_regprocedure('new_workspace(uuid, uuid, text)')

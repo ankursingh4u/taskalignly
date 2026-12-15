@@ -23,7 +23,7 @@ import { env } from '../src/env.js'
 
 const release = (over: Record<string, unknown> = {}) => ({
   tag_name: 'v1.3.0',
-  html_url: 'https://github.com/usetuff/tuff/releases/tag/v1.3.0',
+  html_url: 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0',
   published_at: '2026-11-10T12:00:00Z',
   draft: false,
   prerelease: false,
@@ -83,7 +83,7 @@ test('a security release is one whose notes have a Security heading', () => {
 test('GitHub’s answer is read as a release, or not at all', () => {
   assert.deepEqual(readRelease(release()), {
     version: '1.3.0',
-    url: 'https://github.com/usetuff/tuff/releases/tag/v1.3.0',
+    url: 'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0',
     published_at: '2026-11-10T12:00:00Z',
     security: false,
   })
@@ -94,10 +94,10 @@ test('GitHub’s answer is read as a release, or not at all', () => {
   assert.equal(readRelease(release({ draft: true })), null)
   assert.equal(readRelease(release({ prerelease: true })), null)
   for (const url of [
-    'https://evil.example.com/usetuff/tuff/releases/tag/v1.3.0',
-    'https://github.com/someone/tuff/releases/tag/v1.3.0',
-    'http://github.com/usetuff/tuff/releases/tag/v1.3.0',
-    'https://github.com/usetuff/tuff/releases/tag/v1.3.0?x=<script>',
+    'https://evil.example.com/taskalignly/taskalignly/releases/tag/v1.3.0',
+    'https://github.com/someone/taskalignly/releases/tag/v1.3.0',
+    'http://github.com/taskalignly/taskalignly/releases/tag/v1.3.0',
+    'https://github.com/taskalignly/taskalignly/releases/tag/v1.3.0?x=<script>',
     'javascript:alert(1)',
   ]) {
     assert.equal(readRelease(release({ html_url: url })), null, url)
@@ -107,16 +107,16 @@ test('GitHub’s answer is read as a release, or not at all', () => {
   assert.equal(readRelease({ message: 'API rate limit exceeded' }), null)
 })
 
-test('the check asks once, with Tuff/<version> and nothing about the server, and keeps the answer', async () => {
+test('the check asks once, with Taskalignly/<version> and nothing about the server, and keeps the answer', async () => {
   const { d, asked, kept } = deps()
   assert.equal(await checkForRelease(d), 'heard')
   assert.equal(asked.length, 1)
   assert.equal(asked[0]!.url, RELEASES_LATEST)
-  assert.equal(RELEASES_LATEST, 'https://api.github.com/repos/usetuff/tuff/releases/latest')
+  assert.equal(RELEASES_LATEST, 'https://api.github.com/repos/taskalignly/taskalignly/releases/latest')
   const init = asked[0]!.init!
   assert.equal(init.method ?? 'GET', 'GET')
   assert.equal(init.body, undefined)
-  assert.deepEqual(init.headers, { accept: 'application/vnd.github+json', 'user-agent': 'Tuff/1.2.0' })
+  assert.deepEqual(init.headers, { accept: 'application/vnd.github+json', 'user-agent': 'Taskalignly/1.2.0' })
   assert.ok(init.signal, 'a timeout')
   assert.deepEqual(kept, [readRelease(release())])
 })

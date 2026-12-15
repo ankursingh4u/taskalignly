@@ -9,7 +9,7 @@ import { tmp } from './helpers.js'
 function home(file) {
   const h = tmp()
   if (file) {
-    mkdirSync(join(h, '.config', 'tuff'), { recursive: true })
+    mkdirSync(join(h, '.config', 'taskalignly'), { recursive: true })
     writeFileSync(configPath(h), JSON.stringify(file))
   }
   return h
@@ -17,21 +17,21 @@ function home(file) {
 
 const flags = (...a) => parseFlags(a).values
 
-test('defaults, the file, TUFF_TOKEN and flags, each over the one before', () => {
+test('defaults, the file, TASKALIGNLY_TOKEN and flags, each over the one before', () => {
   const h = home({ token: 'from_file', cli: 'codex', max: 2 })
   const cwd = tmp()
   const s = load({ values: {}, env: {}, home: h, cwd })
-  assert.equal(s.server, 'https://usetuff.com')
+  assert.equal(s.server, 'https://taskalignly.com')
   assert.equal(s.token, 'from_file')
   assert.equal(s.cli, 'codex')
   assert.equal(s.max, 2)
   assert.equal(s.dir, cwd)
   assert.equal(s.preset, 'careful')
   assert.equal(s.send_output, false)
-  assert.equal(load({ values: {}, env: { TUFF_TOKEN: 'from_env' }, home: h, cwd }).token, 'from_env')
+  assert.equal(load({ values: {}, env: { TASKALIGNLY_TOKEN: 'from_env' }, home: h, cwd }).token, 'from_env')
   const f = load({
     values: flags('--token', 'flag', '--cli', 'claude', '--max', '3', '--dir', '~'),
-    env: { TUFF_TOKEN: 'x' },
+    env: { TASKALIGNLY_TOKEN: 'x' },
     home: h,
     cwd,
   })
@@ -56,29 +56,29 @@ test('trusted and send_output come only from the settings file', () => {
 test('what is refused, and said so', () => {
   const h = home()
   const l =
-    (v, env = { TUFF_TOKEN: 't' }) =>
+    (v, env = { TASKALIGNLY_TOKEN: 't' }) =>
     () =>
       load({ values: v, env, home: h, cwd: h })
   assert.throws(l({}, {}), /No token/)
-  assert.throws(l(flags('--server', 'http://usetuff.com')), /https/)
+  assert.throws(l(flags('--server', 'http://taskalignly.com')), /https/)
   assert.throws(l(flags('--server', 'not a url')), /not an address/)
   assert.throws(l(flags('--cli', 'bash')), /claude, codex, agy, grok, cursor or opencode/)
   assert.throws(l(flags('--max', '0')), /1 to 8/)
   assert.throws(l(flags('--max', '1.5')), /1 to 8/)
   assert.throws(l(flags('--dir', '/no/such/folder')), /does not exist/)
   assert.throws(l(flags('--claude-path', 'claude')), /absolute/)
-  assert.throws(() => parseFlags(['--nope']), /tuff-runner --help/)
+  assert.throws(() => parseFlags(['--nope']), /taskalignly-runner --help/)
   assert.equal(
-    load({ values: flags('--server', 'http://localhost:3000/'), env: { TUFF_TOKEN: 't' }, home: h, cwd: h }).server,
+    load({ values: flags('--server', 'http://localhost:3000/'), env: { TASKALIGNLY_TOKEN: 't' }, home: h, cwd: h }).server,
     'http://localhost:3000',
   )
 })
 
 test('a broken settings file is said to be broken', () => {
   const h = tmp()
-  mkdirSync(join(h, '.config', 'tuff'), { recursive: true })
+  mkdirSync(join(h, '.config', 'taskalignly'), { recursive: true })
   writeFileSync(configPath(h), '{ nope')
-  assert.throws(() => load({ values: {}, env: { TUFF_TOKEN: 't' }, home: h, cwd: h }), /not valid JSON/)
+  assert.throws(() => load({ values: {}, env: { TASKALIGNLY_TOKEN: 't' }, home: h, cwd: h }), /not valid JSON/)
 })
 
 test('--help, --version and a wrong command', async () => {
@@ -87,7 +87,7 @@ test('--help, --version and a wrong command', async () => {
   assert.equal(await main(['--version'], { log }), 0)
   assert.match(out.pop(), /^\d+\.\d+\.\d+$/)
   assert.equal(await main(['--help'], { log }), 0)
-  assert.match(out.pop(), /TUFF_TOKEN=tok_… npx -y @usetuff\/runner\n.*npx -y @usetuff\/runner install/)
+  assert.match(out.pop(), /TASKALIGNLY_TOKEN=tok_… npx -y @taskalignly\/runner\n.*npx -y @taskalignly\/runner install/)
   assert.equal(await main(['frobnicate'], { log, env: { HOME: tmp() } }), 2)
   assert.equal(await main(['--preset', 'trusted', '--token', 't'], { log, env: { HOME: tmp() } }), 78)
 })

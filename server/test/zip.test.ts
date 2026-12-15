@@ -8,13 +8,13 @@ import { ZipBad, ZipReader, ZipWriter } from '../src/zip.js'
 
 /* The archive's own zip. No database. */
 
-const NAMES = /^(tuff-export\.json|projects\/x\/tasks\.ndjson|files\/y)$/
+const NAMES = /^(taskalignly-export\.json|projects\/x\/tasks\.ndjson|files\/y)$/
 
 test('what is written is read back, line by line and byte for byte', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'zip-'))
   try {
     const w = new ZipWriter(join(dir, 'a.zip'))
-    await w.add('tuff-export.json', JSON.stringify({ format: 'tuff-export', é: 'ü' }))
+    await w.add('taskalignly-export.json', JSON.stringify({ format: 'taskalignly-export', é: 'ü' }))
     async function* lines() {
       for (let i = 0; i < 20_000; i++) yield `${JSON.stringify({ i, t: 'x'.repeat(i % 50) })}\n`
     }
@@ -24,7 +24,7 @@ test('what is written is read back, line by line and byte for byte', async () =>
     await w.close()
 
     const r = await ZipReader.open(join(dir, 'a.zip'), { names: NAMES })
-    assert.deepEqual(await r.json('tuff-export.json'), { format: 'tuff-export', é: 'ü' })
+    assert.deepEqual(await r.json('taskalignly-export.json'), { format: 'taskalignly-export', é: 'ü' })
     let n = 0
     for await (const l of r.lines<{ i: number }>('projects/x/tasks.ndjson')) {
       assert.equal(l.i, n)
@@ -41,7 +41,7 @@ test('the system’s own unzip opens it', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'zip-'))
   try {
     const w = new ZipWriter(join(dir, 'a.zip'))
-    await w.add('tuff-export.json', '{"a":1}')
+    await w.add('taskalignly-export.json', '{"a":1}')
     await w.close()
     const { spawnSync } = await import('node:child_process')
     const r = spawnSync('unzip', ['-t', join(dir, 'a.zip')], { encoding: 'utf8' })

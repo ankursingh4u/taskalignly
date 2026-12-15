@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "tuff": {
+    "taskalignly": {
       "type": "http",
-      "url": "https://usetuff.com/mcp",
-      "bearer_token_env_var": "TUFF_AGENT_TOKEN"
+      "url": "https://taskalignly.com/mcp",
+      "bearer_token_env_var": "TASKALIGNLY_AGENT_TOKEN"
     }
   }
 }

@@ -1,8 +1,8 @@
 /*
- * An invitation followed by somebody already in Tuff.
+ * An invitation followed by somebody already in Taskalignly.
  *
  * The link asked everybody for a name, an email and a password, somebody
- * signed in to Tuff that minute included: their own password typed again,
+ * signed in to Taskalignly that minute included: their own password typed again,
  * for a workspace they had been asked into. Signed in, the link is one
  * press. It needs to know which workspace the invitation is to and whether
  * the person following it is in it already — a member pressing their own

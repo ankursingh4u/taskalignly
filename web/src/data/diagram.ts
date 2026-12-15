@@ -177,7 +177,7 @@ async function drawNow(code: string, dark: boolean): Promise<Drawn> {
   stage.setAttribute('aria-hidden', 'true')
   stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:1200px;visibility:hidden;pointer-events:none;contain:layout style'
   document.body.appendChild(stage)
-  const id = `tuff-diagram-${++made}`
+  const id = `taskalignly-diagram-${++made}`
   try {
     const { svg } = await mermaid.render(id, code, stage)
     return picture(svg, stage)

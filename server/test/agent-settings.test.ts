@@ -172,7 +172,7 @@ test('Grok Build and Cursor are CLIs an agent may be set to run, claimed as such
       { name: 'cursor', version: '2026.11.20', path: '/Users/y/.local/bin/cursor-agent', outdated: false },
     ],
     skills: { grok: [{ name: 'ship', source: 'user' }], cursor: [] },
-    mcp: { grok: [{ name: 'tuff', transport: 'http', source: 'user', ours: true }] },
+    mcp: { grok: [{ name: 'taskalignly', transport: 'http', source: 'user', ours: true }] },
   }
   const hi = await send('POST', '/api/runner/hello', agent.token, hello)
   assert.equal(hi.status, 200, JSON.stringify(hi.body))
@@ -319,7 +319,7 @@ test('the hello says what its CLIs have, by name: kept with its presence, read b
   const skills = { claude: [{ name: 'review', source: 'user' }], codex: [{ name: 'deploy', source: 'project' }] }
   const mcp = {
     claude: [
-      { name: 'tuff', transport: 'http', source: 'user', ours: true },
+      { name: 'taskalignly', transport: 'http', source: 'user', ours: true },
       { name: 'github', transport: 'stdio', source: 'project', ours: false },
     ],
   }

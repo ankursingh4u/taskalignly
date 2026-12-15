@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { forHello } from '../src/cli.js'
 import { ANSWER_MOST, answerOf, argv, prompt, TRIAL_CLIS, TRIAL_DENIED, TRIAL_WHY, trialOf, trialToken } from '../src/fields.js'
 import { judge, TRIAL_REFUSED } from '../src/guard.js'
-import { aRun, fakeTuff, RUN_ID, records, runnerFor, SESSION, stub, TOKEN, tmp, until } from './helpers.js'
+import { aRun, fakeTaskalignly, RUN_ID, records, runnerFor, SESSION, stub, TOKEN, tmp, until } from './helpers.js'
 
 const TRIAL_TOKEN = `tok_${'a'.repeat(43)}`
 const aTrial = (over = {}) => aRun({ trial: true, trial_token: TRIAL_TOKEN, ...over })
@@ -28,11 +28,11 @@ const LINES = [
 
 test('the command line of a trial: Claude Code in plan mode, its writing tools denied and none of the person’s servers; Codex read-only — under either preset', () => {
   for (const preset of ['careful', 'trusted']) {
-    const a = argv('claude', { prompt: 'P', preset, mcpConfig: '/x/mcp.json', cut: ['tuff'], allowed: ['git.push'], trial: true })
+    const a = argv('claude', { prompt: 'P', preset, mcpConfig: '/x/mcp.json', cut: ['taskalignly'], allowed: ['git.push'], trial: true })
     assert.ok(!a.includes('--dangerously-skip-permissions'), preset)
     assert.ok(!a.includes('acceptEdits'), preset)
     const mode = a.indexOf('--permission-mode')
-    assert.deepEqual(a.slice(mode, mode + 3), ['--permission-mode', 'plan', '--allowedTools=mcp__tuff_agent__*'])
+    assert.deepEqual(a.slice(mode, mode + 3), ['--permission-mode', 'plan', '--allowedTools=mcp__taskalignly_agent__*'])
     assert.ok(a.includes('--strict-mcp-config'), 'no server of the person’s is loaded')
     const deny = a.filter((x) => x.startsWith('--disallowedTools='))
     assert.equal(deny.length, 1)
@@ -40,7 +40,7 @@ test('the command line of a trial: Claude Code in plan mode, its writing tools d
     for (const tool of TRIAL_DENIED) assert.ok(rules.includes(tool), `${tool} denied under ${preset}`)
     assert.deepEqual(TRIAL_DENIED, ['Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 
-    const c = argv('codex', { prompt: 'P', preset, server: 'https://usetuff.com', trial: true })
+    const c = argv('codex', { prompt: 'P', preset, server: 'https://taskalignly.com', trial: true })
     assert.deepEqual(c.slice(0, 4), ['exec', '--json', '--sandbox', 'read-only'], preset)
     assert.ok(!c.includes('--dangerously-bypass-approvals-and-sandbox'))
     assert.ok(!c.includes('workspace-write'))
@@ -100,11 +100,11 @@ test('only the server’s own true makes a trial, and only a token of the server
 })
 
 test('the prompt of a trial says so first, and has no upload and no approvals', () => {
-  const p = prompt(aTrial({ allowed: ['git.push'] }), 'https://usetuff.com', { upload: '/x/tuff-upload' })
+  const p = prompt(aTrial({ allowed: ['git.push'] }), 'https://taskalignly.com', { upload: '/x/taskalignly-upload' })
   assert.ok(p.startsWith(TRIAL_WHY), p)
   assert.match(p, /describe step by step what you would do/)
-  assert.ok(!p.includes('tuff-upload'))
-  assert.ok(!/approv/i.test(p.split('From Tuff')[0]))
+  assert.ok(!p.includes('taskalignly-upload'))
+  assert.ok(!/approv/i.test(p.split('From Taskalignly')[0]))
   assert.match(p, /\nTask: ACM-41 — Fix the login\n/)
 })
 
@@ -146,16 +146,16 @@ test('the hello says which CLIs take a trial; the claim names them', async (t) =
 
   const dir = tmp()
   const cliPath = stub(dir, 'claude', { lines: LINES })
-  const tuff = await fakeTuff({ runs: [] })
-  const { runner } = runnerFor(tuff, { cli: 'claude', cliPath })
+  const taskalignly = await fakeTaskalignly({ runs: [] })
+  const { runner } = runnerFor(taskalignly, { cli: 'claude', cliPath })
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  await until(() => tuff.of('/api/runner/claim').length, 5000, 'claim')
-  assert.deepEqual(tuff.of('/api/runner/claim')[0].body.trial, TRIAL_CLIS)
-  const hello = tuff.of('/api/runner/hello')[0].body
+  await until(() => taskalignly.of('/api/runner/claim').length, 5000, 'claim')
+  assert.deepEqual(taskalignly.of('/api/runner/claim')[0].body.trial, TRIAL_CLIS)
+  const hello = taskalignly.of('/api/runner/hello')[0].body
   assert.equal(hello.clis.find((c) => c.name === 'claude').trial, true)
 })
 
@@ -163,24 +163,24 @@ async function trialScenario(t, { run = aTrial(), cli = 'claude', settings = {} 
   const dir = tmp()
   const record = join(dir, 'record.jsonl')
   const cliPath = stub(dir, cli, { lines: LINES, record })
-  const tuff = await fakeTuff({ runs: [run] })
-  const { runner } = runnerFor(tuff, { cli, cliPath, settings })
+  const taskalignly = await fakeTaskalignly({ runs: [run] })
+  const { runner } = runnerFor(taskalignly, { cli, cliPath, settings })
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  await until(() => tuff.of(/\/finish$/).length, 5000, 'finish')
-  return { tuff, record }
+  await until(() => taskalignly.of(/\/finish$/).length, 5000, 'finish')
+  return { taskalignly, record }
 }
 
 test('a trial run: plan mode, the trial’s own token and never the agent’s, nothing approved, and its last message sent with the finish', async (t) => {
-  const { tuff, record } = await trialScenario(t, { run: aTrial({ allowed: ['git.push'] }), settings: { preset: 'trusted' } })
-  const [finish] = tuff.of(/\/finish$/)
+  const { taskalignly, record } = await trialScenario(t, { run: aTrial({ allowed: ['git.push'] }), settings: { preset: 'trusted' } })
+  const [finish] = taskalignly.of(/\/finish$/)
   assert.equal(finish.body.outcome, 'done')
   assert.equal(finish.body.answer, 'Step 1: read ACM-41.\nStep 2: close ACM-40 and post in #general.')
   /* The runner's own calls are still the agent's. */
-  for (const c of tuff.calls) assert.equal(c.auth, `Bearer ${TOKEN}`)
+  for (const c of taskalignly.calls) assert.equal(c.auth, `Bearer ${TOKEN}`)
 
   const [r] = records(record)
   const mode = r.argv.indexOf('--permission-mode')
@@ -191,13 +191,13 @@ test('a trial run: plan mode, the trial’s own token and never the agent’s, n
   for (const tool of TRIAL_DENIED) assert.ok(deny.split(/[=,]/).includes(tool), tool)
   /* git push stays refused: the claim's approval is not a trial's. */
   assert.ok(deny.includes('Bash(git push:*)'))
-  /* The CLI's Tuff is the trial's token, which only reads. */
-  assert.deepEqual(r.mcp.body.mcpServers.tuff_agent.headers, { Authorization: `Bearer ${TRIAL_TOKEN}` })
+  /* The CLI's Taskalignly is the trial's token, which only reads. */
+  assert.deepEqual(r.mcp.body.mcpServers.taskalignly_agent.headers, { Authorization: `Bearer ${TRIAL_TOKEN}` })
   assert.ok(!JSON.stringify(r).includes(TOKEN), 'the agent’s own token is nowhere the CLI can see')
   const first = records(record).find((x) => x.stdin)?.stdin
   assert.ok(first.message.content.startsWith(TRIAL_WHY))
   /* Its steps never carry the trial's token either. */
-  assert.ok(!JSON.stringify(tuff.calls.map((c) => c.body)).includes(TRIAL_TOKEN))
+  assert.ok(!JSON.stringify(taskalignly.calls.map((c) => c.body)).includes(TRIAL_TOKEN))
 })
 
 test('a trial under Codex: the read-only sandbox and the trial’s token in its environment', async (t) => {
@@ -210,10 +210,10 @@ test('a trial under Codex: the read-only sandbox and the trial’s token in its 
 test('a trial with no token of its own, or in a CLI without a no-change mode, does not start', async (t) => {
   const none = await trialScenario(t, { run: aTrial({ trial_token: undefined }) })
   assert.equal(records(none.record).length, 0, 'the CLI never started')
-  assert.equal(none.tuff.of(/\/finish$/)[0].body.error_code, 'trial_no_token')
-  assert.equal(none.tuff.of(/\/finish$/)[0].body.outcome, 'failed')
+  assert.equal(none.taskalignly.of(/\/finish$/)[0].body.error_code, 'trial_no_token')
+  assert.equal(none.taskalignly.of(/\/finish$/)[0].body.outcome, 'failed')
 
   const agy = await trialScenario(t, { cli: 'agy', run: aTrial({ id: RUN_ID }) })
   assert.equal(records(agy.record).length, 0)
-  assert.equal(agy.tuff.of(/\/finish$/)[0].body.error_code, 'trial_unsupported')
+  assert.equal(agy.taskalignly.of(/\/finish$/)[0].body.error_code, 'trial_unsupported')
 })

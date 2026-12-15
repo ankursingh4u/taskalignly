@@ -1,12 +1,12 @@
 /**
- * The agent's Tuff for one run of Antigravity, through the runner, so its
+ * The agent's Taskalignly for one run of Antigravity, through the runner, so its
  * token is never on disk. Antigravity reads an MCP server only from a
  * config file, and a header there cannot name an environment variable, so
  * before 0.5.0 the token was written into the run folder's
  * `workspace/.agents/mcp_config.json`. The deny rules that kept the
  * agent's file tools out of that folder match the path as written, letter
  * case and all, and a Mac's disk does not care about case: in 1.5.21 a
- * read of `…/TUFF-RUNNER-…/settings.json` went through (the second review,
+ * read of `…/TASKALIGNLY-RUNNER-…/settings.json` went through (the second review,
  * M1). Antigravity also refuses a config that is a link, so the file
  * cannot be put outside the folder either.
  *
@@ -45,7 +45,7 @@ const HOP = new Set([
   'te',
   'trailer',
   'upgrade',
-  /* A sign-in Tuff asks for is not Antigravity's to start: the token is the runner's, and a refusal fails the run. */
+  /* A sign-in Taskalignly asks for is not Antigravity's to start: the token is the runner's, and a refusal fails the run. */
   'www-authenticate',
 ])
 
@@ -54,7 +54,7 @@ const HOP = new Set([
  * `token`. Answers `{ ready, close }`: `ready` resolves to the address to
  * write into the config, or rejects when nothing could listen.
  */
-export function tuffProxy(target, token) {
+export function taskalignlyProxy(target, token) {
   const secret = randomBytes(24).toString('hex')
   const up = new URL(target)
   const send = up.protocol === 'https:' ? httpsRequest : httpRequest
@@ -121,8 +121,8 @@ const WORDS_MAX = 64 * 1024
 /* How many calls are judged, and uploads sent, at once; past that, a refusal. */
 const JUDGED_AT_ONCE = 16
 const SENT_AT_ONCE = 4
-const NO_RULES = 'Refused by the Tuff runner: its guard for this run is not ready, so this call could not be checked.'
-const BUSY = 'Refused by the Tuff runner: too many calls at once to check. Try again.'
+const NO_RULES = 'Refused by the Taskalignly runner: its guard for this run is not ready, so this call could not be checked.'
+const BUSY = 'Refused by the Taskalignly runner: too many calls at once to check. Try again.'
 
 /* POSIX sh's own quoting: the one character it cannot hold inside single quotes, closed around. */
 const shq = (s) => `'${String(s).replaceAll("'", `'\\''`)}'`
@@ -140,7 +140,7 @@ const shq = (s) => `'${String(s).replaceAll("'", `'\\''`)}'`
 export function uploadScript(socket) {
   return [
     '#!/bin/sh',
-    '# A file from the disk into Tuff, for one run of Tuff’s runner.',
+    '# A file from the disk into Taskalignly, for one run of Taskalignly’s runner.',
     '# The runner reads the file, checks it and sends it with the agent’s token: this only hands it the words.',
     'c=',
     'for x in /usr/bin/curl /bin/curl; do if [ -x "$x" ]; then c=$x; break; fi; done',
@@ -149,13 +149,13 @@ export function uploadScript(socket) {
     'n=$#',
     'for a do set -- "$@" --data-urlencode "arg=$a"; done',
     'shift "$n"',
-    `a=$("$c" -q -s -f --noproxy "*" --connect-timeout 5 --max-time 330 --unix-socket ${shq(socket)} -H "Expect:" --data-urlencode "cwd=$d" "$@" http://tuff-runner/upload 2>/dev/null) || a=`,
+    `a=$("$c" -q -s -f --noproxy "*" --connect-timeout 5 --max-time 330 --unix-socket ${shq(socket)} -H "Expect:" --data-urlencode "cwd=$d" "$@" http://taskalignly-runner/upload 2>/dev/null) || a=`,
     'case $a in',
     '  "ok "*) printf "%s\\n" "${a#ok }"; exit 0 ;;',
     '  "no "*) printf "%s\\n" "${a#no }" >&2; exit 1 ;;',
-    '  "") echo "Could not reach the Tuff runner for this run. If commands here have no network, use upload_file instead." >&2; exit 1 ;;',
+    '  "") echo "Could not reach the Taskalignly runner for this run. If commands here have no network, use upload_file instead." >&2; exit 1 ;;',
     'esac',
-    'echo "The Tuff runner gave an answer that could not be read." >&2',
+    'echo "The Taskalignly runner gave an answer that could not be read." >&2',
     'exit 1',
     '',
   ].join('\n')
@@ -210,7 +210,7 @@ function realish(p) {
 
 /* A Unix socket's path has a short limit (104 bytes on a Mac); the longer of a room's two, at its root. */
 const SOCKET_MOST = 100
-const longest = (root) => join(root, 'tuff-runner-XXXXXX', 'upload.sock')
+const longest = (root) => join(root, 'taskalignly-runner-XXXXXX', 'upload.sock')
 /* What a room's path may hold: nothing a shell splits, globs or unescapes, so the upload program's path is one word written out. */
 const PLAIN_PATH = /^[\w./-]+$/
 /* How often the room's folders are looked at besides what `fs.watch` says. */
@@ -265,22 +265,22 @@ function served(handle) {
  * own, mode 700, each with a socket (a Unix socket, or on Windows a pipe
  * with a random name) the runner itself answers on:
  *
- * - The guard's, `tuff-runner-…/run.sock` and nothing else: `POST /guard`,
+ * - The guard's, `taskalignly-runner-…/run.sock` and nothing else: `POST /guard`,
  *   Claude Code's JSON for one hooked call, answered `allow` or
  *   `deny <reason>` by `judge` (`guard.js`) with the run's rules
  *   (`guard()`); until they are set, every call is refused. Its path is in
  *   Claude Code's hook and in no variable the agent is handed.
- * - The upload's, `tuff-runner-…/upload.sock` beside `tuff-upload`, the
+ * - The upload's, `taskalignly-runner-…/upload.sock` beside `taskalignly-upload`, the
  *   program a run's commands upload with (`uploadScript`; on Windows a
  *   `.cmd` that runs `client.js` with the runner's Node), named by its
- *   path in Claude Code's prompt and by `TUFF_UPLOAD` in every run's
+ *   path in Claude Code's prompt and by `TASKALIGNLY_UPLOAD` in every run's
  *   environment: `POST /upload`, the command's words (`arg`, in
  *   order) and the folder it ran in (`cwd`), as a form. The runner reads
  *   the file — its real path inside `work`, the run's working folder, read
  *   from the opened file, links followed, no larger than the ceiling
  *   (`readUpload`) — finds the task's project and sends it with `token` to
  *   `server`, and answers `ok <the line the program prints>` or
- *   `no <the refusal>`. Nothing reaches Tuff before every check has
+ *   `no <the refusal>`. Nothing reaches Taskalignly before every check has
  *   passed, and nothing the token could read beyond the new file's id
  *   comes back.
  *
@@ -310,7 +310,7 @@ export function runRoom({
   token,
   root,
   work,
-  prefix = 'tuff-runner-',
+  prefix = 'taskalignly-runner-',
   node = process.execPath,
   client = fileURLToPath(new URL('./client.js', import.meta.url)),
   platform = process.platform,
@@ -338,7 +338,7 @@ export function runRoom({
   try {
     const dir = folder()
     const guardDir = windows ? null : folder()
-    const pipe = () => `\\\\.\\pipe\\tuff-run-${randomBytes(24).toString('hex')}`
+    const pipe = () => `\\\\.\\pipe\\taskalignly-run-${randomBytes(24).toString('hex')}`
     const socket = windows ? pipe() : join(guardDir, 'run.sock')
     const uploadSocket = windows ? pipe() : join(dir, 'upload.sock')
     /* Past the limit still (a root that would not do, and no `/tmp`): no room for this run rather than a socket somewhere shared. */
@@ -346,13 +346,13 @@ export function runRoom({
       throw new Error('the run’s folder has too long a path for a socket')
     let program
     if (windows) {
-      program = join(dir, 'tuff-upload.cmd')
+      program = join(dir, 'taskalignly-upload.cmd')
       writeFileSync(program, ['@echo off', `"${node}" "${client}" upload "${uploadSocket}" %*`, ''].join('\r\n'), {
         mode: 0o500,
         flag: 'wx',
       })
     } else {
-      program = join(dir, 'tuff-upload')
+      program = join(dir, 'taskalignly-upload')
       writeFileSync(program, uploadScript(uploadSocket), { mode: 0o500, flag: 'wx' })
     }
     /* The guard's rules for this run, once the runner knows them; none, and every call is refused. */
@@ -415,7 +415,7 @@ export function runRoom({
         const words =
           e instanceof Refused
             ? e.message
-            : `Could not reach Tuff (${e?.cause?.code ?? e?.code ?? e?.message ?? 'error'}). Try again, or use upload_file instead.`
+            : `Could not reach Taskalignly (${e?.cause?.code ?? e?.code ?? e?.message ?? 'error'}). Try again, or use upload_file instead.`
         return answer(res, `no ${words.replace(/[\r\n]+/g, ' ')}`)
       } finally {
         sending--
@@ -455,7 +455,7 @@ export function runRoom({
           same(now.us, was.us, SOCKET) &&
           same(now.p, was.p, FILE) &&
           readdirSync(guardDir).join('/') === 'run.sock' &&
-          readdirSync(dir).sort().join('/') === 'tuff-upload/upload.sock'
+          readdirSync(dir).sort().join('/') === 'taskalignly-upload/upload.sock'
         )
       } catch {
         return false

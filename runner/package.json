@@ -1,18 +1,18 @@
 {
-  "name": "@usetuff/runner",
+  "name": "@taskalignly/runner",
   "version": "0.8.0",
-  "description": "Waits for work given to your Tuff agent and starts a fresh Claude Code, Codex, Grok Build, Cursor or Antigravity process on your machine for each piece.",
+  "description": "Waits for work given to your Taskalignly agent and starts a fresh Claude Code, Codex, Grok Build, Cursor or Antigravity process on your machine for each piece.",
   "license": "AGPL-3.0-only",
-  "homepage": "https://usetuff.com",
+  "homepage": "https://taskalignly.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/usetuff/tuff.git",
+    "url": "git+https://github.com/taskalignly/taskalignly.git",
     "directory": "runner"
   },
-  "keywords": ["tuff", "claude-code", "codex", "grok", "cursor", "antigravity", "acp", "agent", "runner"],
+  "keywords": ["taskalignly", "claude-code", "codex", "grok", "cursor", "antigravity", "acp", "agent", "runner"],
   "type": "module",
   "bin": {
-    "tuff-runner": "bin/runner.js"
+    "taskalignly-runner": "bin/runner.js"
   },
   "files": ["bin/", "src/", "README.md", "LICENSE"],
   "engines": {

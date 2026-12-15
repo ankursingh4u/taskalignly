@@ -120,7 +120,7 @@ function Check({ siteKey, round, onToken }: { siteKey: string; round: number; on
  * anyway. In the check's own slot, so nothing under it moves; the link
  * opens in the browser, where the app sends any feedback page.
  */
-const inTheMacApp = () => typeof window !== 'undefined' && 'tuffDesktop' in window
+const inTheMacApp = () => typeof window !== 'undefined' && 'taskalignlyDesktop' in window
 
 function InBrowser() {
   return (
@@ -214,7 +214,7 @@ function usePage(slug: string): { page: FeedbackPublic | null; missing: boolean;
     }
   }, [slug])
   useEffect(() => {
-    document.title = state.page ? W.title(state.page.name) : 'Tuff'
+    document.title = state.page ? W.title(state.page.name) : 'Taskalignly'
     /* The workspace's mark on the tab, where its plan wears one. */
     wearBrand(state.page?.brand ?? null)
   }, [state.page])

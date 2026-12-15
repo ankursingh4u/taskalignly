@@ -4,7 +4,7 @@ import { generateKeyPairSync } from 'node:crypto'
 
 /* A deployment at an address of its own, and the GitHub App a person
    connects in Account settings — before anything reads the environment. */
-process.env.APP_URL = 'https://tuff.example.org/'
+process.env.APP_URL = 'https://taskalignly.example.org/'
 process.env.GITHUB_CLIENT_ID = 'app-client'
 process.env.GITHUB_CLIENT_SECRET = 'app-secret'
 process.env.GITHUB_WEBHOOK_SECRET = 'test-secret'
@@ -58,7 +58,7 @@ test('connecting GitHub sends the person back to APP_URL, and trades the code wi
   assert.equal(start.status, 200)
   const to = new URL(((await start.json()) as { url: string }).url)
   assert.equal(to.origin + to.pathname, 'https://github.com/login/oauth/authorize')
-  assert.equal(to.searchParams.get('redirect_uri'), 'https://tuff.example.org/auth/github/callback')
+  assert.equal(to.searchParams.get('redirect_uri'), 'https://taskalignly.example.org/auth/github/callback')
 
   const done = await app.request('/api/github/me', {
     method: 'POST',
@@ -66,5 +66,5 @@ test('connecting GitHub sends the person back to APP_URL, and trades the code wi
     body: JSON.stringify({ code: 'the-code', state: to.searchParams.get('state') }),
   })
   assert.equal(done.status, 201)
-  assert.deepEqual(traded, ['https://tuff.example.org/auth/github/callback'])
+  assert.deepEqual(traded, ['https://taskalignly.example.org/auth/github/callback'])
 })

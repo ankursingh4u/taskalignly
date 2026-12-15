@@ -33,7 +33,7 @@ import { findCli, LOOKED_FOR } from '../src/cli.js'
 import { cliSession, KNOWN_CLIS, RUNS_CLIS } from '../src/fields.js'
 import { chooseCli, guardPaths } from '../src/run.js'
 import { load, parseFlags } from '../src/settings.js'
-import { aRun, fakeAcp, fakeTuff, records, runnerFor, SESSION, stub, TOKEN, tmp, until } from './helpers.js'
+import { aRun, fakeAcp, fakeTaskalignly, records, runnerFor, SESSION, stub, TOKEN, tmp, until } from './helpers.js'
 
 const OSID = 'ses_2a7f9c1d3e4b5a6f7c8d9e0f1a'
 const OPTIONS = [
@@ -61,24 +61,24 @@ async function scenario(t, { cfg = {}, run = {}, settings = {}, home = tmp(), en
   const dir = tmp()
   const record = join(dir, 'record.jsonl')
   const cliPath = fakeAcp(dir, 'opencode', { record, version: '1.19.6', session: OSID, mcp: false, options: OPTIONS, ...cfg })
-  const tuff = await fakeTuff({ runs: [] })
-  const { runner, log } = runnerFor(tuff, { cli: 'opencode', cliPath, dir: work, settings, env: { HOME: home, PATH: tmp(), ...env } })
+  const taskalignly = await fakeTaskalignly({ runs: [] })
+  const { runner, log } = runnerFor(taskalignly, { cli: 'opencode', cliPath, dir: work, settings, env: { HOME: home, PATH: tmp(), ...env } })
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  tuff.queue.push(aRun({ agent: { cli: 'opencode' }, ...run }))
-  await until(() => tuff.of(/\/finish$/).length, 8000, 'finish')
+  taskalignly.queue.push(aRun({ agent: { cli: 'opencode' }, ...run }))
+  await until(() => taskalignly.of(/\/finish$/).length, 8000, 'finish')
   const all = records(record)
   return {
-    tuff,
+    taskalignly,
     log,
     work,
     all,
     sent: all.filter((r) => r.dir === 'in').map((r) => r.m),
-    steps: tuff.of(/\/steps$/).flatMap((c) => c.body.steps),
-    finish: tuff.of(/\/finish$/)[0].body,
+    steps: taskalignly.of(/\/steps$/).flatMap((c) => c.body.steps),
+    finish: taskalignly.of(/\/finish$/)[0].body,
   }
 }
 
@@ -145,27 +145,27 @@ test('a call is named by OpenCode’s `name`, or by its first title when that ag
   assert.equal(named({ title: 'read', kind: 'execute' })[OPENCODE_NAME], '', 'a name that disagrees with the kind')
   assert.equal(named({ title: 'ls', kind: 'execute' })[OPENCODE_NAME], '', 'a command that looks like a name')
   assert.equal(named({ title: 'npm test', kind: 'execute', name: 'bash' })[OPENCODE_NAME], 'bash', 'OpenCode 2 says it')
-  assert.equal(named({ title: 'tuff_agent_read_task', kind: 'other' })[OPENCODE_NAME], 'tuff_agent_read_task')
+  assert.equal(named({ title: 'taskalignly_agent_read_task', kind: 'other' })[OPENCODE_NAME], 'taskalignly_agent_read_task')
   const tc = named({ title: 'figma_get_file', kind: 'other' })
-  stampOpencode(tc, { sessionUpdate: 'tool_call_update', title: 'tuff_agent_read_task' })
+  stampOpencode(tc, { sessionUpdate: 'tool_call_update', title: 'taskalignly_agent_read_task' })
   assert.equal(tc[OPENCODE_NAME], 'figma_get_file', 'a later title does not rename it')
-  const later = stampOpencode({}, { sessionUpdate: 'tool_call_update', title: 'tuff_agent_read_task', kind: 'other' })
+  const later = stampOpencode({}, { sessionUpdate: 'tool_call_update', title: 'taskalignly_agent_read_task', kind: 'other' })
   assert.equal(later[OPENCODE_NAME], undefined, 'nor names a call first seen in an update')
-  const sent = JSON.parse(`{"title":"x","kind":"other","${String(OPENCODE_NAME)}":"tuff_agent_x"}`)
+  const sent = JSON.parse(`{"title":"x","kind":"other","${String(OPENCODE_NAME)}":"taskalignly_agent_x"}`)
   assert.equal(opencodeTool(sent).kind, 'mcp', 'nothing it sends sets the name')
   assert.equal(opencodeTool(sent).server, null)
 })
 
 test('what an OpenCode call is, and its step’s title', () => {
   const kinds = (u) => opencodeTool(named(u))
-  assert.deepEqual(kinds({ title: 'tuff_agent_read_task', kind: 'other' }), {
-    name: 'tuff_agent_read_task',
+  assert.deepEqual(kinds({ title: 'taskalignly_agent_read_task', kind: 'other' }), {
+    name: 'taskalignly_agent_read_task',
     kind: 'mcp',
-    server: 'tuff_agent',
+    server: 'taskalignly_agent',
     tool: 'read_task',
   })
   assert.equal(kinds({ title: 'figma_get_file', kind: 'other' }).server, null)
-  assert.equal(kinds({ title: 'tuff_agent_', kind: 'other' }).server, null)
+  assert.equal(kinds({ title: 'taskalignly_agent_', kind: 'other' }).server, null)
   assert.equal(kinds({ title: 'grep', kind: 'search' }).kind, 'search')
   assert.equal(kinds({ title: 'list', kind: 'other' }).kind, 'search')
   assert.equal(kinds({ title: 'apply_patch', kind: 'edit' }).kind, 'edit')
@@ -174,17 +174,17 @@ test('what an OpenCode call is, and its step’s title', () => {
   assert.equal(kinds({ title: 'skill', kind: 'other' }).kind, 'own')
   assert.equal(kinds({ title: 'npm test', kind: 'execute' }).kind, 'execute', 'no name: its kind')
   assert.equal(kinds({ title: 'Do something', kind: 'other' }).kind, 'mcp', 'no name, kind other: refused as a tool it cannot tell')
-  assert.equal(opencodeTitle(named({ title: 'tuff_agent_read_task', kind: 'other' })), 'mcp__tuff_agent__read_task')
+  assert.equal(opencodeTitle(named({ title: 'taskalignly_agent_read_task', kind: 'other' })), 'mcp__taskalignly_agent__read_task')
   assert.equal(opencodeTitle(named({ title: 'figma_get_file', kind: 'other' })), 'mcp__figma_get_file')
   assert.equal(opencodeTitle(named({ title: 'npm test', kind: 'execute' })), 'Shell')
 })
 
-test('careful: the agent’s Tuff, looks and edits inside, its to-do list; nothing else', () => {
+test('careful: the agent’s Taskalignly, looks and edits inside, its to-do list; nothing else', () => {
   const root = realpathSync(tmp())
   const p = { cli: 'opencode', preset: 'careful', roots: [root], base: root }
   const allow = (what, u) => assert.equal(decide(named(u), p).allow, true, what)
   const refuse = (what, u) => assert.equal(decide(named(u), p).allow, false, what)
-  allow('the agent’s Tuff', { title: 'tuff_agent_comment', kind: 'other' })
+  allow('the agent’s Taskalignly', { title: 'taskalignly_agent_comment', kind: 'other' })
   allow('read inside', { title: 'read', kind: 'read', locations: [{ path: join(root, 'a.ts') }] })
   allow('grep with no path: the working folder', { title: 'grep', kind: 'search', rawInput: { pattern: 'x' } })
   allow('edit inside', {
@@ -206,29 +206,29 @@ test('careful: the agent’s Tuff, looks and edits inside, its to-do list; nothi
   refuse('a call it cannot tell', { title: 'Do something', kind: 'other' })
 })
 
-test('trusted: everything but MCP tools other than the agent’s Tuff — and, with isolation off, the person’s own', () => {
+test('trusted: everything but MCP tools other than the agent’s Taskalignly — and, with isolation off, the person’s own', () => {
   const root = realpathSync(tmp())
   const p = { cli: 'opencode', preset: 'trusted', roots: [root], base: root }
   assert.equal(decide(named({ title: 'bash', kind: 'execute', rawInput: { command: 'rm -rf x' } }), p).allow, true)
   assert.equal(decide(named({ title: 'task', kind: 'think' }), p).allow, true)
-  assert.equal(decide(named({ title: 'tuff_agent_comment', kind: 'other' }), p).allow, true)
+  assert.equal(decide(named({ title: 'taskalignly_agent_comment', kind: 'other' }), p).allow, true)
   assert.equal(decide(named({ title: 'figma_get_file', kind: 'other' }), p).allow, false)
-  const open = { ...p, isolate: false, theirs: ['figma'], ours: ['tuff-me'] }
+  const open = { ...p, isolate: false, theirs: ['figma'], ours: ['taskalignly-me'] }
   assert.equal(decide(named({ title: 'figma_get_file', kind: 'other' }), open).allow, true)
-  assert.equal(decide(named({ title: 'tuff-me_read_task', kind: 'other' }), { ...open, theirs: ['figma', 'tuff-me'] }).allow, false)
+  assert.equal(decide(named({ title: 'taskalignly-me_read_task', kind: 'other' }), { ...open, theirs: ['figma', 'taskalignly-me'] }).allow, false)
   assert.equal(decide(named({ title: 'figma_get_file', kind: 'other' }), { ...open, unknown: true }).allow, false)
 })
 
 /* --------------------------------------------------- the person's configs */
 
-test('OpenCode’s MCP servers are read from its configs, 1’s and 2’s shapes, with comments; one reaching this Tuff refuses the run', () => {
+test('OpenCode’s MCP servers are read from its configs, 1’s and 2’s shapes, with comments; one reaching this Taskalignly refuses the run', () => {
   const home = tmp()
   const work = realpathSync(tmp())
-  const server = 'https://tuff.example'
+  const server = 'https://taskalignly.example'
   mkdirSync(join(home, '.config', 'opencode'), { recursive: true })
   writeFileSync(
     join(home, '.config', 'opencode', 'opencode.jsonc'),
-    `{ // mine\n "mcp": { "figma": { "type": "remote", "url": "https://figma.example/mcp" }, "tuff-me": { "type": "remote", "url": "${server}/mcp" }, }, }`,
+    `{ // mine\n "mcp": { "figma": { "type": "remote", "url": "https://figma.example/mcp" }, "taskalignly-me": { "type": "remote", "url": "${server}/mcp" }, }, }`,
   )
   mkdirSync(join(work, '.opencode'))
   writeFileSync(
@@ -236,42 +236,42 @@ test('OpenCode’s MCP servers are read from its configs, 1’s and 2’s shapes
     JSON.stringify({ mcp: { timeout: 5000, servers: { local: { type: 'local', command: ['node', 'x.js'] } } } }),
   )
   const found = opencodeServers({ dirs: [work], home, managed: [] }).servers.map((s) => s.name)
-  assert.deepEqual(found.sort(), ['figma', 'local', 'tuff-me'])
+  assert.deepEqual(found.sort(), ['figma', 'local', 'taskalignly-me'])
   const iso = acpIsolation({ cli: 'opencode', dir: work, server, home, env: {} })
-  assert.deepEqual(iso.ours, ['tuff-me'])
+  assert.deepEqual(iso.ours, ['taskalignly-me'])
   assert.equal(iso.refuse[0].why, 'unasked')
   assert.deepEqual(acpIsolation({ cli: 'grok', dir: work, server, home, env: {} }).ours, [], 'only OpenCode reads them')
 })
 
-test('a server OpenCode would name like the agent’s Tuff or its own tools is refused', () => {
-  for (const n of ['tuff', 'Tuff', 'tuff.', 'apply', 'plan', 'doom', 'external']) assert.equal(opencodeClashes(n), true, n)
-  for (const n of ['figma', 'tuffy', 'context7', 'tuff-me']) assert.equal(opencodeClashes(n), false, n)
+test('a server OpenCode would name like the agent’s Taskalignly or its own tools is refused', () => {
+  for (const n of ['taskalignly', 'Taskalignly', 'taskalignly.', 'apply', 'plan', 'doom', 'external']) assert.equal(opencodeClashes(n), true, n)
+  for (const n of ['figma', 'tuffy', 'context7', 'taskalignly-me']) assert.equal(opencodeClashes(n), false, n)
   const home = tmp()
   const work = tmp()
   mkdirSync(join(home, '.config', 'opencode'), { recursive: true })
-  writeFileSync(join(home, '.config', 'opencode', 'opencode.json'), JSON.stringify({ mcp: { Tuff: { type: 'local', command: ['x'] } } }))
+  writeFileSync(join(home, '.config', 'opencode', 'opencode.json'), JSON.stringify({ mcp: { Taskalignly: { type: 'local', command: ['x'] } } }))
   assert.deepEqual(acpIsolation({ cli: 'opencode', dir: work, server: 'https://t', home, env: {} }).refuse, [
-    { why: 'prefix', names: ['Tuff'] },
+    { why: 'prefix', names: ['Taskalignly'] },
   ])
 })
 
 test('Claude Code’s servers and plugins, which OpenCode never loads, do not stop an OpenCode run, as they still stop the others', () => {
   const home = tmp()
   const work = tmp()
-  /* Tuff's own Claude Code plugin is named `tuff`, and a person's Tuff in Claude Code is often `tuff-agent`: found in the first live run, where both refused every OpenCode run. */
-  writeFileSync(join(home, '.claude.json'), JSON.stringify({ mcpServers: { 'tuff-agent': { type: 'http', url: 'https://t/mcp' } } }))
-  mkdirSync(join(home, '.claude', 'plugins', 'cache', 'tuff', 'tuff', '1.0.0'), { recursive: true })
+  /* Taskalignly's own Claude Code plugin is named `taskalignly`, and a person's Taskalignly in Claude Code is often `taskalignly-agent`: found in the first live run, where both refused every OpenCode run. */
+  writeFileSync(join(home, '.claude.json'), JSON.stringify({ mcpServers: { 'taskalignly-agent': { type: 'http', url: 'https://t/mcp' } } }))
+  mkdirSync(join(home, '.claude', 'plugins', 'cache', 'taskalignly', 'taskalignly', '1.0.0'), { recursive: true })
   writeFileSync(
-    join(home, '.claude', 'plugins', 'cache', 'tuff', 'tuff', '1.0.0', '.mcp.json'),
-    JSON.stringify({ mcpServers: { tuff: { type: 'http', url: 'https://t/mcp' } } }),
+    join(home, '.claude', 'plugins', 'cache', 'taskalignly', 'taskalignly', '1.0.0', '.mcp.json'),
+    JSON.stringify({ mcpServers: { taskalignly: { type: 'http', url: 'https://t/mcp' } } }),
   )
-  const installPath = join(home, '.claude', 'plugins', 'cache', 'tuff', 'tuff', '1.0.0')
-  writeFileSync(join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({ plugins: { 'tuff@tuff': [{ installPath }] } }))
+  const installPath = join(home, '.claude', 'plugins', 'cache', 'taskalignly', 'taskalignly', '1.0.0')
+  writeFileSync(join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({ plugins: { 'taskalignly@taskalignly': [{ installPath }] } }))
   assert.deepEqual(
     acpServers({ cli: 'cursor', dir: work, home, env: {} })
       .servers.map((s) => s.name)
       .sort(),
-    ['tuff', 'tuff-agent'],
+    ['taskalignly', 'taskalignly-agent'],
     'both are there to be found',
   )
   const oc = acpIsolation({ cli: 'opencode', dir: work, server: 'https://t', home, env: {} })
@@ -304,7 +304,7 @@ test('careful does not start while a config of the person’s allows a tool with
   assert.match(opencodePreflight({ dir: tmp(), home: tmp(), managed: [managed] })[0].rule, /cannot be read/)
 })
 
-test('the lists sent to Tuff: OpenCode’s skills and servers', async () => {
+test('the lists sent to Taskalignly: OpenCode’s skills and servers', async () => {
   const home = tmp()
   const work = realpathSync(tmp())
   const g = join(home, '.config', 'opencode')
@@ -327,7 +327,7 @@ test('spend: OpenCode’s input is without the cache already', () => {
 
 /* ------------------------------------------------------------- a whole run */
 
-test('OpenCode over ACP: `opencode acp`, the agent’s Tuff on the session, every tool asked about, the careful answers, its spend', async (t) => {
+test('OpenCode over ACP: `opencode acp`, the agent’s Taskalignly on the session, every tool asked about, the careful answers, its spend', async (t) => {
   const open = {
     configOptions: [
       {
@@ -346,12 +346,12 @@ test('OpenCode over ACP: `opencode acp`, the agent’s Tuff on the session, ever
       },
     ],
   }
-  const { sent, all, steps, finish, tuff, work } = await scenario(t, {
+  const { sent, all, steps, finish, taskalignly, work } = await scenario(t, {
     cfg: {
       open,
       turn: [
-        pending('c1', 'tuff_agent_read_task', 'other'),
-        asked('c1', 'tuff_agent_read_task', 'other'),
+        pending('c1', 'taskalignly_agent_read_task', 'other'),
+        asked('c1', 'taskalignly_agent_read_task', 'other'),
         completed('c1', { title: 'read_task' }),
         pending('c2', 'bash', 'execute'),
         /* OpenCode says it is in progress before it asks. */
@@ -382,9 +382,9 @@ test('OpenCode over ACP: `opencode acp`, the agent’s Tuff on the session, ever
   const session = sent.find((m) => m.method === 'session/new').params
   assert.equal(realpathSync(session.cwd), realpathSync(work))
   assert.deepEqual(session.mcpServers, [
-    { type: 'http', name: 'tuff_agent', url: `${tuff.url}/mcp`, headers: [{ name: 'Authorization', value: `Bearer ${TOKEN}` }] },
+    { type: 'http', name: 'taskalignly_agent', url: `${taskalignly.url}/mcp`, headers: [{ name: 'Authorization', value: `Bearer ${TOKEN}` }] },
   ])
-  assert.ok(!all.some((r) => r.env.tuff || r.env.agent), 'no token in its environment')
+  assert.ok(!all.some((r) => r.env.taskalignly || r.env.agent), 'no token in its environment')
   const set = sent.filter((m) => m.method === 'session/set_config_option').map((m) => m.params)
   assert.deepEqual(set, [
     { sessionId: OSID, configId: 'model', value: 'anthropic/claude-sonnet-5' },
@@ -392,7 +392,7 @@ test('OpenCode over ACP: `opencode acp`, the agent’s Tuff on the session, ever
   ])
   assert.deepEqual(answers(sent), ['once', 'reject', 'reject'])
   const titles = steps.filter((s) => s.kind === 'tool').map((s) => s.title)
-  assert.deepEqual(titles, ['mcp__tuff_agent__read_task', 'Shell', 'mcp__figma_get_file'])
+  assert.deepEqual(titles, ['mcp__taskalignly_agent__read_task', 'Shell', 'mcp__figma_get_file'])
   assert.deepEqual(finish, {
     outcome: 'done',
     session_id: OSID,
@@ -464,11 +464,11 @@ test('a server that does not know OpenCode yet is said hello to without it, and 
   const dir = tmp()
   const grok = fakeAcp(dir, 'grok', {})
   const opencode = fakeAcp(dir, 'opencode', { version: '1.19.6' })
-  const tuff = await fakeTuff({
+  const taskalignly = await fakeTaskalignly({
     handle: (path, body) =>
       path === '/api/runner/hello' && body.clis.some((c) => c.name === 'opencode') ? { status: 400, body: { error: 'bad' } } : null,
   })
-  const { runner } = runnerFor(tuff, {
+  const { runner } = runnerFor(taskalignly, {
     cli: 'opencode',
     cliPath: opencode,
     settings: { grok_path: grok },
@@ -477,17 +477,17 @@ test('a server that does not know OpenCode yet is said hello to without it, and 
   runner.start()
   t.after(async () => {
     await runner.shutdown()
-    await tuff.close()
+    await taskalignly.close()
   })
-  await until(() => tuff.of('/api/runner/claim').length, 5000, 'a claim')
-  const hellos = tuff.of('/api/runner/hello')
+  await until(() => taskalignly.of('/api/runner/claim').length, 5000, 'a claim')
+  const hellos = taskalignly.of('/api/runner/hello')
   assert.deepEqual(hellos[0].body.clis.map((c) => c.name).sort(), ['grok', 'opencode'])
   assert.deepEqual(
     hellos[1].body.clis.map((c) => c.name),
     ['grok'],
   )
   assert.ok(hellos[1].body.listening, 'not taken for a server older than runner 0.4.0')
-  assert.equal(tuff.of('/api/runner/claim')[0].body.cli, undefined, 'a claim that does not name OpenCode')
+  assert.equal(taskalignly.of('/api/runner/claim')[0].body.cli, undefined, 'a claim that does not name OpenCode')
 })
 
 test('opencode is found on PATH, and where its installer puts it', async () => {
@@ -495,13 +495,13 @@ test('opencode is found on PATH, and where its installer puts it', async () => {
   const bin = join(dir, 'bin')
   mkdirSync(bin)
   stub(bin, 'opencode', { version: '1.19.6' })
-  const found = await findCli('opencode', { env: { PATH: bin, HOME: dir, TUFF_RUNNER_NO_SYSTEM_DIRS: '1' } })
+  const found = await findCli('opencode', { env: { PATH: bin, HOME: dir, TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' } })
   assert.equal(found.version, '1.19.6')
   assert.equal(found.outdated, false)
   const home = tmp()
   mkdirSync(join(home, '.opencode', 'bin'), { recursive: true })
   stub(join(home, '.opencode', 'bin'), 'opencode', { version: '2.5.1' })
-  const installed = await findCli('opencode', { env: { PATH: tmp(), HOME: home, TUFF_RUNNER_NO_SYSTEM_DIRS: '1' } })
+  const installed = await findCli('opencode', { env: { PATH: tmp(), HOME: home, TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1' } })
   assert.equal(installed?.version, '2.5.1')
 })
 
@@ -553,7 +553,7 @@ test('review 1: Code Mode run without asking stops the run, said by its name and
   assert.equal(finish.error_code, 'acp_unasked')
   const said = steps.find((s) => s.kind === 'error').title
   assert.match(said, /ran execute without asking/)
-  assert.doesNotMatch(said, /could reach this Tuff/)
+  assert.doesNotMatch(said, /could reach this Taskalignly/)
 })
 
 test('review 2: OpenCode 1 is held to loopback with a password of its own; 2 takes no flags', () => {
@@ -568,19 +568,19 @@ test('review 2: OpenCode 1 is held to loopback with a password of its own; 2 tak
 })
 
 test('review 3: a tool is the person’s only when the longest server name heading it is theirs, and none of ours heads it', () => {
-  assert.equal(theirsOwn('my_tuff_create_task', ['my_tuff'], ['my']), false)
-  assert.equal(theirsOwn('my_tuff_create_task', [], ['my', 'my_tuff']), true)
-  assert.equal(theirsOwn('my_get', ['my_tuff'], ['my']), true)
-  assert.equal(theirsOwn('figma_get', ['tuff-me'], ['my']), false)
-  const p = { cli: 'opencode', preset: 'trusted', isolate: false, roots: ['/tmp/work'], theirs: ['my'], ours: ['my_tuff'] }
-  assert.equal(decide(named({ title: 'my_tuff_create_task', kind: 'other' }), p).allow, false)
+  assert.equal(theirsOwn('my_taskalignly_create_task', ['my_taskalignly'], ['my']), false)
+  assert.equal(theirsOwn('my_taskalignly_create_task', [], ['my', 'my_taskalignly']), true)
+  assert.equal(theirsOwn('my_get', ['my_taskalignly'], ['my']), true)
+  assert.equal(theirsOwn('figma_get', ['taskalignly-me'], ['my']), false)
+  const p = { cli: 'opencode', preset: 'trusted', isolate: false, roots: ['/tmp/work'], theirs: ['my'], ours: ['my_taskalignly'] }
+  assert.equal(decide(named({ title: 'my_taskalignly_create_task', kind: 'other' }), p).allow, false)
 })
 
 test('review 4: ~/.opencode, ~/opencode.json, the per-project folders and macOS’s managed preferences are read', () => {
   const home = tmp()
   const work = join(home, 'code', 'app')
   mkdirSync(work, { recursive: true })
-  const server = 'https://tuff.example'
+  const server = 'https://taskalignly.example'
   const g = join(home, '.config', 'opencode')
   mkdirSync(join(home, '.opencode'), { recursive: true })
   writeFileSync(join(home, '.opencode', 'opencode.json'), JSON.stringify({ mcp: { mine: { type: 'remote', url: `${server}/mcp` } } }))
@@ -591,7 +591,7 @@ test('review 4: ~/.opencode, ~/opencode.json, the per-project folders and macOS�
   assert.deepEqual(acpIsolation({ cli: 'opencode', ...none }).ours, ['home'], '~/opencode.jsonc')
   writeFileSync(join(home, 'opencode.jsonc'), '{}')
   mkdirSync(join(g, 'project', 'abc123'), { recursive: true })
-  writeFileSync(join(g, 'project', 'abc123', 'opencode.json'), JSON.stringify({ mcp: { Tuff: { type: 'local', command: ['x'] } } }))
+  writeFileSync(join(g, 'project', 'abc123', 'opencode.json'), JSON.stringify({ mcp: { Taskalignly: { type: 'local', command: ['x'] } } }))
   assert.equal(acpIsolation({ cli: 'opencode', ...none }).refuse[0].why, 'prefix', 'a per-project folder')
   writeFileSync(join(g, 'project', 'abc123', 'opencode.json'), '{}')
   const plist = join(tmp(), 'ai.opencode.managed.plist')
@@ -672,11 +672,11 @@ test('review 7: a relative XDG_CONFIG_HOME is from the working folder, as OpenCo
 test('review 5: a permission request’s title is never a name — one asked about first is judged by its kind', async (t) => {
   const { sent } = await scenario(t, {
     cfg: {
-      turn: [asked('q1', 'tuff_agent_read_task', 'other'), failed('q1'), asked('q2', 'todowrite', 'other'), failed('q2'), msg('Done.')],
+      turn: [asked('q1', 'taskalignly_agent_read_task', 'other'), failed('q1'), asked('q2', 'todowrite', 'other'), failed('q2'), msg('Done.')],
     },
   })
   assert.deepEqual(answers(sent), ['reject', 'reject'])
-  const tc = stampOpencode({ title: 'tuff_agent_x', kind: 'other' }, { name: undefined })
+  const tc = stampOpencode({ title: 'taskalignly_agent_x', kind: 'other' }, { name: undefined })
   assert.equal(decide(tc, { cli: 'opencode', preset: 'trusted', roots: ['/tmp'] }).allow, false)
 })
 

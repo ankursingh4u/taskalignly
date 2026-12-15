@@ -7,7 +7,7 @@ import { env } from './env.js'
  * request to read it from — a message sent to Slack by the worker, the name
  * the link previewer gives the sites it reads. `APP_URL`, else the
  * service's own (`edition.vendor`); on your own server without `APP_URL`,
- * empty, and whatever needs it does without rather than naming usetuff.com.
+ * empty, and whatever needs it does without rather than naming taskalignly.com.
  */
 export function siteUrl(appUrl: string, vendorSite: string | null): string {
   return appUrl || vendorSite || ''
@@ -64,12 +64,12 @@ export function needSiteUrl(s: { appUrl: string; vendorSite: string | null; live
   if (!s.live || siteUrl(s.appUrl, s.vendorSite)) return
   throw new NoSiteUrl(
     '\n!!! APP_URL is not set. In production every link this server mails, a password reset among them, is made from it\n' +
-      '!!! and never from the request. Set it to the address people open, like APP_URL=https://tuff.example.com (docs/self-hosting.md).\n' +
+      '!!! and never from the request. Set it to the address people open, like APP_URL=https://taskalignly.example.com (docs/self-hosting.md).\n' +
       '!!! Refusing to start.\n',
   )
 }
 
 /** How the link previewer names itself to the sites it reads. */
 export function botAgent(site: string): string {
-  return site ? `TuffBot/1.0 (+${site})` : 'TuffBot/1.0'
+  return site ? `TaskalignlyBot/1.0 (+${site})` : 'TaskalignlyBot/1.0'
 }

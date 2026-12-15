@@ -75,11 +75,11 @@ WORKDIR /app
 
 # What the image says it is, for `docker inspect` and the registry's page.
 # The release workflow adds the version, the commit and the date.
-LABEL org.opencontainers.image.title="Tuff" \
+LABEL org.opencontainers.image.title="Taskalignly" \
       org.opencontainers.image.description="A project manager for small teams and their AI agents: tasks, chat, docs and announcements." \
-      org.opencontainers.image.url="https://usetuff.com" \
-      org.opencontainers.image.source="https://github.com/usetuff/tuff" \
-      org.opencontainers.image.documentation="https://github.com/usetuff/tuff/blob/main/docs/self-hosting.md" \
+      org.opencontainers.image.url="https://taskalignly.com" \
+      org.opencontainers.image.source="https://github.com/taskalignly/taskalignly" \
+      org.opencontainers.image.documentation="https://github.com/taskalignly/taskalignly/blob/main/docs/self-hosting.md" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 
 # Not root. A process that can write its own code is one an injection can
@@ -125,7 +125,7 @@ ENV STORAGE_DIR=/data/storage
 #
 # No `VOLUME /backups` here, though it would keep a dump past a container
 # made without a volume: Railway refuses to build a Dockerfile with
-# `VOLUME` in it, and usetuff.com and the Railway template are built from
+# `VOLUME` in it, and taskalignly.com and the Railway template are built from
 # this one. The app looks instead: a /backups that is not a mount point
 # gets no dump, and the log and Server settings say why.
 ENV BACKUP_DIR=/backups

@@ -112,7 +112,7 @@ export type Destination =
   | { kind: 'room'; id: string; message?: { id: string; thread: string | null } }
   /* The window that connects an agent, over People & Agents — `docs/specs/palette.md`. */
   | { kind: 'connect' }
-  /* A door a workspace's own domain keeps shut, opened at usetuff.com in a
+  /* A door a workspace's own domain keeps shut, opened at taskalignly.com in a
      new tab. */
   | { kind: 'away'; url: string }
 
@@ -279,7 +279,7 @@ export function Palette({
   onQuery?: (q: string) => void
   /** Whether this person may connect an agent — `agent.connect` in `/api/me`. */
   mayConnect?: boolean
-  /** The screens a workspace's own domain keeps shut, at usetuff.com —
+  /** The screens a workspace's own domain keeps shut, at taskalignly.com —
       offered where the sidebar offers them, as links that leave. */
   away?: { key: string; label: string; url: string; icon: IconName }[]
 }) {
@@ -537,7 +537,7 @@ export function Palette({
           ...(counts[v] ? { count: counts[v] } : {}),
           go: { kind: 'view', view: v },
         })),
-      /* The doors a workspace's own domain keeps shut, at usetuff.com: its
+      /* The doors a workspace's own domain keeps shut, at taskalignly.com: its
          name beside each, so the row says where it goes. */
       ...away
         .filter((a) => !onlyHits && matches(a.label))
@@ -648,7 +648,7 @@ export function Palette({
          question. Not a task being made, which is not a place yet. */
       /* Nor connecting an agent, which is a window rather than a place, and
          a right that can be taken away after it was kept. */
-      /* Nor a door that leaves for usetuff.com, which is not a place here. */
+      /* Nor a door that leaves for taskalignly.com, which is not a place here. */
       if (go.kind !== 'create' && go.kind !== 'block' && go.kind !== 'connect' && go.kind !== 'away') {
         const { group: _g, count: _c, badge: _b, ...kept } = row
         remember(RECENT, [{ ...kept, go } as Kept, ...recent.filter((k) => k.key !== row.key)].slice(0, 5))

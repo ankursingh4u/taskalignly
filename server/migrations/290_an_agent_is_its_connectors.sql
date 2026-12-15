@@ -2,7 +2,7 @@
  * Every agent is somebody's agent, and only that person manages it — by decision, after the review of.
  *
  * Managing it was the owner's or its connector's (migration 264). The owner
- * could give somebody else's agent a new token, sign Tuff's connector in as
+ * could give somebody else's agent a new token, sign Taskalignly's connector in as
  * it, point its webhook at another address, rename it — and so read, as the
  * agent, a document its connector's colleague had chosen it for, behind a
  * second line in the panel that named only the connector. Now each of those
@@ -16,7 +16,7 @@
  * What takes access away stays the owner's too, because it hands nothing
  * over: disconnecting it (`agent_disconnect`, unchanged), taking it off a
  * project (a project's own rights, unchanged), and ending a connection
- * Tuff's connector made as it — for which the owner also sees that list
+ * Taskalignly's connector made as it — for which the owner also sees that list
  * (`agent_may_be_removed`, below).
  *
  * A connection the owner linked as somebody else's agent before this now

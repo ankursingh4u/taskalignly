@@ -1,6 +1,6 @@
 # Languages
 
-Tuff speaks English, French and Brazilian Portuguese. This adds nine, in the web app and the desktop app:
+Taskalignly speaks English, French and Brazilian Portuguese. This adds nine, in the web app and the desktop app:
 Spanish, Italian, Russian, Ukrainian, Turkish, Indonesian, Korean and
 Chinese, simplified and traditional; and Armenian (`hy`), a thirteenth,
 added after them. The Apple and Android apps stay in English; Arabic and

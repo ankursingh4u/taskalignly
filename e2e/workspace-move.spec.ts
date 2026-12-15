@@ -12,7 +12,7 @@ import { PASSWORD, drawnWhole, login, openSettings } from './helpers.js'
  *
  * The browser's half: the press opens a window drawn whole that says what
  * the file holds and asks for the password, and only its button starts the
- * export; a Tuff archive chosen in Import is uploaded and shows what it
+ * export; a Taskalignly archive chosen in Import is uploaded and shows what it
  * adds and to whom, and starts only on its own press.
  * `pnpm check` runs no worker, so neither gets further than started here —
  * the archive's contents and the round trip are the server's tests
@@ -48,18 +48,18 @@ test('the owner exports the workspace from a window that asks for the password',
   await expect(open).toBeDisabled()
 })
 
-test('a Tuff archive chosen in Import shows what it adds, and starts only on the press', async ({ page }) => {
-  const dir = await mkdtemp(join(tmpdir(), 'tuff-e2e-'))
+test('a Taskalignly archive chosen in Import shows what it adds, and starts only on the press', async ({ page }) => {
+  const dir = await mkdtemp(join(tmpdir(), 'taskalignly-e2e-'))
   try {
     /* A small archive of one project, made as the export makes them. */
     const ref = randomUUID()
     const name = `Brought back ${Date.now()}`
-    const path = join(dir, 'tuff.zip')
+    const path = join(dir, 'taskalignly.zip')
     const zip = new ZipWriter(path)
     await zip.add(
-      'tuff-export.json',
+      'taskalignly-export.json',
       JSON.stringify({
-        format: 'tuff-export',
+        format: 'taskalignly-export',
         version: 1,
         exported_at: new Date().toISOString(),
         workspace: { name: 'Elsewhere', slug: 'elsewhere' },
@@ -94,51 +94,51 @@ test('a Tuff archive chosen in Import shows what it adds, and starts only on the
     await login(page)
     await openSettings(page, 'import')
     const section = page.getByTestId('import-from')
-    await section.getByTestId('import-tuff').click()
-    const panel = section.getByTestId('import-tuff-panel')
+    await section.getByTestId('import-taskalignly').click()
+    const panel = section.getByTestId('import-taskalignly-panel')
     /* A retry lets go of what the first attempt left waiting or running. */
-    const choose = panel.getByTestId('import-tuff-choose')
-    const leftOver = panel.getByTestId('import-tuff-cancel').or(panel.getByTestId('import-stop'))
+    const choose = panel.getByTestId('import-taskalignly-choose')
+    const leftOver = panel.getByTestId('import-taskalignly-cancel').or(panel.getByTestId('import-stop'))
     await expect(choose.or(leftOver).first()).toBeVisible()
     if (await leftOver.count()) await leftOver.first().click()
     await expect(choose).toBeVisible({ timeout: 15_000 })
     await panel
-      .getByTestId('import-tuff-file')
-      .setInputFiles({ name: 'tuff.zip', mimeType: 'application/zip', buffer: await readFile(path) })
+      .getByTestId('import-taskalignly-file')
+      .setInputFiles({ name: 'taskalignly.zip', mimeType: 'application/zip', buffer: await readFile(path) })
     /* Uploaded, then read by the worker — run here, as `pnpm check` runs none. */
-    await expect(panel.getByTestId('import-tuff-reading')).toContainText('Reading the file…', { timeout: 15_000 })
+    await expect(panel.getByTestId('import-taskalignly-reading')).toContainText('Reading the file…', { timeout: 15_000 })
     const prepared = spawnSync('pnpm', ['--filter', '@tracker/server', 'exec', 'tsx', './scripts/prepare.ts'], { encoding: 'utf8' })
     expect(prepared.status, prepared.stderr).toBe(0)
     /* Read, not started: what it adds, to whom, and what stays behind — and only the press starts it. */
-    const preview = panel.getByTestId('import-tuff-preview')
+    const preview = panel.getByTestId('import-taskalignly-preview')
     await expect(preview).toContainText('From Elsewhere', { timeout: 15_000 })
-    await expect(preview.getByTestId('import-tuff-address')).toHaveText(
+    await expect(preview.getByTestId('import-taskalignly-address')).toHaveText(
       'Links to /elsewhere/… will open here only if this workspace’s address is elsewhere.',
     )
-    await expect(preview.getByTestId(`import-tuff-project-${ref}`)).toContainText(name)
-    await expect(preview.getByTestId(`import-tuff-project-${ref}`)).toContainText('Nobody here is added to it.')
-    await expect(preview.getByTestId('import-tuff-behind')).toHaveText(
+    await expect(preview.getByTestId(`import-taskalignly-project-${ref}`)).toContainText(name)
+    await expect(preview.getByTestId(`import-taskalignly-project-${ref}`)).toContainText('Nobody here is added to it.')
+    await expect(preview.getByTestId('import-taskalignly-behind')).toHaveText(
       'Not brought: 2 agents and 1 webhook. Set them up again in Settings.',
     )
-    await expect(panel.getByTestId('import-tuff-running')).toHaveCount(0)
-    await preview.getByTestId('import-tuff-start').click()
-    await expect(panel.getByTestId('import-tuff-running')).toContainText('Importing…', { timeout: 15_000 })
+    await expect(panel.getByTestId('import-taskalignly-running')).toHaveCount(0)
+    await preview.getByTestId('import-taskalignly-start').click()
+    await expect(panel.getByTestId('import-taskalignly-running')).toContainText('Importing…', { timeout: 15_000 })
     /* Stopped, so nothing is left running in the studio; with nothing brought there is nothing to report. */
     await panel.getByTestId('import-stop').click()
-    await expect(panel.getByTestId('import-tuff-running')).toHaveCount(0, { timeout: 15_000 })
-    await expect(panel.getByTestId('import-tuff-choose')).toBeVisible()
+    await expect(panel.getByTestId('import-taskalignly-running')).toHaveCount(0, { timeout: 15_000 })
+    await expect(panel.getByTestId('import-taskalignly-choose')).toBeVisible()
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
 })
 
-test('a file that is not a Tuff archive is refused in words', async ({ page }) => {
+test('a file that is not a Taskalignly archive is refused in words', async ({ page }) => {
   await login(page)
   await openSettings(page, 'import')
   const section = page.getByTestId('import-from')
-  await section.getByTestId('import-tuff').click()
+  await section.getByTestId('import-taskalignly').click()
   await section
-    .getByTestId('import-tuff-file')
+    .getByTestId('import-taskalignly-file')
     .setInputFiles({ name: 'notes.zip', mimeType: 'application/zip', buffer: Buffer.from('just words') })
-  await expect(section.getByText('Couldn’t read that file. Choose the .zip Tuff made.')).toBeVisible({ timeout: 15_000 })
+  await expect(section.getByText('Couldn’t read that file. Choose the .zip Taskalignly made.')).toBeVisible({ timeout: 15_000 })
 })

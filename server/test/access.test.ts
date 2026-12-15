@@ -159,7 +159,7 @@ test('signing up asks for no password: the letter does, and choosing it signs in
   assert.equal(answer.pending, true)
   assert.equal(answer.access_token, undefined)
   const bound = cookieOf(made)
-  assert.match(bound, /^tuff_bind=/)
+  assert.match(bound, /^taskalignly_bind=/)
   // Nothing is kept to sign in with, and nothing signs in.
   assert.equal(await passwordOf(email), null)
   assert.equal((await post('/auth/login', { email, password: 'correct-horse-battery-staple' })).status, 401)
@@ -228,7 +228,7 @@ test('signing up with an address that has an account says the same, and tells th
   assert.equal(again.status, 202)
   assert.deepEqual(await again.json(), { pending: true, email, approve: false })
   assert.deepEqual([...again.headers.keys()].sort(), [...fresh.headers.keys()].sort())
-  assert.match(cookieOf(again), /^tuff_bind=/)
+  assert.match(cookieOf(again), /^taskalignly_bind=/)
   const mail = outbox.filter((m) => m.to === email).at(-1)!
   assert.match(mail.subject, /already have/)
   // And nothing about the account changed.

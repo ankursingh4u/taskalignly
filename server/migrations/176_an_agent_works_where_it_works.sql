@@ -1,10 +1,10 @@
 /*
- * An agent works where it already works, and reaches Tuff through MCP.
+ * An agent works where it already works, and reaches Taskalignly through MCP.
  * The way through GitHub Actions is taken out:
  * the model ran in the customer's workflow with their keys beside it, so it
  * was given no shell, and it sent pull requests it had never built or
  * tested. An agent in its own place — a terminal, Cursor, Codex — has its
- * repository, its shell and its checks; from Tuff it needs its tasks and a
+ * repository, its shell and its checks; from Taskalignly it needs its tasks and a
  * place to say what it did, which its token and MCP already give it.
  *
  * Agents connected through GitHub keep their token and become agents

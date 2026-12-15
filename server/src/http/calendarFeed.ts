@@ -49,7 +49,7 @@ export const FEED_READS_A_MINUTE_A_MACHINE = 300
 /* ------------------------------------------------------------- your own */
 
 const NOT_HERE = {
-  error: { code: 'forbidden', message: 'You can only manage your calendar link from Tuff itself, signed in.' },
+  error: { code: 'forbidden', message: 'You can only manage your calendar link from Taskalignly itself, signed in.' },
 } as const
 
 /**
@@ -172,7 +172,7 @@ calendarFeedPublic.get('/calendar/:file', async (c) => {
   c.header('cache-control', 'private, max-age=0, must-revalidate')
   if ((c.req.header('if-none-match') ?? '').split(',').some((t) => t.trim().replace(/^W\//, '') === etag)) return c.body(null, 304)
   c.header('content-type', 'text/calendar; charset=utf-8')
-  c.header('content-disposition', 'inline; filename="tuff.ics"')
+  c.header('content-disposition', 'inline; filename="taskalignly.ics"')
   return c.body(read.ics)
 })
 
@@ -262,7 +262,7 @@ export async function readFeed(
     const select = tx`
       select e.id, e.number, e.title, e.all_day, e.starts_at, e.ends_at,
              e.starts_on::text as starts_on, e.ends_on::text as ends_on, e.time_zone, e.repeat,
-             -- Only a link a person set in Tuff: one a token, GitHub or an
+             -- Only a link a person set in Taskalignly: one a token, GitHub or an
              -- import set is never anybody's Join (events.md).
              case when e.link_origin = 'web' then e.link end as link,
              e.updated_at, p.slug::text as project_slug, p.name as project_name
@@ -287,9 +287,9 @@ export async function readFeed(
   const where = `${site}/${space?.slug ?? ''}`
   const host = (() => {
     try {
-      return new URL(site).host || 'tuff'
+      return new URL(site).host || 'taskalignly'
     } catch {
-      return 'tuff'
+      return 'taskalignly'
     }
   })()
 
@@ -310,7 +310,7 @@ export async function readFeed(
     })
   }
 
-  /* Each time of an event, worked out by the function Tuff's own calendar
+  /* Each time of an event, worked out by the function Taskalignly's own calendar
      draws with — never a rule translated for somebody else to expand. */
   const times: (IcsEvent & { far: number })[] = []
   let worked = 0
@@ -352,7 +352,7 @@ export async function readFeed(
     xs.sort((a, b) => a.far - b.far || (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0)).slice(0, most)
   const kept = [...near(lines, most.tasks), ...near(times, most.times)].map(({ far: _far, ...e }) => e)
 
-  const name = space?.name ? `Tuff — ${space.name}` : 'Tuff'
+  const name = space?.name ? `Taskalignly — ${space.name}` : 'Taskalignly'
   return {
     ics: calendar({ name, now: now.toISOString(), events: kept }),
     said: JSON.stringify([name, kept]),

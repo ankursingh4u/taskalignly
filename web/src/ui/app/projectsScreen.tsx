@@ -155,7 +155,7 @@ export function projectsScreen({
             can={project.can ?? me.can}
             meId={me.actor.id}
             /* On a workspace's own domain that keeps inviting shut, this
-               project's settings at usetuff.com. */
+               project's settings at taskalignly.com. */
             inviteAway={inviteAway(me, format({ view: 'projects', projectId: project.id, tool: 'settings' }))}
             onChanged={load}
             /*

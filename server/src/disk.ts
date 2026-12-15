@@ -28,7 +28,7 @@ export async function freeBytes(dir = tmpdir()): Promise<number | null> {
 export async function copiesHeld(dir = tmpdir()): Promise<number> {
   let held = 0
   for (const name of await readdir(dir).catch(() => [] as string[])) {
-    if (!/^tuff-import-[0-9a-f-]{36}\.zip$/.test(name)) continue
+    if (!/^taskalignly-import-[0-9a-f-]{36}\.zip$/.test(name)) continue
     held += (await stat(join(dir, name)).catch(() => null))?.size ?? 0
   }
   return held

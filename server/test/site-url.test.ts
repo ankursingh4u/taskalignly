@@ -37,20 +37,20 @@ const hostile = { host: 'attacker.example', 'x-forwarded-proto': 'https', 'x-for
 
 test('in production a link reads APP_URL, or the service’s own address, and never the request', () => {
   const request = () => 'https://attacker.example'
-  assert.equal(linkOrigin({ appUrl: 'https://tuff.example.com', vendorSite: null, live: true, request }), 'https://tuff.example.com')
-  assert.equal(linkOrigin({ appUrl: '', vendorSite: 'https://usetuff.com', live: true, request }), 'https://usetuff.com')
+  assert.equal(linkOrigin({ appUrl: 'https://taskalignly.example.com', vendorSite: null, live: true, request }), 'https://taskalignly.example.com')
+  assert.equal(linkOrigin({ appUrl: '', vendorSite: 'https://taskalignly.com', live: true, request }), 'https://taskalignly.com')
   // Never reached in production — the server would not have started — and never the request either.
   assert.equal(linkOrigin({ appUrl: '', vendorSite: null, live: true, request }), '')
   // A laptop without APP_URL: the host it was asked at.
   assert.equal(linkOrigin({ appUrl: '', vendorSite: null, live: false, request: () => 'http://localhost:8787' }), 'http://localhost:8787')
-  assert.equal(linkOrigin({ appUrl: 'https://tuff.example.com', vendorSite: null, live: false, request }), 'https://tuff.example.com')
+  assert.equal(linkOrigin({ appUrl: 'https://taskalignly.example.com', vendorSite: null, live: false, request }), 'https://taskalignly.example.com')
 })
 
 test('a production server with no address of its own refuses to start', () => {
   assert.throws(() => needSiteUrl({ appUrl: '', vendorSite: null, live: true }), NoSiteUrl)
   // Your own server with APP_URL, as scripts/setup.sh writes it; the service, which names its own.
-  needSiteUrl({ appUrl: 'https://tuff.example.com', vendorSite: null, live: true })
-  needSiteUrl({ appUrl: '', vendorSite: 'https://usetuff.com', live: true })
+  needSiteUrl({ appUrl: 'https://taskalignly.example.com', vendorSite: null, live: true })
+  needSiteUrl({ appUrl: '', vendorSite: 'https://taskalignly.com', live: true })
   // Development may go without.
   needSiteUrl({ appUrl: '', vendorSite: null, live: false })
 })
@@ -59,9 +59,9 @@ test('the request’s Host, Forwarded-Host and Forwarded-Proto move no link in p
   const probe = new Hono().get('/o', (c) => c.text(origin(c)))
   const said = await asProduction(
     async () => (await probe.request('http://attacker.example/o', { headers: hostile })).text(),
-    'https://tuff.example.com',
+    'https://taskalignly.example.com',
   )
-  assert.equal(said, 'https://tuff.example.com')
+  assert.equal(said, 'https://taskalignly.example.com')
   const vendor = edition.vendor?.site ?? null
   if (vendor) {
     const fallback = await asProduction(async () => (await probe.request('http://attacker.example/o', { headers: hostile })).text())
@@ -73,9 +73,9 @@ test('the request’s Host, Forwarded-Host and Forwarded-Proto move no link in p
       headers: { ...hostile, 'x-forwarded-proto': 'javascript' },
     })
     return (await r.json()) as { resource: string; authorization_servers: string[] }
-  }, 'https://tuff.example.com')
-  assert.equal(meta.resource, 'https://tuff.example.com/mcp')
-  assert.deepEqual(meta.authorization_servers, ['https://tuff.example.com'])
+  }, 'https://taskalignly.example.com')
+  assert.equal(meta.resource, 'https://taskalignly.example.com/mcp')
+  assert.deepEqual(meta.authorization_servers, ['https://taskalignly.example.com'])
 })
 
 test('a reset asked for with somebody else’s Host mails a link to this server', async () => {
@@ -88,14 +88,14 @@ test('a reset asked for with somebody else’s Host mails a link to this server'
         headers: { 'content-type': 'application/json', ...hostile },
         body: JSON.stringify({ email }),
       }),
-    'https://tuff.example.com',
+    'https://taskalignly.example.com',
   )
   assert.equal(asked.status, 200)
   const letter = outbox.filter((m) => m.to === email).at(-1)
   assert.ok(letter, 'a letter was sent')
   const links = letter.text.match(/https?:\/\/[^\s)\]]+/g) ?? []
   assert.ok(
-    links.some((l) => l.startsWith('https://tuff.example.com/reset/')),
+    links.some((l) => l.startsWith('https://taskalignly.example.com/reset/')),
     links.join(' '),
   )
   assert.equal(

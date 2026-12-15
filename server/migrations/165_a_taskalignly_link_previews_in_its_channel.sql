@@ -1,7 +1,7 @@
 /*
- * Previews of Tuff links in Slack.
+ * Previews of Taskalignly links in Slack.
  *
- * Slack says a message has a usetuff.com address in it; the request
+ * Slack says a message has a taskalignly.com address in it; the request
  * handler, which has no session, can only queue it, and only for a channel
  * some project posts to. The worker reads the address and asks
  * `slack_preview`, which answers only when the address's project is the
@@ -9,8 +9,8 @@
  */
 
 /* What the connection was granted, so settings can say a connection made
-   before previews needs connecting again; and who Tuff is in that Slack,
-   so a message Tuff posted is not previewed. */
+   before previews needs connecting again; and who Taskalignly is in that Slack,
+   so a message Taskalignly posted is not previewed. */
 alter table slack_connection add column scopes text not null default '';
 alter table slack_connection add column bot_user text;
 grant select (scopes) on slack_connection to tracker_app;
@@ -80,7 +80,7 @@ alter table slack_unfurl enable row level security;
 /*
  * From the request Slack signed, with no session: kept only for a channel
  * a project posts to on a live connection of that Slack, and not for a
- * message Tuff posted. Five addresses at most, each cut at 2 000.
+ * message Taskalignly posted. Five addresses at most, each cut at 2 000.
  */
 create function slack_unfurl_put(p_team text, p_channel text, p_ts text, p_user text, p_urls text[]) returns int
 language plpgsql volatile security definer set search_path = public as $$

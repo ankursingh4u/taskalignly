@@ -239,7 +239,7 @@ $$;
 
 /* ------------------------------------------------- 165
 
-   A Tuff link pasted in a project's Slack channel unfurls only a file the
+   A Taskalignly link pasted in a project's Slack channel unfurls only a file the
    project has. */
 create or replace function slack_preview(p_unfurl uuid, p_ws text, p_project text, p_kind text, p_number int)
 returns table (

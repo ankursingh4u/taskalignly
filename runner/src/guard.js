@@ -33,7 +33,7 @@ import { uploadWord } from './upload.js'
 /** The runner's own folder, which no run writes to. */
 export const HERE = dirname(fileURLToPath(import.meta.url))
 /* What marks a worker as this file's judgement, and nothing else's. */
-const MARK = 'tuffGuard'
+const MARK = 'taskalignlyGuard'
 
 if (!isMainThread && workerData?.[MARK]) {
   /* The judgement, on its own thread: the runner's keeps the clock. */
@@ -54,9 +54,9 @@ export const LIMIT_MS = 6000
 export const MOST = 4 * 1024 * 1024
 /** What the agent is told when a trial run tries to run a command or write a file. */
 export const TRIAL_REFUSED =
-  'Refused by the Tuff runner: this is a trial run, so nothing is run or written. Say what you would do instead, in your final message.'
+  'Refused by the Taskalignly runner: this is a trial run, so nothing is run or written. Say what you would do instead, in your final message.'
 /** What the agent is told when the call itself could not be read. */
-export const UNREADABLE = 'Refused by the Tuff runner: the command could not be read.'
+export const UNREADABLE = 'Refused by the Taskalignly runner: the command could not be read.'
 
 /**
  * One hooked call judged: `text` is Claude Code's JSON as the hook read it.
@@ -68,7 +68,7 @@ export const UNREADABLE = 'Refused by the Tuff runner: the command could not be 
  * which runs and writes nothing; `guarded` the folders
  * no run writes to, the runner's own beside the run's; `upload` the path
  * of the run's upload program, named in the refusal of a command that
- * wrote `TUFF_UPLOAD`: the judge reads the program by its path alone, and
+ * wrote `TASKALIGNLY_UPLOAD`: the judge reads the program by its path alone, and
  * the agent is told it.
  */
 export function judge(
@@ -120,7 +120,7 @@ export function judge(
   /* The folder Claude Code runs the command in: another repository's folder, and a relative path, are read against it. */
   const cwd = typeof call.cwd === 'string' ? call.cwd : null
   const program = typeof upload === 'string' && isAbsolute(upload) && upload.length <= 4096 && !/[\r\n]/.test(upload) ? upload : null
-  const told = (deny) => (program && command.includes('TUFF_UPLOAD') ? `${deny} ${uploadSaid(program)}` : deny)
+  const told = (deny) => (program && command.includes('TASKALIGNLY_UPLOAD') ? `${deny} ${uploadSaid(program)}` : deny)
   return thread(
     { command, cwd, allowed: kinds, defaults: branches, repo: own, aliases: plain(aliases), guarded: dirs, home: mine },
     clock,
@@ -135,7 +135,7 @@ export function judge(
 
 /* The run's upload as the refusal says it: by its path, written out, the only way the judge reads it. */
 export const uploadSaid = (program) =>
-  `To put a file into Tuff, run ${uploadWord(program)} <file> --task <handle>, with the program's path written out as it is here: the runner reads no variable as a program.`
+  `To put a file into Taskalignly, run ${uploadWord(program)} <file> --task <handle>, with the program's path written out as it is here: the runner reads no variable as a program.`
 
 /* The person's aliases as plain data a worker can be handed, or none. */
 function plain(aliases) {

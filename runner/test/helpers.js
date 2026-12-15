@@ -1,4 +1,4 @@
-/* A fake Tuff on localhost and stub CLIs in a temp folder. No real
+/* A fake Taskalignly on localhost and stub CLIs in a temp folder. No real
    `claude` or `codex` is ever started, and nothing leaves the machine. */
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -7,9 +7,9 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRunner } from '../src/runner.js'
 
-export const TOKEN = 'tuff_test_token'
+export const TOKEN = 'taskalignly_test_token'
 
-export const tmp = () => mkdtempSync(join(tmpdir(), 'tuff-runner-'))
+export const tmp = () => mkdtempSync(join(tmpdir(), 'taskalignly-runner-'))
 
 export const FAST = {
   helloIdle: 200,
@@ -71,7 +71,7 @@ const after = (p) => { const a = process.argv.find((x) => x.startsWith(p)); retu
 const room = process.argv.filter((x) => x.startsWith('--add-dir=')).map((x) => x.slice(10)).find((d) => fs.existsSync(d + '/.agents/mcp_config.json'))
 const settingsFile = after('--settings=')
 const agy = room ? { workspace: room, mode: fs.statSync(room + '/.agents/mcp_config.json').mode & 0o777, dirMode: fs.statSync(require('path').dirname(room)).mode & 0o777, config: JSON.parse(fs.readFileSync(room + '/.agents/mcp_config.json', 'utf8')), settings: settingsFile ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : null, settingsMode: settingsFile ? fs.statSync(settingsFile).mode & 0o777 : null } : null
-if (cfg.record) fs.appendFileSync(cfg.record, JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), token: process.env.TUFF_TOKEN ?? null, agentToken: process.env.TUFF_AGENT_TOKEN ?? null, claudeAi: process.env.ENABLE_CLAUDEAI_MCP_SERVERS ?? null, mcp, agy, pid: process.pid }) + '\\n')
+if (cfg.record) fs.appendFileSync(cfg.record, JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), token: process.env.TASKALIGNLY_TOKEN ?? null, agentToken: process.env.TASKALIGNLY_AGENT_TOKEN ?? null, claudeAi: process.env.ENABLE_CLAUDEAI_MCP_SERVERS ?? null, mcp, agy, pid: process.pid }) + '\\n')
 if (cfg.ignoreTerm) process.on('SIGTERM', () => {})
 const say = (l) => process.stdout.write((typeof l === 'string' ? l : JSON.stringify(l)) + '\\n')
 const streaming = process.argv.includes('--input-format') && process.argv[process.argv.indexOf('--input-format') + 1] === 'stream-json'
@@ -191,10 +191,10 @@ export const alive = (pid) => {
 }
 
 /**
- * A fake Tuff. `runs` are handed out by claim, one each; `handle(path,
+ * A fake Taskalignly. `runs` are handed out by claim, one each; `handle(path,
  * body, calls)` may answer any call first with `{ status, body }`.
  */
-export async function fakeTuff({ runs = [], handle = () => null, hold = 80 } = {}) {
+export async function fakeTaskalignly({ runs = [], handle = () => null, hold = 80 } = {}) {
   const calls = []
   const queue = [...runs]
   const server = createServer((req, res) => {
@@ -268,12 +268,12 @@ export const aRun = (over = {}) => ({
   ...over,
 })
 
-/** A runner against `tuff`, with a stub CLI at `cliPath`. */
-export function runnerFor(tuff, { cli = 'claude', cliPath, dir = tmp(), settings = {}, env = {}, timings = {}, deps = {} } = {}) {
+/** A runner against `taskalignly`, with a stub CLI at `cliPath`. */
+export function runnerFor(taskalignly, { cli = 'claude', cliPath, dir = tmp(), settings = {}, env = {}, timings = {}, deps = {} } = {}) {
   const log = []
   const s = {
     file: join(dir, 'runner.json'),
-    server: tuff.url,
+    server: taskalignly.url,
     token: TOKEN,
     cli,
     dir,
@@ -302,8 +302,8 @@ export function runnerFor(tuff, { cli = 'claude', cliPath, dir = tmp(), settings
       CLAUDE_CONFIG_DIR: '',
       CODEX_HOME: '',
       XDG_CONFIG_HOME: '',
-      TUFF_TOKEN: TOKEN,
-      TUFF_RUNNER_NO_SYSTEM_DIRS: '1',
+      TASKALIGNLY_TOKEN: TOKEN,
+      TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS: '1',
       SHELL: '',
       ...env,
     },

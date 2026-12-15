@@ -2,7 +2,7 @@
  * An MCP agent's work, and a Stop that holds,
  *
  * An agent somebody starts in their own terminal is reached through MCP,
- * not by runner, and nothing of Tuff's reads its CLI. The hooks of Claude
+ * not by runner, and nothing of Taskalignly's reads its CLI. The hooks of Claude
  * Code and Codex do: after every tool a small program on the machine sends
  * the step, cleaned there, and asks whether somebody pressed Stop. This is
  * the server's half.
@@ -660,7 +660,7 @@ begin
                                 'stopped_at', v_at)
       from agent g
       join webhook w on w.agent_id = g.actor_id and w.workspace_id = g.workspace_id
-        and w.enabled and w.deleted_at is null and w.shape = 'tuff'
+        and w.enabled and w.deleted_at is null and w.shape = 'taskalignly'
       where g.actor_id = p_agent and g.workspace_id = ws and g.deleted_at is null and g.reach = 'webhook'
       returning 1
     )

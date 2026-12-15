@@ -1,5 +1,5 @@
 /**
- * Slack's Web API, read and written with the Tuff app's bot token.
+ * Slack's Web API, read and written with the Taskalignly app's bot token.
  *
  * Only `slack.com` is asked, and no redirect is followed with a token in
  * it. Every answer is Slack's `{ ok, error }`: a refusal comes back as a
@@ -10,7 +10,7 @@ import { env } from './env.js'
 import { publicUrl } from './publicUrl.js'
 
 /* And an address of its own to send Slack back to and to link to: on your
-   own server, `APP_URL` — never usetuff.com's (`publicUrl.ts`). */
+   own server, `APP_URL` — never taskalignly.com's (`publicUrl.ts`). */
 export function slackConfigured(): boolean {
   return Boolean(env.slackClientId && env.slackClientSecret && publicUrl())
 }
@@ -50,7 +50,7 @@ export async function slack(method: string, params: Record<string, string>, toke
     method: 'POST',
     headers: {
       'content-type': 'application/x-www-form-urlencoded; charset=utf-8',
-      'user-agent': 'Tuff',
+      'user-agent': 'Taskalignly',
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     body: new URLSearchParams(params).toString(),
@@ -392,7 +392,7 @@ export function previewOf(p: Preview): { blocks: unknown[] } {
   return {
     blocks: [
       { type: 'section', text: { type: 'mrkdwn', text, verbatim: true } },
-      { type: 'context', elements: [{ type: 'mrkdwn', text: `Tuff · ${e(p.project_name)}`, verbatim: true }] },
+      { type: 'context', elements: [{ type: 'mrkdwn', text: `Taskalignly · ${e(p.project_name)}`, verbatim: true }] },
     ],
   }
 }

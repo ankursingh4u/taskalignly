@@ -1,7 +1,7 @@
 /*
  * GitHub, the code half.
  *
- * An installation of the Tuff app belongs to one workspace; a repository it
+ * An installation of the Taskalignly app belongs to one workspace; a repository it
  * can see is linked to one project; a pull request that names a task's
  * handle is a fact about that task. Every row carries its workspace, and the
  * project where there is one, so the policies are the ones the rest of the

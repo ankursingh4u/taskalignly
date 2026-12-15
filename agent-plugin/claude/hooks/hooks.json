@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]
@@ -74,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_tuff_tuff",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --cli=claude --mcp=plugin_taskalignly_taskalignly",
             "timeout": 5
           }
         ]

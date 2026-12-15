@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "tuff": {
+    "taskalignly": {
       "type": "http",
-      "url": "${TUFF_SERVER:-https://usetuff.com}/mcp",
+      "url": "${TASKALIGNLY_SERVER:-https://taskalignly.com}/mcp",
       "headersHelper": "node \"${CLAUDE_PLUGIN_ROOT}/hook.mjs\" --headers"
     }
   }

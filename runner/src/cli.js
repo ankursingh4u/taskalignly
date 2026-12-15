@@ -25,7 +25,7 @@ export const CLAUDE_MIN = '2.1.300'
 
 /**
  * The oldest Antigravity a run is given to: the one its way of keeping
- * the person's Tuff out was tried against live — a deny rule in
+ * the person's Taskalignly out was tried against live — a deny rule in
  * `--settings` holding under `--dangerously-skip-permissions`, over a
  * saved "always allow" and in a subagent; a workspace folder's
  * `.agents/mcp_config.json` read from an `--add-dir` folder; the run's
@@ -95,7 +95,7 @@ const WELL_KNOWN = (home, env = {}) => [
   /* The machine's own, which a test of a made-up HOME and PATH says to
      leave out — or whatever the machine running the tests has installed
      there is found. */
-  ...(env.TUFF_RUNNER_NO_SYSTEM_DIRS === '1' ? [] : ['/opt/homebrew/bin', '/usr/local/bin']),
+  ...(env.TASKALIGNLY_RUNNER_NO_SYSTEM_DIRS === '1' ? [] : ['/opt/homebrew/bin', '/usr/local/bin']),
 ]
 
 /** `1.2.3` → [1, 2, 3], from the first such run in the text. */
@@ -114,7 +114,7 @@ export function compareVersions(a, b) {
 /**
  * The CLIs whose isolation hangs on the version: one that says no version
  * it can be held to is taken for too old, since which it is cannot be
- * known. Claude Code's oldest is about the models, not keeping Tuff out,
+ * known. Claude Code's oldest is about the models, not keeping Taskalignly out,
  * and a `--version` that timed out is not a reason to stop its runs.
  */
 const NEEDS_VERSION = ['agy']
@@ -192,9 +192,9 @@ export async function whichAll(name, dirs) {
 export function askLoginShell({ env = process.env, timeoutMs = 8000 } = {}) {
   const shell = env.SHELL
   if (!shell || !shell.startsWith('/')) return Promise.resolve(null)
-  const script = `echo __TUFF_ENV__; env; echo __TUFF_CMD__; ${NAMES.flatMap(binaries)
+  const script = `echo __TASKALIGNLY_ENV__; env; echo __TASKALIGNLY_CMD__; ${NAMES.flatMap(binaries)
     .map((n) => `command -v ${n}`)
-    .join('; ')}; echo __TUFF_END__`
+    .join('; ')}; echo __TASKALIGNLY_END__`
   return new Promise((resolve) => {
     /* A spawn can throw rather than call back — a binary the system will
        not load does — and a throw here was the probe's unhandled end. */
@@ -209,10 +209,10 @@ export function askLoginShell({ env = process.env, timeoutMs = 8000 } = {}) {
 }
 
 export function parseShell(out) {
-  const envAt = out.indexOf('__TUFF_ENV__')
-  const cmdAt = out.indexOf('__TUFF_CMD__')
+  const envAt = out.indexOf('__TASKALIGNLY_ENV__')
+  const cmdAt = out.indexOf('__TASKALIGNLY_CMD__')
   if (envAt < 0 || cmdAt < envAt) return null
-  const endAt = out.indexOf('__TUFF_END__', cmdAt)
+  const endAt = out.indexOf('__TASKALIGNLY_END__', cmdAt)
   const envPart = out.slice(envAt, cmdAt).split('\n')
   const cmdPart = out.slice(cmdAt, endAt < 0 ? undefined : endAt).split('\n')
   const pathLine = envPart.find((l) => l.startsWith('PATH='))

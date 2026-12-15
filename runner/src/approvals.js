@@ -2379,9 +2379,9 @@ function simple(words, found, depth, moved = false) {
     /*
      * The run's own upload program is named by its path, written out
      * (`runRoom` in `proxy.js`): a program like any other, its words after
-     * it read as any program's. `"$TUFF_UPLOAD"` is any variable here, and
+     * it read as any program's. `"$TASKALIGNLY_UPLOAD"` is any variable here, and
      * a command named by it any command — a name the shell can be told to
-     * read another way (`export TUFF_""UPLOAD=gh`) is not one to trust.
+     * read another way (`export TASKALIGNLY_""UPLOAD=gh`) is not one to trust.
      */
     const slash = w[0].lastIndexOf('/')
     const known = !notLiteral(w[0]) || (slash >= 0 && slash < w[0].length - 1 && !notLiteral(w[0].slice(slash + 1)))
@@ -2996,9 +2996,9 @@ export function refused(command, allowed = [], opts = {}) {
 export function refusal(kinds) {
   const never = kinds.filter((k) => k in NEVER)
   if (never.length)
-    return `Refused by the Tuff runner: ${never.map((x) => NEVER[x]).join(' and ')} is not something a run does, approved or not. Ask a person to do it.`
+    return `Refused by the Taskalignly runner: ${never.map((x) => NEVER[x]).join(' and ')} is not something a run does, approved or not. Ask a person to do it.`
   const k = kinds[0]
-  return `Refused by the Tuff runner: ${kinds.map((x) => KINDS[x]).join(' and ')} needs a person's approval. Ask with the tuff_agent tool ask_approval (kind ${k}), then end your turn; the run after it is approved may do it once.`
+  return `Refused by the Taskalignly runner: ${kinds.map((x) => KINDS[x]).join(' and ')} needs a person's approval. Ask with the taskalignly_agent tool ask_approval (kind ${k}), then end your turn; the run after it is approved may do it once.`
 }
 
 /* ------------------------------------------------------- Claude Code's own */
@@ -3415,7 +3415,7 @@ function diffPaths(diff, words, written, placed, expand, dirs) {
 }
 /* Names that matter in a folder the guard keeps: Claude Code's own files, the room's, git's that send it elsewhere. */
 const KEPT_NAMES =
-  /^(claude\.md|claude\.local\.md|\.claude\.json|\.mcp\.json|keybindings\.json|settings[^/]*\.json|run\.sock|upload\.sock|tuff-upload(\.cmd)?|commondir|gitdir|config\.worktree|alternates|config|\.git|\.claude|\.gitconfig|agents|commands|skills|plugins|hooks|shell-snapshots|output-styles|statusline[^/]*)$/
+  /^(claude\.md|claude\.local\.md|\.claude\.json|\.mcp\.json|keybindings\.json|settings[^/]*\.json|run\.sock|upload\.sock|taskalignly-upload(\.cmd)?|commondir|gitdir|config\.worktree|alternates|config|\.git|\.claude|\.gitconfig|agents|commands|skills|plugins|hooks|shell-snapshots|output-styles|statusline[^/]*)$/
 const REMOVES = new Set(['rm', 'rmdir', 'unlink', 'shred', 'srm', 'trash', 'mv', 'gmv'])
 /* Builtins that set a variable they are told the name of. */
 const SETS_NAMED = new Set([
@@ -3637,7 +3637,7 @@ export function namesGuarded(
     for (const a of add) if (!dirs.includes(a)) dirs.push(a)
     if (dirs.length > 48) dirs = [...dirs.slice(0, 47).filter((d) => d !== null), null]
   }
-  /* The guarded folders as written and as home names them, and as the disk has them: `rm -rf ~`, a glob over `$TMPDIR/tuff-runner-*`. */
+  /* The guarded folders as written and as home names them, and as the disk has them: `rm -rf ~`, a glob over `$TMPDIR/taskalignly-runner-*`. */
   const held = [
     ...(Array.isArray(guardDir) ? guardDir : [guardDir]).filter(Boolean),
     ...(myHome ? [`${myHome}/.claude`, `${myHome}/.claude.json`] : []),
@@ -3649,7 +3649,7 @@ export function namesGuarded(
    * Whether a path, absolute and as written, could be one of `targets` or
    * hold one, as the disk has both: its part before any glob followed on
    * disk, then the glob's parts matched one by one against the target's
-   * own — `/tmp/build-*` holds no `/tmp/tuff-runner-…`, `/tmp/*` does.
+   * own — `/tmp/build-*` holds no `/tmp/taskalignly-runner-…`, `/tmp/*` does.
    * Without a glob, a folder above a target counts only when `deep`. With
    * `names` (a `find`'s `-name`s), only when one of them could match a
    * folder on the way to the target or a file in it.
@@ -3793,7 +3793,7 @@ export function namesGuarded(
    */
   const lands = (t, { deep = false, names = null, from = null } = {}) => {
     if (typeof t !== 'string' || t === '' || /^&\d*-?$/.test(t) || t === '-') return false
-    /* Each word a brace list makes, judged on its own: `/tmp/{tuff-runner-*,x}` is a glob over the room. */
+    /* Each word a brace list makes, judged on its own: `/tmp/{taskalignly-runner-*,x}` is a glob over the room. */
     if (t.includes('{')) {
       const each = braces(t)
       /* Cut short, a list with a glob in it could stand for anything; without one it is judged as written. */
@@ -4526,7 +4526,7 @@ function unglob(path) {
 
 /** What the agent is told when a guarded file is refused. */
 export const GUARDED =
-  'Refused by the Tuff runner: this file keeps the run’s approvals in place (Claude Code’s settings or hooks, git’s config, the runner’s guard), and no run changes it. Ask a person if it needs changing.'
+  'Refused by the Taskalignly runner: this file keeps the run’s approvals in place (Claude Code’s settings or hooks, git’s config, the runner’s guard), and no run changes it. Ask a person if it needs changing.'
 
 /**
  * The settings Claude Code is started with (`--settings`, as a JSON string,
@@ -4578,10 +4578,10 @@ export const HOOK_TIMEOUT_S = 10
 const GUARD_SH = [
   'c=',
   'for x in /usr/bin/curl /bin/curl; do if [ -x "$x" ]; then c=$x; break; fi; done',
-  'if [ -z "$c" ]; then echo "Refused by the Tuff runner: curl is not installed, so this call could not be checked." >&2; exit 2; fi',
-  'a=$("$c" -q -s -f --noproxy "*" --connect-timeout 2 --max-time 8 --unix-socket "$1" -H "Content-Type: application/json" -H "Expect:" --data-binary @- http://tuff-runner/guard 2>/dev/null) || a=',
-  'case $a in allow) exit 0 ;; "deny "*) printf "%s\\n" "${a#deny }" >&2; exit 2 ;; "") echo "Refused by the Tuff runner: its guard did not answer, so this call could not be checked." >&2; exit 2 ;; esac',
-  'echo "Refused by the Tuff runner: its guard gave an answer that could not be read." >&2',
+  'if [ -z "$c" ]; then echo "Refused by the Taskalignly runner: curl is not installed, so this call could not be checked." >&2; exit 2; fi',
+  'a=$("$c" -q -s -f --noproxy "*" --connect-timeout 2 --max-time 8 --unix-socket "$1" -H "Content-Type: application/json" -H "Expect:" --data-binary @- http://taskalignly-runner/guard 2>/dev/null) || a=',
+  'case $a in allow) exit 0 ;; "deny "*) printf "%s\\n" "${a#deny }" >&2; exit 2 ;; "") echo "Refused by the Taskalignly runner: its guard did not answer, so this call could not be checked." >&2; exit 2 ;; esac',
+  'echo "Refused by the Taskalignly runner: its guard gave an answer that could not be read." >&2',
   'exit 2',
 ].join('; ')
 
@@ -4609,13 +4609,13 @@ const dq = (s) => `"${String(s).replace(/[\\"$`]/g, '\\$&')}"`
  */
 export function hookCommand(socket, { platform = process.platform, node = process.execPath, client = CLIENT } = {}) {
   if (platform === 'win32') return `${dq(node)} ${dq(client)} guard ${dq(socket)} || exit 2`
-  return `/bin/sh -c ${shellQuote(GUARD_SH)} tuff-guard ${shellQuote(socket)}`
+  return `/bin/sh -c ${shellQuote(GUARD_SH)} taskalignly-guard ${shellQuote(socket)}`
 }
 
 /* ------------------------------------------------------------- git's lock */
 
 /** The transport every push is rewritten to, which does not exist: its name is the hint. */
-export const LOCK_SCHEME = 'tuff-approval-needed-for-git-push'
+export const LOCK_SCHEME = 'taskalignly-approval-needed-for-git-push'
 const LOCK_KEY = `url.${LOCK_SCHEME}::.pushInsteadOf`
 
 const lockPair = (env) => {

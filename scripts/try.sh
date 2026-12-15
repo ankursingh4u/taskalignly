@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tuff on this computer, at http://localhost:<port> — to try it, not to
+# Taskalignly on this computer, at http://localhost:<port> — to try it, not to
 # serve a team. Run as `scripts/setup.sh --try`.
 #
 #   scripts/setup.sh --try              # set up, start, open the browser
@@ -14,7 +14,7 @@
 # the setup link that creates your account.
 #
 # It keeps to itself: `.env.try` and a compose project of its own
-# (tuff-try-<six characters>), never `.env`, so a real install in this
+# (taskalignly-try-<six characters>), never `.env`, so a real install in this
 # folder is never touched. A release's checkout pulls the release's image;
 # between releases (version 0.0.0) it builds this checkout instead.
 # docs/self-hosting.md, "Try it on your computer", says more.
@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 root=$(pwd -P)
 
 ENV_FILE=.env.try
-WAIT=${TUFF_TRY_WAIT:-300}
+WAIT=${TASKALIGNLY_TRY_WAIT:-300}
 
 say()  { printf '%s\n' "$*"; }
 bold() { if [ -t 1 ]; then printf '\033[1m%s\033[0m\n' "$*"; else printf '%s\n' "$*"; fi; }
@@ -40,11 +40,11 @@ while [ $# -gt 0 ]; do
 done
 
 # ------------------------------------------------------------- what it needs
-command -v docker >/dev/null 2>&1 || die "Docker is needed to run Tuff. Install Docker Desktop (or Docker Engine with Compose) and run this again."
+command -v docker >/dev/null 2>&1 || die "Docker is needed to run Taskalignly. Install Docker Desktop (or Docker Engine with Compose) and run this again."
 docker compose version >/dev/null 2>&1 || die "Docker Compose isn't available (\`docker compose version\` failed). Install or update Docker and run this again."
 docker info >/dev/null 2>&1 || die "Docker isn't running. Start Docker Desktop (or the Docker service) and run this again."
 command -v openssl >/dev/null 2>&1 || die "openssl is needed to make the secrets. Install it and run this again."
-command -v curl >/dev/null 2>&1 || die "curl is needed to see when Tuff is up. Install it and run this again."
+command -v curl >/dev/null 2>&1 || die "curl is needed to see when Taskalignly is up. Install it and run this again."
 
 # A link could point the secrets anywhere.
 [ -L "$ENV_FILE" ] && die "$ENV_FILE is a link. Make it a plain file, or delete it, and run this again."
@@ -56,17 +56,17 @@ stored() { [ -f "$ENV_FILE" ] && sed -n "s/^$1=//p" "$ENV_FILE" | tail -1 || tru
 # ------------------------------------------------------------ its own project
 # The folder is written into .env.try and onto the volumes, as it is.
 case "$root" in
-  *"'"*|*$'\n'*) die "This folder's path has a quote or a line break in it. Move Tuff to a plain path and run this again." ;;
+  *"'"*|*$'\n'*) die "This folder's path has a quote or a line break in it. Move Taskalignly to a plain path and run this again." ;;
 esac
 
 # Six characters of this folder's path, so two checkouts never share an
 # install. Kept in .env.try once chosen. Only ever a name of this shape —
-# never a real install's, such as tuff-try or projecttracker, whatever
-# TUFF_TRY_PROJECT or a hand-edited .env.try says.
+# never a real install's, such as taskalignly-try or projecttracker, whatever
+# TASKALIGNLY_TRY_PROJECT or a hand-edited .env.try says.
 hash=$(printf %s "$root" | openssl dgst -sha256 -r | cut -c1-6)
 project=$(stored COMPOSE_PROJECT_NAME)
-[ -n "$project" ] || project=${TUFF_TRY_PROJECT:-tuff-try-$hash}
-[[ "$project" =~ ^tuff-try-[0-9a-f]{6}$ ]] || die "\"$project\" isn't a try install's name (tuff-try- and six of 0-9a-f), so this leaves it alone."
+[ -n "$project" ] || project=${TASKALIGNLY_TRY_PROJECT:-taskalignly-try-$hash}
+[[ "$project" =~ ^taskalignly-try-[0-9a-f]{6}$ ]] || die "\"$project\" isn't a try install's name (taskalignly-try- and six of 0-9a-f), so this leaves it alone."
 
 # A project of that name started from other files is somebody else's
 # install, and is not ours to start, stop or delete.
@@ -80,12 +80,12 @@ fi
 # Everything the compose file asks for, given only as placeholders: enough
 # for `down`, which reads no value.
 placeholders() {
-  env POSTGRES_PASSWORD=x APP_DB_PASSWORD=x WORKER_DB_PASSWORD=x JWT_SECRET=x APP_URL=http://localhost TRY_PORT=1024 TRY_ROOT="$root" TUFF_TRY_IMAGE="tuff:try-$hash" "$@"
+  env POSTGRES_PASSWORD=x APP_DB_PASSWORD=x WORKER_DB_PASSWORD=x JWT_SECRET=x APP_URL=http://localhost TRY_PORT=1024 TRY_ROOT="$root" TASKALIGNLY_TRY_IMAGE="taskalignly:try-$hash" "$@"
 }
 # The project's volumes, and those of them this folder's try install made:
-# docker-compose.try.yml labels each with the folder (tuff.try.root).
+# docker-compose.try.yml labels each with the folder (taskalignly.try.root).
 volumes() { docker volume ls -q --filter "label=com.docker.compose.project=$project" | sort | tr '\n' ' ' | sed 's/ *$//'; }
-ours() { docker volume ls -q --filter "label=com.docker.compose.project=$project" --filter "label=tuff.try.root=$root" | sort | tr '\n' ' ' | sed 's/ *$//'; }
+ours() { docker volume ls -q --filter "label=com.docker.compose.project=$project" --filter "label=taskalignly.try.root=$root" | sort | tr '\n' ' ' | sed 's/ *$//'; }
 
 # ---------------------------------------------------------------- start fresh
 if [ "$fresh" = 1 ]; then
@@ -153,7 +153,7 @@ if [ -n "$port" ] && answers "$port" && ! running; then
   port=''
 fi
 if [ -z "$port" ]; then
-  # Not the ports a development checkout of Tuff uses (8787, 5180, 5455).
+  # Not the ports a development checkout of Taskalignly uses (8787, 5180, 5455).
   for p in $(seq 8080 8180); do
     case "$p" in 8787|5180|5455) continue ;; esac
     answers "$p" || { port=$p; break; }
@@ -167,15 +167,15 @@ version=$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" server/src/ver
 sha=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 
 # An image of this checkout's own: another folder's try install, or a
-# real install's tuff:source, is never replaced.
-image="tuff:try-$hash" pull=build
-if [ "${TUFF_BUILD:-}" = 1 ]; then
-  bold "Building Tuff from source, a few minutes the first time."
+# real install's taskalignly:source, is never replaced.
+image="taskalignly:try-$hash" pull=build
+if [ "${TASKALIGNLY_BUILD:-}" = 1 ]; then
+  bold "Building Taskalignly from source, a few minutes the first time."
 elif [ "$version" = 0.0.0 ]; then
-  bold "Building Tuff from source, a few minutes the first time."
+  bold "Building Taskalignly from source, a few minutes the first time."
   say "This checkout is between releases (version 0.0.0), so there is no image to download."
 else
-  image="${TUFF_IMAGE:-ghcr.io/usetuff/tuff}:$version" pull=missing
+  image="${TASKALIGNLY_IMAGE:-ghcr.io/taskalignly/taskalignly}:$version" pull=missing
 fi
 
 # --------------------------------------------------------------- .env.try
@@ -188,7 +188,7 @@ write_env() {
   local tmp
   tmp=$(mktemp "$ENV_FILE.XXXXXX")
   cat > "$tmp" <<EOF
-# Tuff on this computer — written by scripts/setup.sh --try. Not for a
+# Taskalignly on this computer — written by scripts/setup.sh --try. Not for a
 # server: docs/self-hosting.md is how to run one. Keep this file while you
 # keep the install: the passwords below are the ones its database was made
 # with. scripts/setup.sh --try --fresh deletes both.
@@ -201,8 +201,8 @@ COMPOSE_FILE=docker-compose.try.yml
 # Written on the volumes, so --fresh deletes only this folder's.
 TRY_ROOT='$root'
 
-TUFF_TRY_IMAGE=$image
-TUFF_TRY_PULL=$pull
+TASKALIGNLY_TRY_IMAGE=$image
+TASKALIGNLY_TRY_PULL=$pull
 
 TRY_PORT=$port
 APP_URL=http://localhost:$port
@@ -232,7 +232,7 @@ encryption_key=$(keep ENCRYPTION_KEY 32)
 dc() {
   env -u POSTGRES_PASSWORD -u APP_DB_PASSWORD -u WORKER_DB_PASSWORD -u JWT_SECRET -u ENCRYPTION_KEY \
     -u APP_URL -u SETUP_TOKEN -u TRY_PORT -u TRY_ROOT -u COMPOSE_FILE -u COMPOSE_PROJECT_NAME -u COMPOSE_PROFILES \
-    TUFF_TRY_IMAGE="$image" TUFF_TRY_PULL="$pull" GIT_SHA="$sha" \
+    TASKALIGNLY_TRY_IMAGE="$image" TASKALIGNLY_TRY_PULL="$pull" GIT_SHA="$sha" \
     docker compose --env-file "$ENV_FILE" -p "$project" -f "$root/docker-compose.try.yml" "$@"
 }
 
@@ -242,18 +242,18 @@ compose="docker compose -p $project -f docker-compose.try.yml --env-file $ENV_FI
 
 write_env
 if [ "$pull" = missing ]; then
-  bold "Downloading Tuff $version."
+  bold "Downloading Taskalignly $version."
   if ! dc pull --quiet app worker; then
     say
-    bold "There is no image of Tuff $version to download, so building it from source instead, a few minutes the first time."
-    image="tuff:try-$hash" pull=build
+    bold "There is no image of Taskalignly $version to download, so building it from source instead, a few minutes the first time."
+    image="taskalignly:try-$hash" pull=build
     write_env
   fi
 fi
 
 # ------------------------------------------------------------------ start
 if [ "$first" = 1 ]; then
-  say "Starting Tuff at http://localhost:$port."
+  say "Starting Taskalignly at http://localhost:$port."
 else
   say "Starting this folder's try install again, with its data, at http://localhost:$port."
 fi
@@ -262,7 +262,7 @@ if [ "$pull" = build ]; then dc up -d --build; else dc up -d; fi
 waited=0
 until curl -fsS -o /dev/null "http://127.0.0.1:$port/health" 2>/dev/null; do
   if [ "$waited" -ge "$WAIT" ]; then
-    die "Tuff didn't answer at http://localhost:$port within $WAIT seconds. What it said:
+    die "Taskalignly didn't answer at http://localhost:$port within $WAIT seconds. What it said:
   $compose logs app"
   fi
   sleep 2
@@ -274,16 +274,16 @@ url="http://localhost:$port"
 status=$(curl -s -o /dev/null -w '%{http_code}' -H "x-setup-token: $setup_token" "http://127.0.0.1:$port/auth/setup" || true)
 say
 if [ "$status" = 200 ]; then
-  bold "Tuff is running. Open this link to create your account:"
+  bold "Taskalignly is running. Open this link to create your account:"
   say
   say "  $url/setup?token=$setup_token"
   open_at="$url/setup?token=$setup_token"
 else
-  bold "Tuff is running at $url"
+  bold "Taskalignly is running at $url"
   open_at=$url
 fi
 say
-say "It runs on this computer only, over plain http. To run Tuff for a team,"
+say "It runs on this computer only, over plain http. To run Taskalignly for a team,"
 say "set up a server: docs/self-hosting.md."
 say
 say "Stop it:        $compose stop"

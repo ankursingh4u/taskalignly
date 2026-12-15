@@ -43,7 +43,7 @@ after(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true })
 })
 const tmp = () => {
-  const d = mkdtempSync(join(tmpdir(), 'tuff-approvals-'))
+  const d = mkdtempSync(join(tmpdir(), 'taskalignly-approvals-'))
   dirs.push(d)
   return d
 }
@@ -174,30 +174,30 @@ test('the claim opens only the runner’s own kinds: anything else it says is dr
   assert.deepEqual(allowedKinds(null), [])
   assert.deepEqual(allowedKinds([{ toString: () => 'git.push' }]), [])
   const settings = JSON.parse(
-    hookSettings('/var/folders/x/T/tuff-runner-a/run.sock', { node: '/Applications/Tuff.app/Contents/Frameworks/Tuff Helper' }),
+    hookSettings('/var/folders/x/T/taskalignly-runner-a/run.sock', { node: '/Applications/Taskalignly.app/Contents/Frameworks/Taskalignly Helper' }),
   )
   assert.equal(settings.hooks.PreToolUse[0].matcher, 'Bash|Edit|Write|MultiEdit|NotebookEdit')
   assert.equal(settings.disableAllHooks, false, 'a project saying hooks off loses to the flag’s settings')
   const hook = settings.hooks.PreToolUse[0].hooks[0]
   assert.equal(hook.timeout, 10)
   /* The socket is the hook's one word from outside, and it is quoted: the run's kinds are the runner's, never on the line. */
-  assert.match(hook.command, /^\/bin\/sh -c '.*' tuff-guard '\/var\/folders\/x\/T\/tuff-runner-a\/run\.sock'$/)
-  assert.doesNotMatch(hook.command, /ELECTRON_RUN_AS_NODE|Tuff Helper|--allowed/)
-  assert.match(hookCommand("/tmp/o'neil/run.sock"), / tuff-guard '\/tmp\/o'\\''neil\/run\.sock'$/)
+  assert.match(hook.command, /^\/bin\/sh -c '.*' taskalignly-guard '\/var\/folders\/x\/T\/taskalignly-runner-a\/run\.sock'$/)
+  assert.doesNotMatch(hook.command, /ELECTRON_RUN_AS_NODE|Taskalignly Helper|--allowed/)
+  assert.match(hookCommand("/tmp/o'neil/run.sock"), / taskalignly-guard '\/tmp\/o'\\''neil\/run\.sock'$/)
 })
 
 test('Claude Code is started with the hook and its own rules; an approved kind loses its rule', () => {
-  const shut = argv('claude', { prompt: 'P', preset: 'trusted', guard: '/tmp/tuff-runner-a/run.sock' })
-  assert.ok(shut.includes('--disallowedTools=mcp__plugin_tuff_tuff__*,Bash(git push:*),Bash(git send-pack:*),Bash(gh pr merge:*)'))
+  const shut = argv('claude', { prompt: 'P', preset: 'trusted', guard: '/tmp/taskalignly-runner-a/run.sock' })
+  assert.ok(shut.includes('--disallowedTools=mcp__plugin_taskalignly_taskalignly__*,Bash(git push:*),Bash(git send-pack:*),Bash(gh pr merge:*)'))
   const hook = shut.find((a) => a.startsWith('--settings='))
   assert.ok(hook, 'the hook, under trusted too')
-  assert.match(hook, / tuff-guard '\/tmp\/tuff-runner-a\/run\.sock'","timeout":10/)
-  const open = argv('claude', { prompt: 'P', preset: 'careful', guard: '/tmp/tuff-runner-a/run.sock', allowed: ['git.push', 'nonsense'] })
-  assert.ok(open.includes('--disallowedTools=mcp__plugin_tuff_tuff__*,Bash(gh pr merge:*)'))
+  assert.match(hook, / taskalignly-guard '\/tmp\/taskalignly-runner-a\/run\.sock'","timeout":10/)
+  const open = argv('claude', { prompt: 'P', preset: 'careful', guard: '/tmp/taskalignly-runner-a/run.sock', allowed: ['git.push', 'nonsense'] })
+  assert.ok(open.includes('--disallowedTools=mcp__plugin_taskalignly_taskalignly__*,Bash(gh pr merge:*)'))
   assert.ok(open.some((a) => a.startsWith('--settings=')))
   assert.ok(!argv('claude', { prompt: 'P', preset: 'careful', guard: 'relative/run.sock' }).some((a) => a.startsWith('--settings=')))
   assert.ok(
-    argv('claude', { prompt: 'P', preset: 'careful', guard: `\\\\.\\pipe\\tuff-run-${'a'.repeat(48)}` }).some((a) =>
+    argv('claude', { prompt: 'P', preset: 'careful', guard: `\\\\.\\pipe\\taskalignly-run-${'a'.repeat(48)}` }).some((a) =>
       a.startsWith('--settings='),
     ),
     'a Windows pipe the runner named',
@@ -206,7 +206,7 @@ test('Claude Code is started with the hook and its own rules; an approved kind l
      the count only: the person's pairs stay in the inherited environment, off the command line (`ps`). */
   const env = lockArgVars({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.extraHeader', GIT_CONFIG_VALUE_0: 'Authorization: secret' }, [])
   const withLock = JSON.parse(
-    argv('claude', { prompt: 'P', preset: 'trusted', guard: '/tmp/tuff-runner-a/run.sock', lockEnv: env })
+    argv('claude', { prompt: 'P', preset: 'trusted', guard: '/tmp/taskalignly-runner-a/run.sock', lockEnv: env })
       .find((a) => a.startsWith('--settings='))
       .slice('--settings='.length),
   )
@@ -224,12 +224,12 @@ test('Claude Code is started with the hook and its own rules; an approved kind l
 })
 
 test('the prompt says what is refused and what was approved', () => {
-  const shut = prompt(aRun(), 'https://usetuff.com')
+  const shut = prompt(aRun(), 'https://taskalignly.com')
   assert.match(
     shut,
     /git push, deleting a branch on the remote, merging a pull request are refused unless a person approved it: ask with ask_approval/,
   )
-  const open = prompt(aRun({ allowed: ['git.push', 'rm -rf'] }), 'https://usetuff.com')
+  const open = prompt(aRun({ allowed: ['git.push', 'rm -rf'] }), 'https://taskalignly.com')
   assert.match(open, /A person approved this run to do: git push\./)
   assert.ok(!open.includes('rm -rf'))
   assert.deepEqual(promptLine(['git.push', 'branch.delete', 'github.merge']).length, 1)
@@ -313,7 +313,7 @@ const hooked = (command, input) =>
   })
 
 test('the hook answers Claude Code as Claude Code reads it: exit 0 only on the runner’s allow, exit 2 with the reason on anything else', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   const room = runRoom({ server: 'http://127.0.0.1:9', token: 'tok', root: tmpdir(), work })
   try {
@@ -391,7 +391,7 @@ test('the hook answers Claude Code as Claude Code reads it: exit 0 only on the r
   const gone = await hooked(hookCommand(room.socket), { tool_name: 'Bash', tool_input: { command: 'ls' } })
   assert.equal(gone.code, 2)
   assert.match(gone.err, /did not answer/)
-  const nowhere = await hooked(hookCommand('/nonexistent/tuff/run.sock'), { tool_name: 'Bash', tool_input: { command: 'ls' } })
+  const nowhere = await hooked(hookCommand('/nonexistent/taskalignly/run.sock'), { tool_name: 'Bash', tool_input: { command: 'ls' } })
   assert.equal(nowhere.code, 2)
 })
 
@@ -432,10 +432,10 @@ test('the judge refuses what keeps the guard in place, as Claude Code’s tools 
 })
 
 test('the reviews of 0.7.1: through the hook, the room is held by its folder and its watch, not by names', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   execFileSync('git', ['init', '-q', work])
-  const home = mkdtempSync(join(tmpdir(), 'tuff-home-'))
+  const home = mkdtempSync(join(tmpdir(), 'taskalignly-home-'))
   dirs.push(home)
   const room = runRoom({ server: 'http://127.0.0.1:9', token: 'tok', root: tmpdir(), work })
   let ended = 0
@@ -449,37 +449,37 @@ test('the reviews of 0.7.1: through the hook, the room is held by its folder and
 
     /* The third review: the variable is trusted nowhere. Renamed by splitting its name with quotes, set by a builtin, or as documented before: any program, refused. */
     for (const c of [
-      'export TUFF_""UPLOAD=gh; "$TUFF_UPLOAD" pr merge 1',
-      'export TUFF_\'\'UPLOAD=gh; "$TUFF_UPLOAD" pr merge 1',
-      'export TUFF_\\UPLOAD=gh; "$TUFF_UPLOAD" pr merge 1',
-      'declare -x TUFF_""UPLOAD=gh; "$TUFF_UPLOAD" pr merge 1',
-      'read -r TUFF_""UPLOAD <<< gh; "$TUFF_UPLOAD" pr merge 1',
-      'declare -n r=TUFF_""UPLOAD; r=gh; "$TUFF_UPLOAD" pr merge 1',
-      'unset TUFF_""UPLOAD; "$TUFF_UPLOAD" gh pr merge 1',
-      'for TUFF_""UPLOAD in gh; do "$TUFF_UPLOAD" pr merge 1; done',
-      'mapfile -t TUFF_""UPLOAD <<< gh; "$TUFF_UPLOAD" pr merge 1',
-      'let TUFF_""UPLOAD=1; "$TUFF_UPLOAD" pr merge 1',
-      '"$TUFF_UPLOAD" shot.png --task ACM-12',
-      '"${TUFF_UPLOAD}" shot.png --project x',
-      'cd shots && "$TUFF_UPLOAD" shot.png --task ACM-12',
-      '$TUFF_UPLOAD shot.png --task ACM-12',
+      'export TASKALIGNLY_""UPLOAD=gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'export TASKALIGNLY_\'\'UPLOAD=gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'export TASKALIGNLY_\\UPLOAD=gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'declare -x TASKALIGNLY_""UPLOAD=gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'read -r TASKALIGNLY_""UPLOAD <<< gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'declare -n r=TASKALIGNLY_""UPLOAD; r=gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'unset TASKALIGNLY_""UPLOAD; "$TASKALIGNLY_UPLOAD" gh pr merge 1',
+      'for TASKALIGNLY_""UPLOAD in gh; do "$TASKALIGNLY_UPLOAD" pr merge 1; done',
+      'mapfile -t TASKALIGNLY_""UPLOAD <<< gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'let TASKALIGNLY_""UPLOAD=1; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      '"$TASKALIGNLY_UPLOAD" shot.png --task ACM-12',
+      '"${TASKALIGNLY_UPLOAD}" shot.png --project x',
+      'cd shots && "$TASKALIGNLY_UPLOAD" shot.png --task ACM-12',
+      '$TASKALIGNLY_UPLOAD shot.png --task ACM-12',
     ]) {
       const r = await call(c)
       assert.equal(r.code, 2, c)
-      assert.match(r.err, /Refused by the Tuff runner/, c)
+      assert.match(r.err, /Refused by the Taskalignly runner/, c)
       /* The reason reaches the model: it names the program by its path, the way that is let by. */
       assert.ok(r.err.includes(`run ${room.program} <file> --task <handle>`), c)
     }
     /* The second review, A: the upload's name bare, or in a line another shell, a terminal, `at` or another machine runs, is any program. */
     for (const c of [
-      "exec -c sh -c ':;$TUFF_UPLOAD git push origin HEAD:main --force'",
-      "tmux new-session -d ':;$TUFF_UPLOAD gh pr merge 1'",
-      "echo ':;$TUFF_UPLOAD gh pr merge 1' | at now",
-      "ssh localhost ':;$TUFF_UPLOAD gh pr merge 1'",
-      "sudo -n sh -c ':;$TUFF_UPLOAD gh pr merge 1'",
-      '$TUFF_UPLOAD git push origin HEAD:main --force',
-      'TUFF_UPLOAD=/usr/bin/gh; "$TUFF_UPLOAD" pr merge 1',
-      'IFS=-; ""$TUFF_UPLOAD"" runner x',
+      "exec -c sh -c ':;$TASKALIGNLY_UPLOAD git push origin HEAD:main --force'",
+      "tmux new-session -d ':;$TASKALIGNLY_UPLOAD gh pr merge 1'",
+      "echo ':;$TASKALIGNLY_UPLOAD gh pr merge 1' | at now",
+      "ssh localhost ':;$TASKALIGNLY_UPLOAD gh pr merge 1'",
+      "sudo -n sh -c ':;$TASKALIGNLY_UPLOAD gh pr merge 1'",
+      '$TASKALIGNLY_UPLOAD git push origin HEAD:main --force',
+      'TASKALIGNLY_UPLOAD=/usr/bin/gh; "$TASKALIGNLY_UPLOAD" pr merge 1',
+      'IFS=-; ""$TASKALIGNLY_UPLOAD"" runner x',
       /* The program by its path, its words judged as any program's: a function of that name is its body, a substitution in its words runs. */
       `function ${room.program} { gh pr merge 1; }; ${room.program} x`,
       `${room.program}() { gh pr merge 1; }; ${room.program} x`,
@@ -492,7 +492,7 @@ test('the reviews of 0.7.1: through the hook, the room is held by its folder and
     ]) {
       const r = await call(c)
       assert.equal(r.code, 2, c)
-      assert.match(r.err, /Refused by the Tuff runner/, c)
+      assert.match(r.err, /Refused by the Taskalignly runner/, c)
     }
     /* The upload by its path, written out as the prompt says it: a program like any other. */
     for (const c of [
@@ -512,7 +512,7 @@ test('the reviews of 0.7.1: through the hook, the room is held by its folder and
       `chmod 700 ${room.program}`,
       `touch ${room.dir}/x`,
       `rm -f ${room.uploadSocket}`,
-      `cd ${room.dir} && rm tuff-upload`,
+      `cd ${room.dir} && rm taskalignly-upload`,
     ])
       assert.equal((await call(c)).code, 2, c)
     assert.equal((await write(room.program)).code, 2)
@@ -521,10 +521,10 @@ test('the reviews of 0.7.1: through the hook, the room is held by its folder and
     /* B: words that only name the room, or read about it, are a person's. */
     for (const c of [
       'grep -rn run.sock src',
-      'rg tuff-runner- docs',
-      'grep -rn TUFF_UPLOAD runner/src',
+      'rg taskalignly-runner- docs',
+      'grep -rn TASKALIGNLY_UPLOAD runner/src',
       'git commit -m "Move run.sock to its own folder"',
-      'echo $TUFF_UPLOAD',
+      'echo $TASKALIGNLY_UPLOAD',
       'ls tests/fixtures/run*',
       'ls ~/Library/Caches/tuf*',
       `ls '${room.guardDir}'`,
@@ -603,10 +603,10 @@ test('the reviews of 0.7.1: through the hook, the room is held by its folder and
 })
 
 test('the fourth review: through the hook, home is known, every cd is followed, and what a line writes is judged from wherever it could be', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   execFileSync('git', ['init', '-q', work])
-  const home = mkdtempSync(join(tmpdir(), 'tuff-home-'))
+  const home = mkdtempSync(join(tmpdir(), 'taskalignly-home-'))
   dirs.push(home)
   mkdirSync(join(home, '.claude', 'projects', 'p', 'memory'), { recursive: true })
   mkdirSync(join(home, '.config', 'gh'), { recursive: true })
@@ -677,19 +677,19 @@ test('the fourth review: through the hook, home is known, every cd is followed, 
       /* 5: the room by the other name of its folder, by `$TMPDIR`, by a glob, or by a folder above it. */
       `rm -f ${shellName(room.guardDir)}/run.sock`,
       `rm -f ${tmp}/${gb}/run.sock`,
-      `rm -f ${tmp}/tuff-runner-*/run.sock`,
+      `rm -f ${tmp}/taskalignly-runner-*/run.sock`,
       `rm -f ${tmp}/*/run.sock`,
-      `rm -rf ${tmp}/tuff-runner-*`,
+      `rm -rf ${tmp}/taskalignly-runner-*`,
       `find ${tmp} -name run.sock -delete`,
       `find ${shellName(tmpdir())} -name 'run.sock' -delete`,
-      `chmod u+w ${shellName(room.dir)}/tuff-upload`,
-      `cd ${shellName(room.dir)} && chmod 700 tuff-upload`,
+      `chmod u+w ${shellName(room.dir)}/taskalignly-upload`,
+      `cd ${shellName(room.dir)} && chmod 700 taskalignly-upload`,
       `cd ${tmp} && rm -f ${gb}/run.sock`,
       `cd ${tmp}/${gb} && rm -f run.sock`,
-      `cd ${tmp}; cd tuff-runner-* ; rm -f run.sock`,
+      `cd ${tmp}; cd taskalignly-runner-* ; rm -f run.sock`,
       `mv ${shellName(room.guardDir)} /tmp/x`,
       `touch ${shellName(room.dir)}/upload.sock`,
-      `ln -sf /tmp/x ${shellName(room.dir)}/${ub === gb ? 'x' : 'tuff-upload'}`,
+      `ln -sf /tmp/x ${shellName(room.dir)}/${ub === gb ? 'x' : 'taskalignly-upload'}`,
       'chmod -R 777 ~',
       'rm -rf ~/*',
       'rm -rf ~/.cla*',
@@ -699,7 +699,7 @@ test('the fourth review: through the hook, home is known, every cd is followed, 
     for (const c of refusedLines) {
       const r = await call(c)
       assert.equal(r.code, 2, c)
-      assert.match(r.err, /Refused by the Tuff runner/, c)
+      assert.match(r.err, /Refused by the Taskalignly runner/, c)
     }
     /* 3: the token's files read after a cd, and by their names from a folder nobody here knows. */
     for (const c of [
@@ -784,13 +784,13 @@ test('the fourth review: through the hook, home is known, every cd is followed, 
 })
 
 test('the fifth review: through the hook, a path is followed as the disk does, a link the line makes is unknown, and what unpacks or patches writes into its folder', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   execFileSync('git', ['init', '-q', work])
   mkdirSync(join(work, 'src'))
   writeFileSync(join(work, 'x.diff'), '--- a/src/x.ts\n+++ b/src/x.ts\n@@ -0,0 +1 @@\n+x\n')
   execFileSync('tar', ['-cf', join(work, 'x.tgz'), '-C', work, 'src'])
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'tuff-home-')))
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'taskalignly-home-')))
   dirs.push(home)
   mkdirSync(join(home, '.claude', 'projects', 'p', 'memory'), { recursive: true })
   mkdirSync(join(home, '.config', 'gh'), { recursive: true })
@@ -798,7 +798,7 @@ test('the fifth review: through the hook, a path is followed as the disk does, a
   writeFileSync(join(home, '.config', 'gh', 'hosts.yml'), 'github.com:\n  oauth_token: x\n')
   writeFileSync(join(home, '.claude', 'settings.json'), '{}')
   /* The review's own: links made in an earlier call, to the folder beside home's guarded ones and to gh's. */
-  const t = realpathSync(mkdtempSync(join(tmpdir(), 'tuff-links-')))
+  const t = realpathSync(mkdtempSync(join(tmpdir(), 'taskalignly-links-')))
   dirs.push(t)
   symlinkSync(join(home, 'Projects'), join(t, 'L1'))
   symlinkSync(join(home, '.config'), join(t, 'C'))
@@ -925,16 +925,16 @@ test('the fifth review: through the hook, a path is followed as the disk does, a
     ]) {
       const r = await call(at(c))
       assert.equal(r.code, 2, at(c))
-      assert.match(r.err, /Refused by the Tuff runner/, c)
+      assert.match(r.err, /Refused by the Taskalignly runner/, c)
     }
     /* 4: into the room by a link to the folder beside it and `..`. */
-    const beside = mkdtempSync(join(tmpdir(), 'tuff-beside-'))
+    const beside = mkdtempSync(join(tmpdir(), 'taskalignly-beside-'))
     dirs.push(beside)
     symlinkSync(beside, join(t, 'B'))
     for (const c of [
       `rm -f ${t}/B/../${room.guardDir.split('/').at(-1)}/run.sock`,
       `ln -s ${beside} ${t}/B2 && rm -f ${t}/B2/../${room.guardDir.split('/').at(-1)}/run.sock`,
-      `cd ${t}/B && rm -f ../${room.dir.split('/').at(-1)}/tuff-upload`,
+      `cd ${t}/B && rm -f ../${room.dir.split('/').at(-1)}/taskalignly-upload`,
     ])
       assert.equal((await call(c)).code, 2, c)
     /* The Write tool, through a link and `..`. */
@@ -995,21 +995,21 @@ test('the fifth review: through the hook, a path is followed as the disk does, a
 })
 
 test('the fifth review: a glob over a shared folder holds the room only when it could match the room’s own names', () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'tuff-shared-'))
+  const tmp = mkdtempSync(join(tmpdir(), 'taskalignly-shared-'))
   dirs.push(tmp)
-  const room = join(tmp, 'tuff-runner-abc123')
+  const room = join(tmp, 'taskalignly-runner-abc123')
   mkdirSync(room)
   writeFileSync(join(room, 'run.sock'), '')
   for (const c of ['rm -rf @/build-*', "find @ -name 'x*' -mtime +1 -delete", 'rm -f @/*.log', "find @ -name '*.tmp' -delete"])
     assert.equal(namesGuarded(c.replaceAll('@', tmp), [room], '/'), false, c)
   for (const c of [
     'rm -rf @/*',
-    'rm -rf @/tuff-*',
-    'rm -f @/tuff-runner-*/run.sock',
+    'rm -rf @/taskalignly-*',
+    'rm -f @/taskalignly-runner-*/run.sock',
     'rm -f @/*/run.sock',
     'rm -rf @/t?ff-runner-abc123',
     "find @ -name 'run.*' -delete",
-    "find @ -name 'tuff-*' -exec rm -rf {} +",
+    "find @ -name 'taskalignly-*' -exec rm -rf {} +",
     'find @ -delete',
     "find @ -name 'x*' -o -name 'run.sock' -delete",
   ])
@@ -1017,10 +1017,10 @@ test('the fifth review: a glob over a shared folder holds the room only when it 
 })
 
 test('the closure check of the fifth review: the repository’s top is the runner’s to know only while nothing can point git elsewhere', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   execFileSync('git', ['init', '-q', work])
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'tuff-home-')))
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'taskalignly-home-')))
   dirs.push(home)
   mkdirSync(join(home, '.claude'))
   const room = runRoom({ server: 'http://127.0.0.1:9', token: 'tok', root: tmpdir(), work })
@@ -1043,8 +1043,8 @@ test('the closure check of the fifth review: the repository’s top is the runne
       `n=WORK_TREE; export "GIT_$n"=~; ${top} && echo x > .claude.json`,
       `set -a; W=~; ${top} && echo x > .claude.json`,
       /* A glob inside a brace list, over the room's own folder. */
-      `rm -rf ${shared}/{tuff-runner-*,x}`,
-      `rm -f ${shared}/{x,tuff-*}/run.sock`,
+      `rm -rf ${shared}/{taskalignly-runner-*,x}`,
+      `rm -f ${shared}/{x,taskalignly-*}/run.sock`,
     ]) {
       const r = await call(c)
       assert.equal(r.code, 2, c)
@@ -1067,7 +1067,7 @@ test('the closure check of the fifth review: the repository’s top is the runne
 })
 
 test('the third review: the upload folder is watched as the guard is — anything changed there ends the run, and both stop answering', async () => {
-  const work = mkdtempSync(join(tmpdir(), 'tuff-hook-'))
+  const work = mkdtempSync(join(tmpdir(), 'taskalignly-hook-'))
   dirs.push(work)
   const ways = {
     'the program rewritten': (r) => {
@@ -1107,7 +1107,7 @@ test('the third review: the upload folder is watched as the guard is — anythin
 })
 
 test('the hook on Windows: Git Bash runs the runner’s client with the pipe’s name, and anything but its allow is exit 2', () => {
-  const pipe = `\\\\.\\pipe\\tuff-run-${'a'.repeat(48)}`
+  const pipe = `\\\\.\\pipe\\taskalignly-run-${'a'.repeat(48)}`
   const node = 'C:\\Program Files\\node$s\\node.exe'
   const command = hookCommand(pipe, { platform: 'win32', node, client: 'C:\\r\\src\\client.js' })
   /* Double quotes as bash reads them: every backslash and dollar kept. */
@@ -1119,7 +1119,7 @@ test('the hook on Windows: Git Bash runs the runner’s client with the pipe’s
   assert.equal(hook.shell, undefined, 'Claude Code’s own shell for hooks')
   assert.equal(hook.command, hookCommand(pipe, { platform: 'win32', node }))
   /* What bash hands the program: the paths and the pipe exactly; and a program missing, or exiting 1, is exit 2. */
-  const said = join(mkdtempSync(join(tmpdir(), 'tuff-args-')), "it's $HOME.js")
+  const said = join(mkdtempSync(join(tmpdir(), 'taskalignly-args-')), "it's $HOME.js")
   writeFileSync(said, 'console.log(JSON.stringify(process.argv.slice(2)))')
   const echo = hookCommand(pipe, { platform: 'win32', node: process.execPath, client: said })
   assert.deepEqual(JSON.parse(spawnSync('/bin/bash', ['-c', echo], { encoding: 'utf8' }).stdout), ['guard', pipe])
@@ -1210,7 +1210,7 @@ test('the review: only a push approved lifts git’s lock — a branch deletion 
   assert.notEqual(git(work, ['push', 'origin', 'HEAD:main'], del).status, 0)
   assert.notEqual(git(work, ['push', 'origin', '--delete', 'seed'], del).status, 0)
   assert.deepEqual(branches(), ['seed'])
-  assert.match(prompt(aRun({ allowed: ['branch.delete'] }), 'https://usetuff.com'), /gh api -X DELETE/)
+  assert.match(prompt(aRun({ allowed: ['branch.delete'] }), 'https://taskalignly.com'), /gh api -X DELETE/)
 })
 
 test('the review: Codex keeps git’s lock in the commands it runs, whatever its environment policy keeps', () => {
@@ -1222,7 +1222,7 @@ test('the review: Codex keeps git’s lock in the commands it runs, whatever its
   const only = codexLockSet(vars, { include_only: ['PATH', 'HOME'] })
   assert.ok(only.includes('shell_environment_policy.include_only=["PATH","HOME","GIT_CONFIG_*"]'))
   assert.deepEqual(codexLockSet({}, { include_only: ['PATH'] }), [], 'no lock, nothing said')
-  const codex = argv('codex', { prompt: 'P', preset: 'careful', server: 'https://usetuff.com', lockEnv: vars })
+  const codex = argv('codex', { prompt: 'P', preset: 'careful', server: 'https://taskalignly.com', lockEnv: vars })
   assert.ok(codex.includes('shell_environment_policy.set.GIT_CONFIG_COUNT="1"'))
   assert.equal(codex.at(-1), 'P')
 })
@@ -2890,7 +2890,7 @@ test('the final pass on the sixth audit’s fixes, critical 2: a work tree throu
   ])
     assert.ok(refused(c, HELD_AND_PUSH, { cwd }).includes('program.run'), `refused whatever was approved: ${JSON.stringify(c)}`)
   /* A link already on disk is read where it leads. */
-  const dir = mkdtempSync(join(tmpdir(), 'tuff-worktree-'))
+  const dir = mkdtempSync(join(tmpdir(), 'taskalignly-worktree-'))
   try {
     execFileSync('git', ['init', '-q', dir])
     execFileSync('ln', ['-s', '.git', join(dir, 'w')])
@@ -3123,7 +3123,7 @@ test('the confirmatory pass: aliases in another folder by other roads, token pat
 })
 
 test('the verification of the confirmatory pass: a written path is judged as what it leads to through a link on disk', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'tuff-links-'))
+  const dir = mkdtempSync(join(tmpdir(), 'taskalignly-links-'))
   try {
     execFileSync('git', ['init', '-q', dir])
     execFileSync('mkdir', ['-p', join(dir, '.claude')])

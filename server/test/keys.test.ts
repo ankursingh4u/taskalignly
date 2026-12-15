@@ -37,7 +37,7 @@ test('every purpose has its own key, none of them the secret', () => {
   assert.equal(new Set(keys).size, keys.length)
   assert.ok(!keys.includes(Buffer.from(raw).toString('hex')))
   // And none is a key the secret already made for something else.
-  for (const label of ['totp-v1', 'github-v1', 'tuff:preview-picture'])
+  for (const label of ['totp-v1', 'github-v1', 'taskalignly:preview-picture'])
     assert.ok(!keys.includes(createHmac('sha256', raw).update(label).digest('hex')), label)
 })
 

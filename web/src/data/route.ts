@@ -306,7 +306,7 @@ export const movesMade = (): number => moves
 /*
  * The way a project's tasks were last looked at, on this device — list,
  * board or calendar — so a task opened from elsewhere (a notification, a
- * link, the Mac app's `tuff://open`) opens over the view the person was
+ * link, the Mac app's `taskalignly://open`) opens over the view the person was
  * using rather than over the list. Its address says no view, and the list
  * is what an address without one means. Kept as Docs keeps its kind:
  * the bare tab is the default, a task opened
@@ -350,7 +350,7 @@ export function goTo(to: Route): void {
   const r = overKeptMode(to)
   const next = withBeside(format(r))
   if (next === location.pathname + location.search) return
-  /* From a workspace's own domain, another workspace is usetuff.com's. */
+  /* From a workspace's own domain, another workspace is taskalignly.com's. */
   const away = leaveFor(next)
   if (away) return location.assign(away)
   history.pushState(cameFrom(), '', next)
@@ -841,7 +841,7 @@ export function useRoute(): {
     const next = withBeside(format(overKeptMode(to)))
     if (next === location.pathname + location.search) return
     /* A path into another workspace from a workspace's own domain is a full
-       navigation to the same path at usetuff.com. */
+       navigation to the same path at taskalignly.com. */
     const away = leaveFor(next)
     if (away) return location.assign(away)
     history.pushState(cameFrom(), '', next)

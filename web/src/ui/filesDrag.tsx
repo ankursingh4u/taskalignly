@@ -15,7 +15,7 @@ import { DOCS as W } from '../words/docs.js'
  */
 
 /** A row being dragged onto a folder carries its id under this type. */
-export const DRAGGED_FILE = 'application/x-tuff-file'
+export const DRAGGED_FILE = 'application/x-taskalignly-file'
 
 /** What is in the hand, and where it would land. */
 export type Dragging = {
