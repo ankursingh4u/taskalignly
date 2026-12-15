@@ -37,9 +37,9 @@
 # `.env` and nowhere else, and changing one there is a restart. Letters and
 # digits only: they are written into a URL as they are.
 x-roles: &roles
-  DATABASE_URL: postgres://tracker:${POSTGRES_PASSWORD}@postgres:5432/tracker
-  DATABASE_URL_APP: postgres://tracker_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env (scripts/setup.sh writes it)}@postgres:5432/tracker
-  DATABASE_URL_WORKER: postgres://tracker_worker:${WORKER_DB_PASSWORD:?set WORKER_DB_PASSWORD in .env (scripts/setup.sh writes it)}@postgres:5432/tracker
+  DATABASE_URL: postgres://tracker:${POSTGRES_PASSWORD}@taskalignly-db:5432/tracker
+  DATABASE_URL_APP: postgres://tracker_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env (scripts/setup.sh writes it)}@taskalignly-db:5432/tracker
+  DATABASE_URL_WORKER: postgres://tracker_worker:${WORKER_DB_PASSWORD:?set WORKER_DB_PASSWORD in .env (scripts/setup.sh writes it)}@taskalignly-db:5432/tracker
   JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (scripts/setup.sh writes it)}
   # The image says these already; said again here because every line of
   # `.env` reaches the containers, and a stray `NODE_ENV=development` there
@@ -57,8 +57,12 @@ x-env-file: &env-file
     required: false
 
 services:
-  # The database, on a volume that outlives the containers.
-  postgres:
+  # The database, on a volume that outlives the containers. Named
+  # distinctly (not just "postgres") because `app` also joins a shared
+  # Traefik network behind a reverse proxy — a generic service name there
+  # can collide with another stack's same-named service, and Docker's
+  # embedded DNS for a multi-network container can resolve to the wrong one.
+  taskalignly-db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
@@ -124,7 +128,7 @@ services:
     healthcheck:
       start_period: 5m
     depends_on:
-      postgres: { condition: service_healthy }
+      taskalignly-db: { condition: service_healthy }
 
   # The same image, started differently.
   #
@@ -144,7 +148,7 @@ services:
     healthcheck:
       disable: true
     depends_on:
-      postgres: { condition: service_healthy }
+      taskalignly-db: { condition: service_healthy }
       # Started, not healthy: the app backs the database up before it
       # migrates, which takes as long as the database is large, and
       # `docker compose up -d` waiting on its health gave up on a long

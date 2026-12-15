@@ -77,7 +77,7 @@ container.
 
 | Service    | What it does |
 | ---------- | ------------ |
-| `postgres` | The database, on the `pgdata-prod` volume. Not published on any port. |
+| `taskalignly-db` | The database, on the `pgdata-prod` volume. Not published on any port. |
 | `app`      | The API and the web app, on port 8787 inside the network. Migrates the database when it starts, after backing it up to the `db-backups` volume ([Backups](#backups)). Runs `ghcr.io/taskalignly/taskalignly:$TASKALIGNLY_VERSION`. |
 | `worker`   | The same image, running the background work: mail, digests, webhooks, push, and the clear-out that really deletes what was deleted. |
 | `caddy`    | HTTPS, and the only thing reachable from outside. |
@@ -820,7 +820,7 @@ after an update, almost always — it backs the database up first, with
 To list them, or copy one off the machine:
 
 ```bash
-docker compose exec postgres ls -l /backups
+docker compose exec taskalignly-db ls -l /backups
 docker compose cp app:/backups/taskalignly-1.2.0-m301-20261120-101500.dump .
 ```
 
@@ -849,7 +849,7 @@ checked everything is there, drop the old database with the command
 `restore.sh` prints:
 
 ```bash
-docker compose exec postgres dropdb -U tracker tracker_before_restore_20261120_103000
+docker compose exec taskalignly-db dropdb -U tracker tracker_before_restore_20261120_103000
 ```
 
 `update.sh` prints the `restore.sh` command with the right file name when an
@@ -861,7 +861,7 @@ The database, in Postgres's own format:
 
 ```bash
 mkdir -p -m 700 backups
-(umask 077; docker compose exec -T postgres pg_dump -U tracker -d tracker --format=custom > backups/taskalignly-$(date +%F).dump)
+(umask 077; docker compose exec -T taskalignly-db pg_dump -U tracker -d tracker --format=custom > backups/taskalignly-$(date +%F).dump)
 ```
 
 The attached files, when they are on the `uploads` volume:
@@ -895,7 +895,7 @@ then `docker compose up -d`.
   sets the role's new password when it starts.
 - **`POSTGRES_PASSWORD`**: Postgres read it once, when the volume was made.
   Change it in the database first —
-  `docker compose exec -T postgres psql -U tracker -d tracker -c "alter role tracker password 'NEW'"` —
+  `docker compose exec -T taskalignly-db psql -U tracker -d tracker -c "alter role tracker password 'NEW'"` —
   then in `.env`.
 - **`JWT_SECRET`**: change the line. Everybody is signed out and signs in
   again; apps and agents keep working, since their tokens are not signed
@@ -933,7 +933,7 @@ or the old `JWT_SECRET`) on both the app and the worker and run
 again with a new pair:
 
 ```bash
-docker compose exec -T postgres psql -U tracker -d tracker -c "delete from instance_push_key"
+docker compose exec -T taskalignly-db psql -U tracker -d tracker -c "delete from instance_push_key"
 docker compose restart app worker
 ```
 

@@ -173,7 +173,7 @@ case "$(env_value SKIP_PRE_MIGRATION_BACKUP)" in
   *) skipping=0 ;;
 esac
 dumps() {
-  docker compose exec -T postgres sh -c 'ls -1 /backups 2>/dev/null' 2>/dev/null \
+  docker compose exec -T taskalignly-db sh -c 'ls -1 /backups 2>/dev/null' 2>/dev/null \
     | tr -d '\r' | grep -E '^taskalignly-[A-Za-z0-9.]+-m[0-9]+-[0-9]{8}-[0-9]{6}\.dump$' | sort || true
 }
 # The backup this update stands on. First what the app said since it was
@@ -197,7 +197,7 @@ taken() {
 # The newest migration the database has. Whether anything was migrated is
 # read here, never guessed from whether a backup appeared.
 schema_head() {
-  docker compose exec -T postgres psql -U tracker -d tracker -qAtc 'select max(name) from schema_migration' 2>/dev/null \
+  docker compose exec -T taskalignly-db psql -U tracker -d tracker -qAtc 'select max(name) from schema_migration' 2>/dev/null \
     | tr -d '\r' || true
 }
 before=$(dumps)
