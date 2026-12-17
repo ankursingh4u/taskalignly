@@ -9,7 +9,7 @@ export const APP = say('app', 'APP', {
   checkEmail: 'Check your email.',
   backToSignIn: 'Back to sign in',
   oneMoreStep: 'One more step.',
-  signInToTaskalignly: 'Sign in to Taskalignly.',
+  signInToTaskalignly: 'Sign in to Codershive Work.',
   email: 'Email',
   codeOrRecovery: 'Code from your app, or a recovery code',
   forgot: 'Forgot your password?',

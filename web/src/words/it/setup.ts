@@ -2,10 +2,10 @@ import type * as en from '../setup.js'
 import type { Words } from '../../data/words.js'
 
 export const SETUP: Words<typeof en.SETUP> = {
-  docTitle: 'Configura Taskalignly',
+  docTitle: 'Configura Codershive Work',
   step: (n: number) => `Passaggio ${n} di 2`,
   mailTitle: 'Configura l’email.',
-  mailIntro: 'Taskalignly invia via email inviti, notifiche e link per reimpostare la password.',
+  mailIntro: 'Codershive Work invia via email inviti, notifiche e link per reimpostare la password.',
   testTo: 'Invia un’email di prova a',
   test: 'Invia un’email di prova',
   testing: 'Invio in corso…',
@@ -14,8 +14,8 @@ export const SETUP: Words<typeof en.SETUP> = {
   continue: 'Continua',
   skip: 'Salta per ora',
   skipTitle: 'Continuare senza email?',
-  skipWont: 'Senza email, Taskalignly non può inviare inviti, notifiche o link per reimpostare la password.',
-  skipWill: 'Puoi comunque invitare persone: Taskalignly ti mostra un link da inviare tu stesso.',
+  skipWont: 'Senza email, Codershive Work non può inviare inviti, notifiche o link per reimpostare la password.',
+  skipWill: 'Puoi comunque invitare persone: Codershive Work ti mostra un link da inviare tu stesso.',
   skipLater: 'Puoi configurare l’email più tardi nelle impostazioni del server.',
   skipGo: 'Continua senza email',
   back: 'Indietro',
@@ -32,5 +32,5 @@ export const SETUP: Words<typeof en.SETUP> = {
   done: 'Ha già un proprietario. Accedi per continuare.',
   signIn: 'Accedi',
   tooMany: 'Troppi tentativi. Riprova tra qualche minuto.',
-  couldntReach: 'Impossibile raggiungere Taskalignly. Controlla la connessione e riprova.',
+  couldntReach: 'Impossibile raggiungere Codershive Work. Controlla la connessione e riprova.',
 }

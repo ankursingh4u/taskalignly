@@ -41,7 +41,7 @@ export const RUNS: Words<typeof en.RUNS> = {
   nowRunner: 'Теперь он работает через раннер',
   disconnected: 'Он был отключён',
   tooOld: 'Его CLI слишком старый для запуска',
-  yourTaskalignlyServer: 'В его CLI есть другое подключение к Taskalignly, которое запуск не смог исключить',
+  yourTaskalignlyServer: 'В его CLI есть другое подключение к Codershive Work, которое запуск не смог исключить',
   unaskedTool: 'Его CLI использовал инструмент без запроса, поэтому запуск остановлен',
   otherMcp: 'Его CLI подключил другой MCP-сервер, поэтому запуск остановлен',
   needsTrusted:

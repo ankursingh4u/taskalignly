@@ -18,9 +18,9 @@ export const MAIL_SETTINGS: Words<typeof en.MAIL_SETTINGS> = {
   keyPlaceholder: 're_…',
   saved: 'Enregistré',
   sender: 'Expéditeur',
-  senderPlaceholder: 'Taskalignly <taskalignly@exemple.com>',
+  senderPlaceholder: 'Codershive Work <taskalignly@exemple.com>',
   fromEnv: 'Défini par l’environnement du serveur',
-  fromEnvHint: 'Pour le modifier, changez SMTP_URL ou RESEND_API_KEY dans .env et redémarrez Taskalignly.',
+  fromEnvHint: 'Pour le modifier, changez SMTP_URL ou RESEND_API_KEY dans .env et redémarrez Codershive Work.',
   via: (how: string, sender: string) => `${how}, expéditeur ${sender}`,
   couldntSave: 'Impossible d’enregistrer. Vérifiez les champs et réessayez.',
 }

@@ -15,7 +15,7 @@ export const WORKSPACE_SETTINGS: Words<typeof en.WORKSPACE_SETTINGS> = {
   symbol: 'Символ',
   firstLetter: 'Первая буква',
   colour: 'Цвет',
-  branded: 'Общие документы, страницы отзывов и письма показывают это название и изображение вместо Taskalignly.',
+  branded: 'Общие документы, страницы отзывов и письма показывают это название и изображение вместо Codershive Work.',
   creatingProjects: 'Создание проектов',
   creatingProjectsHint:
     'Кто может создавать проекты. Владелец может всегда, а отдельным людям это можно разрешить в разделе «Люди и агенты».',

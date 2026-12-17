@@ -3,14 +3,14 @@ import type { Words } from '../../data/words.js'
 import type { ReactNode } from 'react'
 
 export const CONNECT: Words<typeof en.CONNECT> = {
-  docTitle: 'Bir ajan bağlayın — Taskalignly',
+  docTitle: 'Bir ajan bağlayın — Codershive Work',
   badLink: 'Bu bağlantı geçerli değil. Ajanınızdan yeniden başlayın.',
   didntWork: 'Olmadı. Tekrar deneyin.',
   connectAnAgent: 'Bir ajan bağlayın',
-  signInFirst: 'Önce Taskalignly’a giriş yapın, sonra izin vermek için buraya döneceksiniz.',
+  signInFirst: 'Önce Codershive Work’a giriş yapın, sonra izin vermek için buraya döneceksiniz.',
   signIn: 'Giriş yap',
   connectNamed: (agent: string) => `Bağla: ${agent}`,
-  wants: (agent: ReactNode) => <>{agent}, Taskalignly’ta sizin adınıza çalışmak istiyor.</>,
+  wants: (agent: ReactNode) => <>{agent}, Codershive Work’ta sizin adınıza çalışmak istiyor.</>,
   goesTo: (host: ReactNode) => <>İzin verirseniz şu adrese gidersiniz: {host}. Bu adresi tanımıyorsanız iptal edin.</>,
   workspace: 'Çalışma alanı',
   canChange: 'Projelerinizi, görevlerinizi, belgelerinizi ve sohbetlerinizi sizin gibi okuyabilir ve değiştirebilir.',
@@ -20,7 +20,7 @@ export const CONNECT: Words<typeof en.CONNECT> = {
   you: (name: string) => `${name} (siz)`,
   wantsAs: (client: ReactNode, agent: ReactNode) => (
     <>
-      {client}, Taskalignly’ta şu kimlikle çalışmak istiyor: {agent}.
+      {client}, Codershive Work’ta şu kimlikle çalışmak istiyor: {agent}.
     </>
   ),
   agentCanChange: (agent: string) => `Yalnızca ${agent} ajanının projelerinde, onun haklarıyla çalışır.`,

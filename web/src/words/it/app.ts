@@ -9,7 +9,7 @@ export const APP: Words<typeof en.APP> = {
   checkEmail: 'Controlla la tua email.',
   backToSignIn: 'Torna all’accesso',
   oneMoreStep: 'Ancora un passaggio.',
-  signInToTaskalignly: 'Accedi a Taskalignly.',
+  signInToTaskalignly: 'Accedi a Codershive Work.',
   email: 'Email',
   codeOrRecovery: 'Codice dell’app o codice di recupero',
   forgot: 'Password dimenticata?',

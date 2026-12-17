@@ -15,11 +15,11 @@ export const HOST_SIGN_IN: Words<typeof en.HOST_SIGN_IN> = {
   wrongCode: 'Kode itu tidak berhasil. Periksa lagi, atau minta kode baru.',
   tooMany: 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.',
   couldNotSend: 'Tidak dapat mengirim kode. Coba lagi.',
-  taskalignlyAccount: 'Gunakan akun Taskalignly Anda',
+  taskalignlyAccount: 'Gunakan akun Codershive Work Anda',
   notIn: (name: string) => `Akun ini tidak ada di ${name}.`,
   providerFailed: 'Cara masuk itu tidak berhasil di sini. Gunakan kode dari email Anda.',
   expired: 'Sesi masuk Anda sudah berakhir. Masuk lagi.',
   security: 'Masuk dan keamanan',
-  securityHint: 'Kata sandi, autentikasi dua faktor, perangkat, dan aplikasi terhubung Anda diubah di Taskalignly.',
+  securityHint: 'Kata sandi, autentikasi dua faktor, perangkat, dan aplikasi terhubung Anda diubah di Codershive Work.',
   openTaskalignly: 'Buka',
 }

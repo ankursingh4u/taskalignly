@@ -1,7 +1,7 @@
 import type { Sent } from './en.js'
 import { one } from './grammar.js'
 
-/** What Taskalignly sends out, in French — the English's keys, `en.ts`. */
+/** What Codershive Work sends out, in French — the English's keys, `en.ts`. */
 export const SENT_FR: Sent = {
   letter: {
     colon: ' :',
@@ -9,21 +9,21 @@ export const SENT_FR: Sent = {
     fallback: 'Si le bouton ne fonctionne pas, ouvrez ce lien :',
   },
   mailCode: {
-    subject: (code: string) => `${code} est votre code Taskalignly`,
+    subject: (code: string) => `${code} est votre code Codershive Work`,
     code: (code: string) => `Votre code est ${code}. Il est valable dix minutes.`,
     whoTwofaOff:
-      'Une personne connectée à votre compte Taskalignly a demandé à désactiver l’authentification à deux facteurs. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+      'Une personne connectée à votre compte Codershive Work a demandé à désactiver l’authentification à deux facteurs. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
     whoTwofa:
-      'Une personne connectée à votre compte Taskalignly a demandé à activer l’authentification à deux facteurs. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+      'Une personne connectée à votre compte Codershive Work a demandé à activer l’authentification à deux facteurs. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
     whoWays:
-      'Une personne connectée à votre compte Taskalignly a demandé à ajouter ou à retirer un moyen de connexion. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+      'Une personne connectée à votre compte Codershive Work a demandé à ajouter ou à retirer un moyen de connexion. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
     whoMail:
-      'Une personne connectée à votre compte Taskalignly a demandé à modifier la façon dont ce serveur envoie les e-mails. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+      'Une personne connectée à votre compte Codershive Work a demandé à modifier la façon dont ce serveur envoie les e-mails. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
     whoLeave:
-      'Une personne connectée à votre compte Taskalignly a demandé à le supprimer ou à transférer un espace de travail. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+      'Une personne connectée à votre compte Codershive Work a demandé à le supprimer ou à transférer un espace de travail. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
     whoExport:
-      'Une personne connectée à votre compte Taskalignly a demandé à exporter un espace de travail entier dont vous êtes propriétaire. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
-    open: 'Ouvrir Taskalignly',
+      'Une personne connectée à votre compte Codershive Work a demandé à exporter un espace de travail entier dont vous êtes propriétaire. Si ce n’était pas vous, ne communiquez pas ce code et déconnectez vos autres appareils depuis votre compte.',
+    open: 'Ouvrir Codershive Work',
   },
   /* A whole workspace's archive is ready — `workspaceExport.ts`. */
   exportReady: {
@@ -34,113 +34,113 @@ export const SENT_FR: Sent = {
     open: 'Ouvrir les Paramètres',
   },
   factorOn: {
-    subject: 'L’authentification à deux facteurs est activée sur votre compte Taskalignly',
-    what: 'La connexion à votre compte Taskalignly demande maintenant un code d’une application d’authentification.',
+    subject: 'L’authentification à deux facteurs est activée sur votre compte Codershive Work',
+    what: 'La connexion à votre compte Codershive Work demande maintenant un code d’une application d’authentification.',
     then: 'Si ce n’était pas vous, réinitialisez votre mot de passe depuis la page de connexion dans les sept jours. Cela désactive l’authentification à deux facteurs et déconnecte tout le monde.',
-    open: 'Ouvrir Taskalignly',
+    open: 'Ouvrir Codershive Work',
   },
   wayIn: {
-    addedSubject: (name: string) => `${name} peut maintenant vous connecter à votre compte Taskalignly`,
-    removedSubject: (name: string) => `${name} a été retiré de votre compte Taskalignly`,
-    added: (who: string) => `${who} a été ajouté comme moyen de connexion à votre compte Taskalignly.`,
-    removed: (who: string) => `${who} ne peut plus vous connecter à votre compte Taskalignly.`,
+    addedSubject: (name: string) => `${name} peut maintenant vous connecter à votre compte Codershive Work`,
+    removedSubject: (name: string) => `${name} a été retiré de votre compte Codershive Work`,
+    added: (who: string) => `${who} a été ajouté comme moyen de connexion à votre compte Codershive Work.`,
+    removed: (who: string) => `${who} ne peut plus vous connecter à votre compte Codershive Work.`,
     then: 'Si ce n’était pas vous, changez votre mot de passe et déconnectez vos autres appareils depuis les paramètres de votre compte.',
-    open: 'Ouvrir Taskalignly',
+    open: 'Ouvrir Codershive Work',
   },
   emailTaken: {
-    subject: 'Quelqu’un a essayé d’utiliser cette adresse pour un autre compte Taskalignly',
-    what: 'Quelqu’un a demandé à remplacer l’adresse e-mail d’un compte Taskalignly par celle-ci. Un compte existe déjà avec cette adresse, donc rien n’a changé.',
+    subject: 'Quelqu’un a essayé d’utiliser cette adresse pour un autre compte Codershive Work',
+    what: 'Quelqu’un a demandé à remplacer l’adresse e-mail d’un compte Codershive Work par celle-ci. Un compte existe déjà avec cette adresse, donc rien n’a changé.',
     then: 'Si vous vouliez utiliser cette adresse, connectez-vous plutôt avec elle. Si ce n’était pas vous, vous n’avez rien à faire.',
     signIn: 'Se connecter',
   },
   emailConfirm: {
-    subject: 'Confirmez votre nouvelle adresse e-mail pour Taskalignly',
-    what: 'Quelqu’un a demandé à remplacer l’adresse e-mail d’un compte Taskalignly par celle-ci.',
+    subject: 'Confirmez votre nouvelle adresse e-mail pour Codershive Work',
+    what: 'Quelqu’un a demandé à remplacer l’adresse e-mail d’un compte Codershive Work par celle-ci.',
     then: 'Confirmez le changement pour vous connecter désormais avec cette adresse. Le lien expire dans 24 heures. Si ce n’était pas vous, ignorez cet e-mail et rien ne changera.',
     forward: 'Ne transférez cet e-mail à personne.',
     confirm: 'Confirmer la nouvelle adresse',
   },
   emailApprove: {
-    subject: 'Approuvez une nouvelle adresse e-mail pour votre compte Taskalignly',
-    what: (to: string) => `Une personne connectée à votre compte Taskalignly a demandé à remplacer son adresse e-mail par ${to}.`,
+    subject: 'Approuvez une nouvelle adresse e-mail pour votre compte Codershive Work',
+    what: (to: string) => `Une personne connectée à votre compte Codershive Work a demandé à remplacer son adresse e-mail par ${to}.`,
     then: 'Si c’était vous, approuvez le changement et nous enverrons un lien à la nouvelle adresse pour terminer. Si ce n’était pas vous, ignorez cet e-mail et rien ne changera. Allez ensuite dans Compte et déconnectez les appareils qui ne sont pas les vôtres.',
     approve: 'Approuver le changement',
   },
   emailChanged: {
-    subject: 'L’adresse e-mail de votre compte Taskalignly a été modifiée',
-    what: (masked: string) => `L’adresse e-mail de votre compte Taskalignly a été remplacée par ${masked}.`,
+    subject: 'L’adresse e-mail de votre compte Codershive Work a été modifiée',
+    what: (masked: string) => `L’adresse e-mail de votre compte Codershive Work a été remplacée par ${masked}.`,
     thenSupport: (support: string) =>
       `Si c’était vous, vous n’avez rien à faire. Sinon, écrivez à ${support} depuis cette adresse et nous rétablirons l’ancienne.`,
     thenOwner: 'Si c’était vous, vous n’avez rien à faire. Sinon, prévenez le propriétaire de ce serveur.',
     signIn: 'Se connecter',
   },
   emailNowSignsIn: {
-    subject: 'Cette adresse e-mail permet maintenant de se connecter à un compte Taskalignly',
-    what: (name: string) => `Cette adresse permet maintenant de se connecter au compte Taskalignly ${name}.`,
+    subject: 'Cette adresse e-mail permet maintenant de se connecter à un compte Codershive Work',
+    what: (name: string) => `Cette adresse permet maintenant de se connecter au compte Codershive Work ${name}.`,
     thenSupport: (support: string) => `Si ce n’était pas vous, n’utilisez pas ce compte, et écrivez à ${support} depuis cette adresse.`,
     thenOwner: 'Si ce n’était pas vous, n’utilisez pas ce compte, et prévenez le propriétaire de ce serveur.',
     signIn: 'Se connecter',
   },
   passwordChanged: {
-    subject: 'Le mot de passe de votre compte Taskalignly a été modifié',
-    what: 'Le mot de passe de votre compte Taskalignly vient d’être modifié, et vos autres appareils ont été déconnectés.',
+    subject: 'Le mot de passe de votre compte Codershive Work a été modifié',
+    what: 'Le mot de passe de votre compte Codershive Work vient d’être modifié, et vos autres appareils ont été déconnectés.',
     then: 'Si ce n’était pas vous, réinitialisez votre mot de passe maintenant et vérifiez les appareils dans Compte.',
     reset: 'Réinitialiser le mot de passe',
   },
   alreadyHere: {
-    subject: 'Vous avez déjà un compte Taskalignly',
-    what: 'Quelqu’un a essayé de s’inscrire à Taskalignly avec cette adresse e-mail, mais un compte existe déjà.',
+    subject: 'Vous avez déjà un compte Codershive Work',
+    what: 'Quelqu’un a essayé de s’inscrire à Codershive Work avec cette adresse e-mail, mais un compte existe déjà.',
     how: (origin: string) =>
       `Connectez-vous avec cette adresse. Si vous avez oublié votre mot de passe, choisissez-en un nouveau sur ${origin}/forgot.`,
     then: 'Si ce n’était pas vous, rien n’a changé et vous n’avez rien à faire.',
     signIn: 'Se connecter',
   },
   choosePassword: {
-    subject: 'Confirmez votre adresse e-mail pour Taskalignly',
-    what: 'Bienvenue sur Taskalignly. Confirmez votre adresse e-mail et choisissez un mot de passe pour terminer votre inscription.',
-    then: 'Le lien expire dans 24 heures. Si vous ne vous êtes pas inscrit à Taskalignly, ignorez cet e-mail. Rien ne se passe tant que le lien n’est pas utilisé.',
+    subject: 'Confirmez votre adresse e-mail pour Codershive Work',
+    what: 'Bienvenue sur Codershive Work. Confirmez votre adresse e-mail et choisissez un mot de passe pour terminer votre inscription.',
+    then: 'Le lien expire dans 24 heures. Si vous ne vous êtes pas inscrit à Codershive Work, ignorez cet e-mail. Rien ne se passe tant que le lien n’est pas utilisé.',
     confirm: 'Choisir un mot de passe',
   },
   resetLink: {
-    subject: 'Choisissez un nouveau mot de passe pour Taskalignly',
-    what: 'Quelqu’un a demandé à changer le mot de passe de votre compte Taskalignly.',
+    subject: 'Choisissez un nouveau mot de passe pour Codershive Work',
+    what: 'Quelqu’un a demandé à changer le mot de passe de votre compte Codershive Work.',
     then: 'Le lien expire dans 1 heure et ne peut servir qu’une fois. Si ce n’était pas vous, ignorez cet e-mail et rien ne changera.',
     set: 'Choisir un nouveau mot de passe',
   },
   passwordReset: {
-    subject: 'Le mot de passe de votre compte Taskalignly a été réinitialisé',
+    subject: 'Le mot de passe de votre compte Codershive Work a été réinitialisé',
     reset:
-      'Le mot de passe de votre compte Taskalignly vient d’être réinitialisé. Tous les appareils ont été déconnectés, et les jetons des outils connectés ont été révoqués.',
-    set: 'Un mot de passe vient d’être défini pour votre compte Taskalignly. Tous les appareils ont été déconnectés.',
+      'Le mot de passe de votre compte Codershive Work vient d’être réinitialisé. Tous les appareils ont été déconnectés, et les jetons des outils connectés ont été révoqués.',
+    set: 'Un mot de passe vient d’être défini pour votre compte Codershive Work. Tous les appareils ont été déconnectés.',
     thenSupport: (support: string) => `Si ce n’était pas vous, réinitialisez de nouveau votre mot de passe et écrivez à ${support}.`,
     thenOwner: 'Si ce n’était pas vous, réinitialisez de nouveau votre mot de passe et prévenez le propriétaire de ce serveur.',
     again: 'Réinitialiser le mot de passe',
   },
   setupTest: {
-    subject: 'Un e-mail de test de Taskalignly',
-    line: 'L’envoi d’e-mails de votre serveur Taskalignly fonctionne. Vous l’avez envoyé depuis l’écran de configuration.',
-    open: 'Ouvrir Taskalignly',
+    subject: 'Un e-mail de test de Codershive Work',
+    line: 'L’envoi d’e-mails de votre serveur Codershive Work fonctionne. Vous l’avez envoyé depuis l’écran de configuration.',
+    open: 'Ouvrir Codershive Work',
   },
   instanceTest: {
-    subject: 'Un e-mail de test de Taskalignly',
-    line: 'L’envoi d’e-mails de votre serveur Taskalignly fonctionne. Vous avez demandé cet e-mail depuis les paramètres du serveur.',
-    open: 'Ouvrir Taskalignly',
+    subject: 'Un e-mail de test de Codershive Work',
+    line: 'L’envoi d’e-mails de votre serveur Codershive Work fonctionne. Vous avez demandé cet e-mail depuis les paramètres du serveur.',
+    open: 'Ouvrir Codershive Work',
   },
   handOver: {
-    open: 'Ouvrir Taskalignly',
+    open: 'Ouvrir Codershive Work',
     yours: 'votre espace de travail',
     them: 'cette personne',
-    gaveSubject: 'Vous avez transféré un espace de travail sur Taskalignly',
+    gaveSubject: 'Vous avez transféré un espace de travail sur Codershive Work',
     gave: (who: string, where: string) =>
       `Vous avez fait de ${who} le propriétaire de « ${where} ». Vous êtes désormais membre, sur tous les projets que vous pouviez ouvrir.`,
     gaveThen: 'Si ce n’était pas vous, demandez-lui de vous le rendre et changez votre mot de passe.',
-    tookSubject: 'Vous êtes propriétaire d’un espace de travail sur Taskalignly',
+    tookSubject: 'Vous êtes propriétaire d’un espace de travail sur Codershive Work',
     took: (where: string) => `Vous êtes désormais propriétaire de « ${where} » : ses membres et tous ses projets.`,
   },
   workspaceDeleted: {
-    open: 'Ouvrir Taskalignly',
-    subject: 'Un espace de travail a été supprimé sur Taskalignly',
-    mineSubject: 'Vous avez supprimé un espace de travail sur Taskalignly',
+    open: 'Ouvrir Codershive Work',
+    subject: 'Un espace de travail a été supprimé sur Codershive Work',
+    mineSubject: 'Vous avez supprimé un espace de travail sur Codershive Work',
     gone: (place: string, by: string | null) =>
       by
         ? `${by} a supprimé l’espace de travail « ${place} ». Ses projets, tâches, discussions et fichiers ont disparu avec lui.`
@@ -231,10 +231,10 @@ export const SENT_FR: Sent = {
   signIn: {
     newSignIn: 'Nouvelle connexion',
     unknownDevice: 'Appareil inconnu',
-    app: 'App Taskalignly',
+    app: 'App Codershive Work',
     on: (browser: string, system: string) => `${browser} sur ${system}`,
-    subject: 'Nouvelle connexion à votre compte Taskalignly',
-    what: (where: string, when: string) => `Votre compte Taskalignly a été connecté sur ${where}, ${when}.`,
+    subject: 'Nouvelle connexion à votre compte Codershive Work',
+    what: (where: string, when: string) => `Votre compte Codershive Work a été connecté sur ${where}, ${when}.`,
     then: 'Si c’était vous, vous n’avez rien à faire. Sinon, déconnectez cet appareil dans Compte et changez votre mot de passe.',
     review: 'Voir les appareils',
   },
@@ -243,20 +243,20 @@ export const SENT_FR: Sent = {
     unreadLine:
       'Aucun calendrier ne l’a lu depuis 90 jours, il a donc été désactivé. Obtenez un nouveau lien dans Paramètres › Calendrier.',
     signedOutLine: 'La déconnexion de tous les appareils l’a désactivé. Obtenez un nouveau lien dans Paramètres › Calendrier.',
-    madeSubject: 'Un lien de calendrier a été créé pour votre compte Taskalignly',
+    madeSubject: 'Un lien de calendrier a été créé pour votre compte Codershive Work',
     madeWhat:
-      'Un lien de calendrier privé vers vos tâches et événements Taskalignly vient d’être créé. Toute personne disposant du lien peut voir leurs titres et leurs dates.',
+      'Un lien de calendrier privé vers vos tâches et événements Codershive Work vient d’être créé. Toute personne disposant du lien peut voir leurs titres et leurs dates.',
     madeThen: 'Si ce n’était pas vous, désactivez-le dans Paramètres › Calendrier et déconnectez vos autres appareils.',
-    stoppedSubject: 'Votre lien de calendrier Taskalignly a été désactivé',
+    stoppedSubject: 'Votre lien de calendrier Codershive Work a été désactivé',
     stoppedUnread:
-      'Aucun calendrier n’a lu votre lien de calendrier Taskalignly depuis 90 jours, il a donc été désactivé. Votre application de calendrier ne recevra plus de nouvelles tâches ni de nouveaux événements par ce lien.',
+      'Aucun calendrier n’a lu votre lien de calendrier Codershive Work depuis 90 jours, il a donc été désactivé. Votre application de calendrier ne recevra plus de nouvelles tâches ni de nouveaux événements par ce lien.',
     stoppedSignedOut:
-      'La déconnexion de tous vos appareils a aussi désactivé votre lien de calendrier Taskalignly. Votre application de calendrier ne recevra plus de nouvelles tâches ni de nouveaux événements par ce lien.',
+      'La déconnexion de tous vos appareils a aussi désactivé votre lien de calendrier Codershive Work. Votre application de calendrier ne recevra plus de nouvelles tâches ni de nouveaux événements par ce lien.',
     stoppedThen: 'Pour les revoir dans votre calendrier, obtenez un nouveau lien dans Paramètres › Calendrier et abonnez-vous-y.',
     open: 'Ouvrir les paramètres du calendrier',
   },
   digest: {
-    subject: (n: number) => (one(n, 'fr') ? 'Un élément vous attend sur Taskalignly' : `${n} éléments vous attendent sur Taskalignly`),
+    subject: (n: number) => (one(n, 'fr') ? 'Un élément vous attend sur Codershive Work' : `${n} éléments vous attendent sur Codershive Work`),
     subjectBranded: (n: number) => (one(n, 'fr') ? 'Un élément vous attend' : `${n} éléments vous attendent`),
     hi: (name: string) => `Bonjour ${name}, voici ce que vous n’avez pas encore lu.`,
     more: (n: number, where: string) => `Et ${n} de plus dans ${where}.`,
@@ -265,11 +265,11 @@ export const SENT_FR: Sent = {
     daily: 'Un e-mail par jour, pour ce que vous n’avez pas lu.',
   },
   invite: {
-    subject: 'Invitation à rejoindre un espace de travail sur Taskalignly',
+    subject: 'Invitation à rejoindre un espace de travail sur Codershive Work',
     subjectBranded: 'Invitation à rejoindre un espace de travail',
     someone: 'Quelqu’un',
     theirs: 'son espace de travail',
-    invited: (sender: string, ws: string) => `${sender} vous invite à rejoindre « ${ws} » sur Taskalignly.`,
+    invited: (sender: string, ws: string) => `${sender} vous invite à rejoindre « ${ws} » sur Codershive Work.`,
     invitedBranded: (sender: string, ws: string) => `${sender} vous invite à rejoindre « ${ws} ».`,
     project: (names: string[]) =>
       names.length === 1
@@ -277,7 +277,7 @@ export const SENT_FR: Sent = {
         : `Vous aurez accès à ces projets : ${names.map((n) => `« ${n} »`).join(', ')}.`,
     expires: (n: number) => `L’invitation expire dans ${n} ${one(n, 'fr') ? 'jour' : 'jours'}.`,
     join: 'Accepter l’invitation',
-    sentWith: 'Envoyé avec Taskalignly.',
+    sentWith: 'Envoyé avec Codershive Work.',
   },
   feedback: {
     subject: 'Confirmez votre demande',

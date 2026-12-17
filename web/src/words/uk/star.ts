@@ -2,7 +2,7 @@ import type * as en from '../star.js'
 import type { Words } from '../../data/words.js'
 
 export const STAR: Words<typeof en.STAR> = {
-  said: 'Код Taskalignly відкритий. Зірка на GitHub допоможе знайти.',
+  said: 'Код Codershive Work відкритий. Зірка на GitHub допоможе знайти.',
   star: 'Поставити зірку на GitHub',
   close: 'Закрити',
 }

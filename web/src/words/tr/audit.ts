@@ -43,7 +43,7 @@ export const AUDIT: Words<typeof en.AUDIT> = {
   exported: (who: string) => `${who} çalışma alanını dışa aktardı`,
   exportDownloaded: (who: string) => `${who} çalışma alanının dışa aktarımını indirdi`,
   imported: (who: string, from: string) =>
-    from ? `${who}, ${from} için bir Taskalignly dışa aktarımını içe aktardı` : `${who} bir Taskalignly dışa aktarımını içe aktardı`,
+    from ? `${who}, ${from} için bir Codershive Work dışa aktarımını içe aktardı` : `${who} bir Codershive Work dışa aktarımını içe aktardı`,
   connected: (who: string, what: string) => `${who} bağladı: ${what}`,
   disconnected: (who: string, what: string) => `${who} bağlantıyı kesti: ${what}`,
   linkedAs: (who: string, client: string, agent: string) => `${who} bağladı: ${client} (ajan: ${agent})`,

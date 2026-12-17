@@ -1,6 +1,6 @@
 import type { Sent } from './en.js'
 
-/** What Taskalignly sends out, in Turkish — the English's keys, `en.ts`. */
+/** What Codershive Work sends out, in Turkish — the English's keys, `en.ts`. */
 export const SENT_TR: Sent = {
   letter: {
     colon: ':',
@@ -8,21 +8,21 @@ export const SENT_TR: Sent = {
     fallback: 'Düğme çalışmazsa şu bağlantıyı açın:',
   },
   mailCode: {
-    subject: (code: string) => `Taskalignly kodunuz: ${code}`,
+    subject: (code: string) => `Codershive Work kodunuz: ${code}`,
     code: (code: string) => `Kodunuz: ${code}. On dakika geçerlidir.`,
     whoTwofaOff:
-      'Taskalignly hesabınızda oturum açmış biri iki faktörlü kimlik doğrulamayı devre dışı bırakmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+      'Codershive Work hesabınızda oturum açmış biri iki faktörlü kimlik doğrulamayı devre dışı bırakmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
     whoTwofa:
-      'Taskalignly hesabınızda oturum açmış biri iki faktörlü kimlik doğrulamayı etkinleştirmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+      'Codershive Work hesabınızda oturum açmış biri iki faktörlü kimlik doğrulamayı etkinleştirmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
     whoWays:
-      'Taskalignly hesabınızda oturum açmış biri bir giriş yöntemi eklemek veya kaldırmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+      'Codershive Work hesabınızda oturum açmış biri bir giriş yöntemi eklemek veya kaldırmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
     whoMail:
-      'Taskalignly hesabınızda oturum açmış biri bu sunucunun e-posta gönderme şeklini değiştirmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+      'Codershive Work hesabınızda oturum açmış biri bu sunucunun e-posta gönderme şeklini değiştirmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
     whoLeave:
-      'Taskalignly hesabınızda oturum açmış biri hesabı silmek veya bir çalışma alanını devretmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+      'Codershive Work hesabınızda oturum açmış biri hesabı silmek veya bir çalışma alanını devretmek istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
     whoExport:
-      'Taskalignly hesabınızda oturum açmış biri, sahibi olduğunuz bir çalışma alanının tamamını dışa aktarmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
-    open: 'Taskalignly’u aç',
+      'Codershive Work hesabınızda oturum açmış biri, sahibi olduğunuz bir çalışma alanının tamamını dışa aktarmak istedi. Bunu siz yapmadıysanız kodu kimseyle paylaşmayın ve hesabınızdan diğer cihazlarınızdaki oturumu kapatın.',
+    open: 'Codershive Work’u aç',
   },
   /* A whole workspace's archive is ready — `workspaceExport.ts`. */
   exportReady: {
@@ -32,111 +32,111 @@ export const SENT_TR: Sent = {
     open: 'Ayarlar’ı aç',
   },
   factorOn: {
-    subject: 'Taskalignly hesabınızda iki faktörlü kimlik doğrulama açıldı',
-    what: 'Taskalignly hesabınıza giriş yaparken artık bir kimlik doğrulama uygulamasından kod istenir.',
+    subject: 'Codershive Work hesabınızda iki faktörlü kimlik doğrulama açıldı',
+    what: 'Codershive Work hesabınıza giriş yaparken artık bir kimlik doğrulama uygulamasından kod istenir.',
     then: 'Bunu siz yapmadıysanız yedi gün içinde giriş sayfasından şifrenizi sıfırlayın. Bu, iki faktörlü kimlik doğrulamayı kapatır ve herkesin oturumunu kapatır.',
-    open: 'Taskalignly’u aç',
+    open: 'Codershive Work’u aç',
   },
   wayIn: {
-    addedSubject: (name: string) => `Taskalignly hesabınıza giriş yöntemi eklendi: ${name}`,
-    removedSubject: (name: string) => `Taskalignly hesabınızdan giriş yöntemi kaldırıldı: ${name}`,
-    added: (who: string) => `Taskalignly hesabınıza giriş yöntemi olarak eklendi: ${who}.`,
-    removed: (who: string) => `Artık bununla Taskalignly hesabınıza giriş yapılamaz: ${who}.`,
+    addedSubject: (name: string) => `Codershive Work hesabınıza giriş yöntemi eklendi: ${name}`,
+    removedSubject: (name: string) => `Codershive Work hesabınızdan giriş yöntemi kaldırıldı: ${name}`,
+    added: (who: string) => `Codershive Work hesabınıza giriş yöntemi olarak eklendi: ${who}.`,
+    removed: (who: string) => `Artık bununla Codershive Work hesabınıza giriş yapılamaz: ${who}.`,
     then: 'Bunu siz yapmadıysanız şifrenizi değiştirin ve hesap ayarlarınızdan diğer cihazlarınızdaki oturumu kapatın.',
-    open: 'Taskalignly’u aç',
+    open: 'Codershive Work’u aç',
   },
   emailTaken: {
-    subject: 'Bu e-posta başka bir Taskalignly hesabında kullanılmak istendi',
-    what: 'Biri bir Taskalignly hesabının e-postasını bu adresle değiştirmek istedi. Bu adresin zaten bir hesabı olduğu için hiçbir şey değişmedi.',
+    subject: 'Bu e-posta başka bir Codershive Work hesabında kullanılmak istendi',
+    what: 'Biri bir Codershive Work hesabının e-postasını bu adresle değiştirmek istedi. Bu adresin zaten bir hesabı olduğu için hiçbir şey değişmedi.',
     then: 'Bu adresi kullanmak istediyseniz onunla giriş yapın. Bunu siz yapmadıysanız bir şey yapmanız gerekmez.',
     signIn: 'Giriş yap',
   },
   emailConfirm: {
-    subject: 'Taskalignly için yeni e-postanızı onaylayın',
-    what: 'Biri bir Taskalignly hesabının e-postasını bu adresle değiştirmek istedi.',
+    subject: 'Codershive Work için yeni e-postanızı onaylayın',
+    what: 'Biri bir Codershive Work hesabının e-postasını bu adresle değiştirmek istedi.',
     then: 'Bundan sonra bu adresle giriş yapmak için değişikliği onaylayın. Bağlantının süresi 24 saat içinde dolar. Bunu siz yapmadıysanız bu e-postayı yok sayın; hiçbir şey değişmez.',
     forward: 'Bu e-postayı kimseye iletmeyin.',
     confirm: 'Yeni e-postayı onayla',
   },
   emailApprove: {
-    subject: 'Taskalignly hesabınız için yeni bir e-postayı onaylayın',
-    what: (to: string) => `Taskalignly hesabınızda oturum açmış biri hesabın e-postasını şu adresle değiştirmek istedi: ${to}.`,
+    subject: 'Codershive Work hesabınız için yeni bir e-postayı onaylayın',
+    what: (to: string) => `Codershive Work hesabınızda oturum açmış biri hesabın e-postasını şu adresle değiştirmek istedi: ${to}.`,
     then: 'Bunu siz yaptıysanız değişikliği onaylayın; tamamlamak için yeni adrese bir bağlantı göndereceğiz. Bunu siz yapmadıysanız bu e-postayı yok sayın; hiçbir şey değişmez. Ardından Hesap bölümüne gidin ve size ait olmayan cihazlarda oturumu kapatın.',
     approve: 'Değişikliği onayla',
   },
   emailChanged: {
-    subject: 'Taskalignly e-postanız değiştirildi',
-    what: (masked: string) => `Taskalignly hesabınızın e-postası şununla değiştirildi: ${masked}.`,
+    subject: 'Codershive Work e-postanız değiştirildi',
+    what: (masked: string) => `Codershive Work hesabınızın e-postası şununla değiştirildi: ${masked}.`,
     thenSupport: (support: string) =>
       `Bunu siz yaptıysanız bir şey yapmanız gerekmez. Yapmadıysanız bu adresten ${support} adresine yazın; değişikliği geri alalım.`,
     thenOwner: 'Bunu siz yaptıysanız bir şey yapmanız gerekmez. Yapmadıysanız bu sunucunun sahibine haber verin.',
     signIn: 'Giriş yap',
   },
   emailNowSignsIn: {
-    subject: 'Bu e-posta artık bir Taskalignly hesabına giriş yapıyor',
-    what: (name: string) => `Bu adres artık şu Taskalignly hesabına giriş yapıyor: ${name}.`,
+    subject: 'Bu e-posta artık bir Codershive Work hesabına giriş yapıyor',
+    what: (name: string) => `Bu adres artık şu Codershive Work hesabına giriş yapıyor: ${name}.`,
     thenSupport: (support: string) => `Bunu siz yapmadıysanız o hesabı kullanmayın ve bu adresten ${support} adresine yazın.`,
     thenOwner: 'Bunu siz yapmadıysanız o hesabı kullanmayın ve bu sunucunun sahibine haber verin.',
     signIn: 'Giriş yap',
   },
   passwordChanged: {
-    subject: 'Taskalignly şifreniz değiştirildi',
-    what: 'Taskalignly hesabınızın şifresi az önce değiştirildi ve diğer cihazlarınızdaki oturum kapatıldı.',
+    subject: 'Codershive Work şifreniz değiştirildi',
+    what: 'Codershive Work hesabınızın şifresi az önce değiştirildi ve diğer cihazlarınızdaki oturum kapatıldı.',
     then: 'Bunu siz yapmadıysanız şifrenizi hemen sıfırlayın ve Hesap bölümündeki cihazları kontrol edin.',
     reset: 'Şifreyi sıfırla',
   },
   alreadyHere: {
-    subject: 'Zaten bir Taskalignly hesabınız var',
-    what: 'Biri bu e-posta adresiyle Taskalignly’a kaydolmaya çalıştı, ancak bu adresin zaten bir hesabı var.',
+    subject: 'Zaten bir Codershive Work hesabınız var',
+    what: 'Biri bu e-posta adresiyle Codershive Work’a kaydolmaya çalıştı, ancak bu adresin zaten bir hesabı var.',
     how: (origin: string) => `Bu adresle giriş yapın. Şifrenizi unuttuysanız ${origin}/forgot adresinden yeni bir şifre belirleyin.`,
     then: 'Bunu siz yapmadıysanız hiçbir şey değişmedi ve bir şey yapmanız gerekmez.',
     signIn: 'Giriş yap',
   },
   choosePassword: {
-    subject: 'Taskalignly için e-postanızı onaylayın',
-    what: 'Taskalignly’a hoş geldiniz. Kaydı tamamlamak için e-postanızı onaylayın ve bir şifre seçin.',
-    then: 'Bağlantının süresi 24 saat içinde dolar. Taskalignly’a siz kaydolmadıysanız bu e-postayı yok sayın. Bağlantı kullanılmadıkça hiçbir şey olmaz.',
+    subject: 'Codershive Work için e-postanızı onaylayın',
+    what: 'Codershive Work’a hoş geldiniz. Kaydı tamamlamak için e-postanızı onaylayın ve bir şifre seçin.',
+    then: 'Bağlantının süresi 24 saat içinde dolar. Codershive Work’a siz kaydolmadıysanız bu e-postayı yok sayın. Bağlantı kullanılmadıkça hiçbir şey olmaz.',
     confirm: 'Şifre seç',
   },
   resetLink: {
-    subject: 'Taskalignly için yeni bir şifre belirleyin',
-    what: 'Biri Taskalignly hesabınız için yeni bir şifre belirlemek istedi.',
+    subject: 'Codershive Work için yeni bir şifre belirleyin',
+    what: 'Biri Codershive Work hesabınız için yeni bir şifre belirlemek istedi.',
     then: 'Bağlantının süresi 1 saat içinde dolar ve yalnızca bir kez kullanılabilir. Bunu siz yapmadıysanız bu e-postayı yok sayın; hiçbir şey değişmez.',
     set: 'Yeni şifre belirle',
   },
   passwordReset: {
-    subject: 'Taskalignly şifreniz sıfırlandı',
-    reset: 'Taskalignly hesabınızın şifresi az önce sıfırlandı. Tüm cihazlarda oturum kapatıldı ve bağlı araçların token’ları iptal edildi.',
-    set: 'Taskalignly hesabınız için az önce bir şifre belirlendi. Tüm cihazlarda oturum kapatıldı.',
+    subject: 'Codershive Work şifreniz sıfırlandı',
+    reset: 'Codershive Work hesabınızın şifresi az önce sıfırlandı. Tüm cihazlarda oturum kapatıldı ve bağlı araçların token’ları iptal edildi.',
+    set: 'Codershive Work hesabınız için az önce bir şifre belirlendi. Tüm cihazlarda oturum kapatıldı.',
     thenSupport: (support: string) => `Bunu siz yapmadıysanız şifrenizi yeniden sıfırlayın ve ${support} adresine yazın.`,
     thenOwner: 'Bunu siz yapmadıysanız şifrenizi yeniden sıfırlayın ve bu sunucunun sahibine haber verin.',
     again: 'Şifreyi sıfırla',
   },
   setupTest: {
-    subject: 'Taskalignly’tan bir test e-postası',
-    line: 'Taskalignly sunucunuzdan e-posta gönderimi çalışıyor. Bunu kurulum ekranından gönderdiniz.',
-    open: 'Taskalignly’u aç',
+    subject: 'Codershive Work’tan bir test e-postası',
+    line: 'Codershive Work sunucunuzdan e-posta gönderimi çalışıyor. Bunu kurulum ekranından gönderdiniz.',
+    open: 'Codershive Work’u aç',
   },
   instanceTest: {
-    subject: 'Taskalignly’tan bir test e-postası',
-    line: 'Taskalignly sunucunuzdan e-posta gönderimi çalışıyor. Bu e-postayı Sunucu ayarları bölümünden istediniz.',
-    open: 'Taskalignly’u aç',
+    subject: 'Codershive Work’tan bir test e-postası',
+    line: 'Codershive Work sunucunuzdan e-posta gönderimi çalışıyor. Bu e-postayı Sunucu ayarları bölümünden istediniz.',
+    open: 'Codershive Work’u aç',
   },
   handOver: {
-    open: 'Taskalignly’u aç',
+    open: 'Codershive Work’u aç',
     yours: 'çalışma alanınız',
     them: 'o kişi',
-    gaveSubject: 'Taskalignly’ta bir çalışma alanını devrettiniz',
+    gaveSubject: 'Codershive Work’ta bir çalışma alanını devrettiniz',
     gave: (who: string, where: string) =>
       `Şu çalışma alanını devrettiniz: “${where}”. Yeni sahibi: ${who}. Artık açabildiğiniz her projede üyesiniz.`,
     gaveThen: 'Bunu siz yapmadıysanız geri devretmesini isteyin ve şifrenizi değiştirin.',
-    tookSubject: 'Taskalignly’ta bir çalışma alanının sahibi oldunuz',
+    tookSubject: 'Codershive Work’ta bir çalışma alanının sahibi oldunuz',
     took: (where: string) => `Artık şu çalışma alanının, kişileri ve içindeki tüm projelerle birlikte sahibisiniz: “${where}”.`,
   },
   workspaceDeleted: {
-    open: 'Taskalignly’u aç',
-    subject: 'Taskalignly’ta bir çalışma alanı silindi',
-    mineSubject: 'Taskalignly’ta bir çalışma alanını sildiniz',
+    open: 'Codershive Work’u aç',
+    subject: 'Codershive Work’ta bir çalışma alanı silindi',
+    mineSubject: 'Codershive Work’ta bir çalışma alanını sildiniz',
     gone: (place: string, by: string | null) =>
       by
         ? `${by} şu çalışma alanını sildi: “${place}”. Projeleri, görevleri, sohbetleri ve dosyaları da onunla birlikte silindi.`
@@ -226,10 +226,10 @@ export const SENT_TR: Sent = {
   signIn: {
     newSignIn: 'Yeni giriş',
     unknownDevice: 'Bilinmeyen cihaz',
-    app: 'Taskalignly uygulaması',
+    app: 'Codershive Work uygulaması',
     on: (browser: string, system: string) => `${browser} (${system})`,
-    subject: 'Taskalignly hesabınıza yeni giriş',
-    what: (where: string, when: string) => `Taskalignly hesabınıza giriş yapıldı: ${where}, ${when}.`,
+    subject: 'Codershive Work hesabınıza yeni giriş',
+    what: (where: string, when: string) => `Codershive Work hesabınıza giriş yapıldı: ${where}, ${when}.`,
     then: 'Bunu siz yaptıysanız bir şey yapmanız gerekmez. Yapmadıysanız Hesap bölümünden o cihazda oturumu kapatın ve şifrenizi değiştirin.',
     review: 'Cihazları gözden geçir',
   },
@@ -237,20 +237,20 @@ export const SENT_TR: Sent = {
     madeLine: 'Görevlerinize ve etkinliklerinize özel bir bağlantı oluşturuldu. Siz değil miydiniz? Ayarlar › Takvim bölümünden kapatın.',
     unreadLine: '90 gündür hiçbir takvim okumadığı için kapatıldı. Ayarlar › Takvim bölümünden yeni bir bağlantı alın.',
     signedOutLine: 'Tüm cihazlardan çıkış yapmak onu kapattı. Ayarlar › Takvim bölümünden yeni bir bağlantı alın.',
-    madeSubject: 'Taskalignly hesabınız için bir takvim bağlantısı oluşturuldu',
+    madeSubject: 'Codershive Work hesabınız için bir takvim bağlantısı oluşturuldu',
     madeWhat:
-      'Taskalignly görevlerinize ve etkinliklerinize özel bir takvim bağlantısı az önce oluşturuldu. Bağlantıya sahip herkes başlıklarını ve tarihlerini görebilir.',
+      'Codershive Work görevlerinize ve etkinliklerinize özel bir takvim bağlantısı az önce oluşturuldu. Bağlantıya sahip herkes başlıklarını ve tarihlerini görebilir.',
     madeThen: 'Bu siz değilseniz, Ayarlar › Takvim bölümünden kapatın ve diğer cihazlarınızdan çıkış yapın.',
-    stoppedSubject: 'Taskalignly takvim bağlantınız kapatıldı',
+    stoppedSubject: 'Codershive Work takvim bağlantınız kapatıldı',
     stoppedUnread:
-      'Taskalignly takvim bağlantınızı 90 gündür hiçbir takvim okumadığı için bağlantı kapatıldı. Takvim uygulamanız artık bu bağlantıdan yeni görev ve etkinlik almayacak.',
+      'Codershive Work takvim bağlantınızı 90 gündür hiçbir takvim okumadığı için bağlantı kapatıldı. Takvim uygulamanız artık bu bağlantıdan yeni görev ve etkinlik almayacak.',
     stoppedSignedOut:
-      'Tüm cihazlardan çıkış yapmak Taskalignly takvim bağlantınızı da kapattı. Takvim uygulamanız artık bu bağlantıdan yeni görev ve etkinlik almayacak.',
+      'Tüm cihazlardan çıkış yapmak Codershive Work takvim bağlantınızı da kapattı. Takvim uygulamanız artık bu bağlantıdan yeni görev ve etkinlik almayacak.',
     stoppedThen: 'Bunları takviminizde yeniden görmek için Ayarlar › Takvim bölümünden yeni bir bağlantı alın ve ona abone olun.',
     open: 'Takvim ayarlarını aç',
   },
   digest: {
-    subject: (n: number) => `Taskalignly’ta sizi bekleyen ${n} öğe var`,
+    subject: (n: number) => `Codershive Work’ta sizi bekleyen ${n} öğe var`,
     subjectBranded: (n: number) => `Sizi bekleyen ${n} öğe var`,
     hi: (name: string) => `Merhaba ${name}, henüz okumadıklarınız burada.`,
     more: (n: number, where: string) => `Ayrıca ${where} içinde ${n} öğe daha.`,
@@ -259,11 +259,11 @@ export const SENT_TR: Sent = {
     daily: 'Okumadıklarınız için günde bir e-posta.',
   },
   invite: {
-    subject: 'Taskalignly’ta bir çalışma alanına katılma daveti',
+    subject: 'Codershive Work’ta bir çalışma alanına katılma daveti',
     subjectBranded: 'Bir çalışma alanına katılma daveti',
     someone: 'Biri',
     theirs: 'kendi çalışma alanı',
-    invited: (sender: string, ws: string) => `${sender} sizi Taskalignly’ta şu çalışma alanına davet etti: “${ws}”.`,
+    invited: (sender: string, ws: string) => `${sender} sizi Codershive Work’ta şu çalışma alanına davet etti: “${ws}”.`,
     invitedBranded: (sender: string, ws: string) => `${sender} sizi şu çalışma alanına davet etti: “${ws}”.`,
     project: (names: string[]) =>
       names.length === 1
@@ -271,7 +271,7 @@ export const SENT_TR: Sent = {
         : `Şu projelere erişiminiz olacak: ${names.map((n) => `“${n}”`).join(', ')}.`,
     expires: (n: number) => `Davetin süresi ${n} gün içinde dolar.`,
     join: 'Daveti kabul et',
-    sentWith: 'Taskalignly ile gönderildi.',
+    sentWith: 'Codershive Work ile gönderildi.',
   },
   feedback: {
     subject: 'İsteğinizi onaylayın',

@@ -163,16 +163,16 @@ export const edition: Edition = {
   site({ app }) {
     const page = (title: string, body: string) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${title} — Taskalignly</title>
+<title>${title} — Codershive Work</title>
 <style>body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:680px;margin:3rem auto;padding:0 1.5rem;color:#1a1a1a}h1{font-size:1.6rem}a{color:#2563eb}</style>
 </head><body><h1>${title}</h1>${body}</body></html>`
     app.get('/terms', (c) =>
       c.html(
         page(
           'Terms of Service',
-          `<p>Placeholder Terms of Service for Taskalignly. This text has not been reviewed by a lawyer and must
+          `<p>Placeholder Terms of Service for Codershive Work. This text has not been reviewed by a lawyer and must
            be replaced with real terms before this instance is used by real customers.</p>
-           <p>Questions about these terms: <a href="mailto:support@taskalignly.com">support@taskalignly.com</a>.</p>`,
+           <p>Questions about these terms: <a href="mailto:support@codershive.in">support@codershive.in</a>.</p>`,
         ),
       ),
     )
@@ -180,9 +180,9 @@ export const edition: Edition = {
       c.html(
         page(
           'Privacy Policy',
-          `<p>Placeholder Privacy Policy for Taskalignly. This text has not been reviewed by a lawyer and must
+          `<p>Placeholder Privacy Policy for Codershive Work. This text has not been reviewed by a lawyer and must
            be replaced with real policy before this instance is used by real customers.</p>
-           <p>Questions about this policy, or to exercise a data-privacy right: <a href="mailto:support@taskalignly.com">support@taskalignly.com</a>.</p>`,
+           <p>Questions about this policy, or to exercise a data-privacy right: <a href="mailto:support@codershive.in">support@codershive.in</a>.</p>`,
         ),
       ),
     )

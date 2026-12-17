@@ -40,7 +40,7 @@ export const AUDIT: Words<typeof en.AUDIT> = {
   workspaceRestored: 'Ruang kerja dipulihkan',
   exported: (who: string) => `${who} mengekspor ruang kerja`,
   exportDownloaded: (who: string) => `${who} mengunduh ekspor ruang kerja`,
-  imported: (who: string, from: string) => (from ? `${who} mengimpor ekspor Taskalignly dari ${from}` : `${who} mengimpor ekspor Taskalignly`),
+  imported: (who: string, from: string) => (from ? `${who} mengimpor ekspor Codershive Work dari ${from}` : `${who} mengimpor ekspor Codershive Work`),
   connected: (who: string, what: string) => `${who} menghubungkan ${what}`,
   disconnected: (who: string, what: string) => `${who} memutuskan ${what}`,
   linkedAs: (who: string, client: string, agent: string) => `${who} menghubungkan ${client} sebagai ${agent}`,

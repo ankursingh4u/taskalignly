@@ -18,9 +18,9 @@ export const MAIL_SETTINGS = say('mailSettings', 'MAIL_SETTINGS', {
   keyPlaceholder: 're_…',
   saved: 'Saved',
   sender: 'Send from',
-  senderPlaceholder: 'Taskalignly <taskalignly@example.com>',
+  senderPlaceholder: 'Codershive Work <taskalignly@example.com>',
   fromEnv: 'Set by the server’s environment',
-  fromEnvHint: 'To change it, edit SMTP_URL or RESEND_API_KEY in .env and restart Taskalignly.',
+  fromEnvHint: 'To change it, edit SMTP_URL or RESEND_API_KEY in .env and restart Codershive Work.',
   via: (how: string, sender: string) => `${how}, from ${sender}`,
   couldntSave: 'Couldn’t save. Check the fields and try again.',
 })

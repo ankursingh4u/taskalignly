@@ -42,7 +42,7 @@ export function AuthShell({ title, children, mark }: { title: string; children: 
           drawing and not the favicon's, which is 64 pixels and soft at
           twice the size on a retina screen. */}
       {mark === undefined ? (
-        <a href="/welcome" aria-label="Taskalignly" className="block">
+        <a href="/welcome" aria-label="Codershive Work" className="block">
           <img src="/landing/mark.svg" alt="" draggable={false} width={56} height={56} className="block" />
         </a>
       ) : (

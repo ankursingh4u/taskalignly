@@ -55,7 +55,7 @@ export const AUDIT: Words<typeof en.AUDIT> = {
   workspaceRestored: 'Робочий простір відновлено',
   exported: (who: string) => `${who} експортував(-ла) робочий простір`,
   exportDownloaded: (who: string) => `${who} завантажив(-ла) експорт робочого простору`,
-  imported: (who: string, from: string) => (from ? `${who} імпортував(-ла) експорт Taskalignly з ${from}` : `${who} імпортував(-ла) експорт Taskalignly`),
+  imported: (who: string, from: string) => (from ? `${who} імпортував(-ла) експорт Codershive Work з ${from}` : `${who} імпортував(-ла) експорт Codershive Work`),
   connected: (who: string, what: string) => `${who} підключив(-ла) ${agent(what)}`,
   disconnected: (who: string, what: string) => `${who} відключив(-ла) ${agent(what)}`,
   linkedAs: (who: string, client: string, under: string) => `${who} підключив(-ла) ${agent(client)} від імені ${ofAgent(under)}`,

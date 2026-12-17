@@ -11,7 +11,7 @@ let place = ''
 let detail: string | null = null
 /* What a window with no place to name is called: the product, or a
    branded workspace while it is open. */
-let own = 'Taskalignly'
+let own = 'Codershive Work'
 
 function write() {
   document.title = detail ?? (place || own)
@@ -24,7 +24,7 @@ export function setPlace(p: string): void {
 
 /** The name in place of a place: a branded workspace's, or null for Taskalignly's — `data/brand.ts`. */
 export function setOwnName(name: string | null): void {
-  own = name || 'Taskalignly'
+  own = name || 'Codershive Work'
   write()
 }
 

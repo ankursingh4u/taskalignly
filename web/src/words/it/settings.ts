@@ -10,7 +10,7 @@ export const SETTINGS: Words<typeof en.SETTINGS> = {
   profile: 'Profilo',
   profileAbout: 'La tua foto, il nome, il ruolo, l’email e la password.',
   preferences: 'Preferenze',
-  preferencesAbout: 'La tua lingua e l’aspetto di Taskalignly su questo dispositivo.',
+  preferencesAbout: 'La tua lingua e l’aspetto di Codershive Work su questo dispositivo.',
   appearance: 'Aspetto',
   theme: 'Tema',
   themeHint: 'Salvato su questo dispositivo.',

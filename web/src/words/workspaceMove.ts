@@ -6,7 +6,7 @@ const andList = (parts: string[]) => (parts.length < 2 ? parts.join('') : `${par
 /** Exporting the whole workspace, Settings › Export — `ui/WorkspaceExport.tsx`. */
 export const WORKSPACE_EXPORT = say('workspaceMove', 'WORKSPACE_EXPORT', {
   line: 'Export workspace',
-  hint: 'Download everything as one .zip file. Taskalignly can import it here or on your own server.',
+  hint: 'Download everything as one .zip file. Codershive Work can import it here or on your own server.',
   exportEllipsis: 'Export…',
   title: 'Export workspace',
   what: (projects: number, people: number) =>
@@ -25,10 +25,10 @@ export const WORKSPACE_EXPORT = say('workspaceMove', 'WORKSPACE_EXPORT', {
   couldNotDownload: 'Couldn’t download the file. Try again.',
 })
 
-/** Importing another Taskalignly's export, Settings › Import › Taskalignly — `ui/import/Taskalignly.tsx`. */
+/** Importing another Codershive Work's export, Settings › Import › Codershive Work — `ui/import/Taskalignly.tsx`. */
 export const IMPORT_TASKALIGNLY = say('workspaceMove', 'IMPORT_TASKALIGNLY', {
-  title: 'Taskalignly export',
-  where: 'Choose the .zip file Taskalignly made when the workspace was exported. Nothing is imported until you press Import.',
+  title: 'Codershive Work export',
+  where: 'Choose the .zip file Codershive Work made when the workspace was exported. Nothing is imported until you press Import.',
   hint: 'Each project comes with its tasks, documents, files, events, announcements and chat, at the same addresses and numbers.',
   choose: 'Choose file',
   uploading: 'Uploading…',

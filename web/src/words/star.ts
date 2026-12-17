@@ -6,7 +6,7 @@ import { say } from '../data/words.js'
  * (`ui/Instance.tsx`).
  */
 export const STAR = say('star', 'STAR', {
-  said: 'Taskalignly is open source. A star on GitHub helps others find it.',
+  said: 'Codershive Work is open source. A star on GitHub helps others find it.',
   star: 'Star on GitHub',
   close: 'Close',
 })

@@ -15,11 +15,11 @@ export const HOST_SIGN_IN: Words<typeof en.HOST_SIGN_IN> = {
   wrongCode: 'Այդ կոդը չաշխատեց։ Ստուգեք այն կամ խնդրեք նորը։',
   tooMany: 'Չափազանց շատ փորձեր։ Նորից փորձեք մի քանի րոպեից։',
   couldNotSend: 'Չհաջողվեց ուղարկել կոդը։ Նորից փորձեք։',
-  taskalignlyAccount: 'Օգտագործել Ձեր Taskalignly հաշիվը',
+  taskalignlyAccount: 'Օգտագործել Ձեր Codershive Work հաշիվը',
   notIn: (name: string) => `Այս հաշիվը «${name}» աշխատանքային տարածքում չէ։`,
   providerFailed: 'Այդ եղանակով մուտքն այստեղ չաշխատեց։ Օգտագործեք Ձեր էլ. փոստին եկած կոդը։',
   expired: 'Ձեր սեսիան ավարտվել է։ Նորից մուտք գործեք։',
   security: 'Մուտք և անվտանգություն',
-  securityHint: 'Ձեր գաղտնաբառը, երկքայլ վավերացումը, սարքերը և միացված հավելվածները փոխվում են Taskalignly-ում։',
+  securityHint: 'Ձեր գաղտնաբառը, երկքայլ վավերացումը, սարքերը և միացված հավելվածները փոխվում են Codershive Work-ում։',
   openTaskalignly: 'Բացել',
 }

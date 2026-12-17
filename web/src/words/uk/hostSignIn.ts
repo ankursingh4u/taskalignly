@@ -15,11 +15,11 @@ export const HOST_SIGN_IN: Words<typeof en.HOST_SIGN_IN> = {
   wrongCode: 'Цей код не підійшов. Перевірте його або попросіть новий.',
   tooMany: 'Забагато спроб. Спробуйте ще раз за кілька хвилин.',
   couldNotSend: 'Не вдалося надіслати код. Спробуйте ще раз.',
-  taskalignlyAccount: 'Увійти з акаунтом Taskalignly',
+  taskalignlyAccount: 'Увійти з акаунтом Codershive Work',
   notIn: (name: string) => `Цього акаунта немає в «${name}».`,
   providerFailed: 'Тут не вдалося увійти цим способом. Скористайтеся кодом з електронної пошти.',
   expired: 'Сеанс завершився. Увійдіть знову.',
   security: 'Вхід і безпека',
-  securityHint: 'Пароль, двофакторна автентифікація, пристрої та підключені застосунки змінюються в Taskalignly.',
+  securityHint: 'Пароль, двофакторна автентифікація, пристрої та підключені застосунки змінюються в Codershive Work.',
   openTaskalignly: 'Відкрити',
 }

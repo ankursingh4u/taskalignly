@@ -36,7 +36,7 @@ export const INSTANCE: Words<typeof en.INSTANCE> = {
   notThem: 'Eşleşmedi. Tekrar deneyin.',
   version: 'Sürüm',
   running: (v: string) => `Sürüm ${v}`,
-  checkOn: 'Taskalignly yeni sürümleri günde bir kez denetler.',
+  checkOn: 'Codershive Work yeni sürümleri günde bir kez denetler.',
   checkOff: 'Yeni sürüm denetimi kapalı.',
   unreleased: 'Bir geliştirme derlemesi. Yeni sürümleri denetlemez.',
   isOut: (v: string) => `Yeni sürüm çıktı: ${v}`,
@@ -75,7 +75,7 @@ export const INSTANCE: Words<typeof en.INSTANCE> = {
   storageRemove: 'Test dosyası silinemedi. Depolamanın silmeye izin verdiğini kontrol edin.',
   socket: 'Canlı güncellemeler',
   socketOk: 'Bağlı.',
-  socketDown: 'Bağlanılamadı. Taskalignly’ın önünde bir proxy varsa WebSocket bağlantılarını geçirmesine izin verin.',
+  socketDown: 'Bağlanılamadı. Codershive Work’ın önünde bir proxy varsa WebSocket bağlantılarını geçirmesine izin verin.',
   address: 'Sunucu adresi',
   addressOk: 'APP_URL bu adresle eşleşiyor.',
   addressOther: (here: string) =>

@@ -3,14 +3,14 @@ import type { Words } from '../../data/words.js'
 import type { ReactNode } from 'react'
 
 export const CONNECT: Words<typeof en.CONNECT> = {
-  docTitle: 'Connecter un agent — Taskalignly',
+  docTitle: 'Connecter un agent — Codershive Work',
   badLink: 'Ce lien de connexion n’est pas valide. Recommencez depuis votre agent.',
   didntWork: 'Cela n’a pas fonctionné. Réessayez.',
   connectAnAgent: 'Connecter un agent',
-  signInFirst: 'Connectez-vous d’abord à Taskalignly, puis vous reviendrez ici pour l’autoriser.',
+  signInFirst: 'Connectez-vous d’abord à Codershive Work, puis vous reviendrez ici pour l’autoriser.',
   signIn: 'Se connecter',
   connectNamed: (agent: string) => `Connecter ${agent}`,
-  wants: (agent: ReactNode) => <>{agent} souhaite travailler dans Taskalignly en votre nom.</>,
+  wants: (agent: ReactNode) => <>{agent} souhaite travailler dans Codershive Work en votre nom.</>,
   goesTo: (host: ReactNode) => <>En autorisant, vous serez envoyé vers {host}. Si vous ne connaissez pas cette adresse, annulez.</>,
   workspace: 'Espace de travail',
   canChange: 'Il peut lire et modifier vos projets, tâches, documents et discussions, comme vous.',
@@ -20,7 +20,7 @@ export const CONNECT: Words<typeof en.CONNECT> = {
   you: (name: string) => `${name} (vous)`,
   wantsAs: (client: ReactNode, agent: ReactNode) => (
     <>
-      {client} souhaite travailler dans Taskalignly en tant que {agent}.
+      {client} souhaite travailler dans Codershive Work en tant que {agent}.
     </>
   ),
   agentCanChange: (agent: string) => `Il travaille seulement dans les projets de ${agent}, avec les droits de ${agent}.`,

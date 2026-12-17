@@ -6,9 +6,9 @@ export const PUBLIC_DOC: Words<typeof en.PUBLIC_DOC> = {
   system: 'Sistem',
   light: 'Açık',
   dark: 'Koyu',
-  notSharedTitle: 'Paylaşılmıyor — Taskalignly',
+  notSharedTitle: 'Paylaşılmıyor — Codershive Work',
   notShared: 'Bu belge paylaşılmıyor.',
   notSharedBody: 'Bağlantı kapatılmış veya belge silinmiş olabilir.',
   updated: (date: string) => `Güncelleme: ${date}`,
-  madeWith: 'Taskalignly ile yapıldı',
+  madeWith: 'Codershive Work ile yapıldı',
 }
