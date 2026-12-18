@@ -247,10 +247,10 @@ export async function projectWithItsPlaces(
 ): Promise<{ slug: string | undefined; key: string | undefined; lists: Map<string, string> }> {
   const { id } = p
   await tx`
-    insert into project (id, workspace_id, name, description, tools, calendar, mark_icon, mark_tint)
+    insert into project (id, workspace_id, name, description, tools, calendar, mark_icon, mark_tint, several_assignees)
     values (${id}, ${ctx.workspaceId}, ${p.name},
             ${p.description}, ${p.tools as string[]}::tool_kind[], ${p.calendar ?? true},
-            ${p.markIcon}, ${p.markTint})`
+            ${p.markIcon}, ${p.markTint}, true)`
   // Whoever made it is on it. A project its creator cannot see is not a safer
   // default, it is a broken one.
   await tx`
@@ -367,9 +367,9 @@ projects.post('/projects/sample', async (c) => {
       const language = asLanguage(await languageOf(tx, ctx.actorId))
       const sample = STARTING[language]?.sample ?? SAMPLE
       await tx`
-        insert into project (id, workspace_id, name, description, tools, sample)
+        insert into project (id, workspace_id, name, description, tools, sample, several_assignees)
         values (${id}, ${ctx.workspaceId}, ${sample.name}, ${sample.description},
-                ${['posts', 'tasks', 'files', 'messages']}::tool_kind[], true)`
+                ${['posts', 'tasks', 'files', 'messages']}::tool_kind[], true, true)`
       await tx`
         insert into project_member (id, workspace_id, project_id, actor_id, added_by, rights)
         values (${uuidv7()}, ${ctx.workspaceId}, ${id}, ${ctx.actorId}, ${ctx.actorId}, ${rightsOfItsMaker(ctx.role)})`
