@@ -67,8 +67,8 @@ function ownServerPage(): Plugin {
 }
 
 /*
- * Mermaid, SheetJS and mammoth, and everything only they use, under
- * `assets/later/`, and
+ * Mermaid, SheetJS, mammoth and pdf.js (with its own worker), and
+ * everything only they use, under `assets/later/`, and
  * KaTeX too, with its stylesheet and its fonts.
  *
  * The service worker keeps every file the bundles name, by following the
@@ -85,7 +85,7 @@ function ownServerPage(): Plugin {
  * is kept as it always was. A workbook or a Word file opened offline is
  * not previewed, which the window says; it is still there to save.
  */
-const LATER = /\/src\/data\/(diagram|sheet|word|formula)\.ts$/
+const LATER = /\/src\/data\/(diagram|sheet|word|formula|pdf)\.ts$/
 let later = new Set<string>()
 function laterChunks(): Plugin {
   return {
@@ -209,10 +209,13 @@ export default defineConfig({
             ? 'assets/later/[name]-[hash].js'
             : 'assets/[name]-[hash].js'
         },
-        /* KaTeX's stylesheet — the formula chunk's own — and the fonts it
-           names, beside the chunk: fetched with the first formula. */
+        /* KaTeX's stylesheet — the formula chunk's own, and the fonts it
+           names — and pdf.js's own worker, each beside its chunk: fetched
+           with the first formula, or the first PDF, and not before. A
+           `?url` import never reaches the module graph `laterChunks` walks,
+           so the worker is named here by hand instead. */
         assetFileNames: (asset) =>
-          asset.names.some((n) => /^formula.*\.css$|^KaTeX_/.test(n))
+          asset.names.some((n) => /^formula.*\.css$|^KaTeX_|^pdf\.worker/.test(n))
             ? 'assets/later/[name]-[hash][extname]'
             : 'assets/[name]-[hash][extname]',
       },

@@ -12,5 +12,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: '빈 시트예요.',
   sheets: '시트',
   picturesLeftOut: '일부 사진은 여기에 표시되지 않아요. 보려면 파일을 다운로드하세요.',
+  pagesLeftOut: (shown: number) => `처음 ${count(shown)}페이지만 표시돼요. 나머지는 다운로드해서 확인하세요.`,
   emptyFile: '빈 파일이에요.',
 }

@@ -14,5 +14,7 @@ export const PREVIEW = say('preview', 'PREVIEW', {
   sheets: 'Sheets',
   /* A picture inside a Word file that the preview does not draw. */
   picturesLeftOut: 'Some pictures aren’t shown here. Download the file to see them.',
+  /* A PDF past its first pages. */
+  pagesLeftOut: (shown: number) => `Showing the first ${n(shown)} pages. Download the file to see the rest.`,
   emptyFile: 'This file is empty.',
 })

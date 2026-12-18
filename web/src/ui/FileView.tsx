@@ -5,6 +5,7 @@ import { Doc } from './Doc.jsx'
 import { fileLinks } from '../data/files.js'
 import {
   letterOf,
+  type PdfPage,
   readView,
   type Seen,
   type Table,
@@ -18,6 +19,13 @@ import {
 import { BAR } from '../data/words.js'
 import { DOC as W } from '../words/doc.js'
 import { PREVIEW as P } from '../words/preview.js'
+
+/* Whatever a PDF drew is the browser's own bytes (`URL.createObjectURL`),
+   held until this says otherwise — never left for the browser to notice
+   nobody looks at it any more. */
+function forgetIfPdf(seen: Seen | null): void {
+  if (seen?.kind === 'pdf') void import('../data/pdf.js').then(({ forgetPdfPages }) => forgetPdfPages(seen.pages))
+}
 
 /**
  * A file opened over the page — a PDF, a CSV, a Markdown file, a workbook,
@@ -36,10 +44,13 @@ type Open = { name: string; kind: Viewable; url: string | null; seen: Seen | nul
     file that does not open here, which the caller then saves or links. */
 export function useFileView(): { open: (f: Opening) => boolean; view: React.ReactNode } {
   const [state, setState] = useState<Open | null>(null)
+  const stateRef = useRef<Open | null>(null)
+  stateRef.current = state
   const turn = useRef(0)
   const open = useCallback((f: Opening) => {
     const kind = viewable(f.name, f.type)
     if (!kind) return false
+    forgetIfPdf(stateRef.current?.seen ?? null)
     const n = ++turn.current
     const late = setTimeout(() => {
       if (turn.current === n) setState((s) => s ?? { name: f.name, kind, url: null, seen: null })
@@ -53,11 +64,13 @@ export function useFileView(): { open: (f: Opening) => boolean; view: React.Reac
           : await readView(kind, links.url, f.name)
       clearTimeout(late)
       if (turn.current === n) setState({ name: f.name, kind, url: links?.url ?? null, seen })
+      else forgetIfPdf(seen)
     })()
     return true
   }, [])
   const close = useCallback(() => {
     turn.current++
+    forgetIfPdf(stateRef.current?.seen ?? null)
     setState(null)
   }, [])
   return { open, view: state ? <FileView {...state} onClose={close} /> : null }
@@ -117,7 +130,7 @@ function FileView({ name, kind, url, seen, onClose }: Open & { onClose: () => vo
         className="mx-auto mb-4 flex min-h-px w-[min(1000px,calc(100vw-32px))] flex-1 flex-col overflow-hidden rounded-[12px]"
         style={{ background: kind === 'pdf' ? '#fff' : 'var(--surface)' }}
       >
-        {seen?.kind === 'pdf' && url && <iframe title={name} src={url} className="size-full flex-1" />}
+        {seen?.kind === 'pdf' && <PdfPages pages={seen.pages} leftOut={seen.leftOut} save={save} />}
         {seen?.kind === 'table' && <Tables sheets={seen.sheets} letters={seen.letters} />}
         {seen?.kind === 'markdown' && (
           <div data-preview-markdown className="min-h-px flex-1 overflow-y-auto">
@@ -151,6 +164,44 @@ function FileView({ name, kind, url, seen, onClose }: Open & { onClose: () => vo
       </div>
     </div>,
     document.body,
+  )
+}
+
+/* --------------------------------------------------------------------- pdf */
+
+/**
+ * A PDF's pages, each already drawn into a picture (`data/pdf.ts`) — a
+ * column of them, scrolled, the way a page of paper is read whether it is
+ * one sheet or several.
+ */
+function PdfPages({ pages, leftOut, save }: { pages: PdfPage[]; leftOut: number; save: string | undefined }) {
+  return (
+    <div data-preview-pdf className="min-h-px flex-1 overflow-y-auto">
+      <div className="mx-auto flex max-w-full flex-col items-center gap-4 px-4 py-4">
+        {pages.map((p, i) => (
+          <img
+            key={i}
+            src={p.url}
+            alt=""
+            style={{ width: '100%', maxWidth: p.width, height: 'auto' }}
+            className="shadow-[0_1px_4px_rgb(0_0_0/0.15)]"
+          />
+        ))}
+        {leftOut > 0 && (
+          <p className="max-w-[420px] px-4 py-2 text-center text-sm text-ink-2">
+            {P.pagesLeftOut(pages.length)}
+            {save && (
+              <>
+                {' '}
+                <a href={save} download className="text-accent">
+                  {W.download}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+      </div>
+    </div>
   )
 }
 

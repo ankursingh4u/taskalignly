@@ -12,5 +12,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: 'Sheet ini kosong.',
   sheets: 'Sheet',
   picturesLeftOut: 'Beberapa gambar tidak ditampilkan di sini. Unduh file untuk melihatnya.',
+  pagesLeftOut: (shown: number) => `Menampilkan ${count(shown)} halaman pertama. Unduh file untuk melihat sisanya.`,
   emptyFile: 'File ini kosong.',
 }

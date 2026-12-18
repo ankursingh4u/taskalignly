@@ -14,5 +14,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: 'Cette feuille est vide.',
   sheets: 'Feuilles',
   picturesLeftOut: 'Certaines images ne s’affichent pas ici. Téléchargez le fichier pour les voir.',
+  pagesLeftOut: (shown: number) => `Affichage des ${n(shown)} premières pages. Téléchargez le fichier pour voir le reste.`,
   emptyFile: 'Ce fichier est vide.',
 }

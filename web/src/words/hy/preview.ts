@@ -12,5 +12,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: 'Այս թերթը դատարկ է։',
   sheets: 'Թերթեր',
   picturesLeftOut: 'Որոշ պատկերներ այստեղ չեն ցուցադրվում։ Ներբեռնեք ֆայլը՝ դրանք տեսնելու համար։',
+  pagesLeftOut: (shown: number) => `Ցուցադրվում են միայն առաջին ${count(shown)} էջերը։ Ներբեռնեք ֆայլը՝ մնացածը տեսնելու համար։`,
   emptyFile: 'Այս ֆայլը դատարկ է։',
 }

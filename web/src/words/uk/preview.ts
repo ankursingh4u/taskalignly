@@ -16,5 +16,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: 'Цей аркуш порожній.',
   sheets: 'Аркуші',
   picturesLeftOut: 'Деякі зображення тут не показано. Скачайте файл, щоб їх побачити.',
+  pagesLeftOut: (shown: number) => `Показано перші ${count(shown)} сторінок. Завантажте файл, щоб побачити решту.`,
   emptyFile: 'Цей файл порожній.',
 }

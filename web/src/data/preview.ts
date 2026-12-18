@@ -3,17 +3,20 @@ import { parseCsv } from '@tracker/shared-schema'
 /**
  * What a file opened over the page shows, and how it is read.
  *
- * A PDF is the browser's own viewer. A CSV and a Markdown file are read
- * here, with our own code: CSV with the parser the import already uses,
- * Markdown with the one an agent's bodies go through, drawn by `Doc` as
- * every body is — never as HTML. A workbook and a Word file need a parser
- * nobody writes for a preview, so each is a chunk of its own
- * (`sheet.ts`, `word.ts`), fetched the first time one is opened and never
- * for anything else: not with the app, not for a picture.
+ * A PDF, a CSV and a Markdown file are read here, with our own code: a PDF
+ * drawn page by page with pdf.js (`pdf.ts`) rather than handed to the
+ * browser's own viewer, whose dark mode painted some pages solid black; CSV
+ * with the parser the import already uses; Markdown with the one an
+ * agent's bodies go through, drawn by `Doc` as every body is — never as
+ * HTML. A workbook and a Word file need a parser nobody writes for a
+ * preview, so each is a chunk of its own (`pdf.ts`, `sheet.ts`, `word.ts`),
+ * fetched the first time one is opened and never for anything else: not
+ * with the app, not for a picture.
  *
  * Every read is bounded twice — the size the row says, before anything is
  * fetched, and the bytes as they arrive, since a size is only what was
- * said — and a table is cut to its first rows and columns, said as cut.
+ * said — and a table, or a PDF's pages, are cut to the first of them, said
+ * as cut.
  */
 
 export type Viewable = 'pdf' | 'csv' | 'markdown' | 'sheet' | 'word' | 'text'
@@ -42,9 +45,10 @@ export function viewable(name: string, type?: string | null): Viewable | null {
 
 const MB = 1024 * 1024
 /** The most of each kind read for a preview; past it, a way to save it. A
-    PDF is the browser's to read, at any size. */
+    PDF is drawn here now (`pdf.ts`), so its bytes are read like any other
+    kind's and not left to the browser's own appetite. */
 export const VIEW_BYTES: Record<Viewable, number> = {
-  pdf: Number.POSITIVE_INFINITY,
+  pdf: 50 * MB,
   csv: 5 * MB,
   markdown: 1 * MB,
   sheet: 5 * MB,
@@ -56,6 +60,8 @@ export const VIEW_ROWS = 500
 export const VIEW_COLUMNS = 50
 /** A workbook's first sheets, as tabs. */
 export const VIEW_SHEETS = 20
+/** A PDF's first pages, drawn; the rest is said, not drawn. */
+export const VIEW_PDF_PAGES = 100
 
 /** One table: its first rows, cut to the first columns, and its whole size
     when it is known. */
@@ -64,8 +70,11 @@ export type Table = { name: string; rows: string[][]; totalRows: number | null; 
 /** What a Word file is drawn as: elements from a short list, never markup. */
 export type WordNode = string | { tag: string; attrs?: Record<string, string>; kids: WordNode[] }
 
+/** One page of a PDF, already drawn: a picture, at the size it draws. */
+export type PdfPage = { width: number; height: number; url: string }
+
 export type Seen =
-  | { kind: 'pdf' }
+  | { kind: 'pdf'; pages: PdfPage[]; leftOut: number }
   | { kind: 'table'; sheets: Table[]; letters: boolean }
   | { kind: 'markdown'; doc: unknown }
   | { kind: 'word'; nodes: WordNode[]; leftOut: number }
@@ -117,11 +126,15 @@ export function csvTable(text: string, name: string): Table {
 /** A file read for its preview. Anything that goes wrong is `failed`, said
     in the window with a way to save the file — never thrown at the page. */
 export async function readView(kind: Viewable, url: string, name: string): Promise<Seen> {
-  if (kind === 'pdf') return { kind: 'pdf' }
   try {
     const bytes = await bytesOf(url, VIEW_BYTES[kind])
     if (!bytes) return { kind: 'tooBig' }
     if (bytes.byteLength === 0) return { kind: 'empty' }
+    if (kind === 'pdf') {
+      const { readPdfPages } = await import('./pdf.js')
+      const { pages, leftOut } = await readPdfPages(bytes)
+      return pages.length ? { kind: 'pdf', pages, leftOut } : { kind: 'empty' }
+    }
     if (kind === 'csv') {
       const table = csvTable(new TextDecoder().decode(bytes), name)
       return table.rows.length ? { kind: 'table', sheets: [table], letters: false } : { kind: 'empty' }

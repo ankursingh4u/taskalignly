@@ -12,5 +12,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: '此工作表为空。',
   sheets: '工作表',
   picturesLeftOut: '部分图片未在此显示。下载文件即可查看。',
+  pagesLeftOut: (shown: number) => `仅显示前 ${count(shown)} 页。下载文件以查看其余内容。`,
   emptyFile: '此文件为空。',
 }

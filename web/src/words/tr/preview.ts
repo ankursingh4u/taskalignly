@@ -12,5 +12,6 @@ export const PREVIEW: Words<typeof en.PREVIEW> = {
   emptySheet: 'Bu sayfa boş.',
   sheets: 'Sayfalar',
   picturesLeftOut: 'Bazı görseller burada gösterilmiyor. Görmek için dosyayı indirin.',
+  pagesLeftOut: (shown: number) => `İlk ${count(shown)} sayfa gösteriliyor. Kalanını görmek için dosyayı indirin.`,
   emptyFile: 'Bu dosya boş.',
 }
