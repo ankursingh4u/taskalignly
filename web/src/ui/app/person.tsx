@@ -476,6 +476,98 @@ const SAID = {
   may_connect_agents: 'agents',
 } as const
 
+/**
+ * The six toggles below, bundled under a name — a starting point, not a
+ * stored role: there is no `role` column for these, only what each one
+ * holds. Picking one sends every field at once and the owner can still
+ * flip any of them after, the same as if they had been set one at a time.
+ */
+const PRESETS: Record<
+  'member' | 'product_manager' | 'manager' | 'admin',
+  {
+    may_create_projects: boolean | null
+    may_create_channels: boolean
+    may_see_members: boolean | null
+    may_see_reports: boolean | null
+    may_invite_people: boolean | null
+    may_connect_agents: boolean
+  }
+> = {
+  /* Back to the workspace's own switches: no word about this one person. */
+  member: {
+    may_create_projects: null,
+    may_create_channels: true,
+    may_see_members: null,
+    may_see_reports: null,
+    may_invite_people: null,
+    may_connect_agents: false,
+  },
+  product_manager: {
+    may_create_projects: true,
+    may_create_channels: true,
+    may_see_members: false,
+    may_see_reports: true,
+    may_invite_people: false,
+    may_connect_agents: false,
+  },
+  manager: {
+    may_create_projects: true,
+    may_create_channels: true,
+    may_see_members: true,
+    may_see_reports: true,
+    may_invite_people: false,
+    may_connect_agents: false,
+  },
+  /* Everything short of the owner's own: billing, transferring and
+     deleting the workspace stay the owner's alone. */
+  admin: {
+    may_create_projects: true,
+    may_create_channels: true,
+    may_see_members: true,
+    may_see_reports: true,
+    may_invite_people: true,
+    may_connect_agents: true,
+  },
+}
+
+function RolePresets({ actorId, onChanged }: { actorId: string; onChanged: () => Promise<void> }) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const apply = async (name: keyof typeof PRESETS) => {
+    if (busy) return
+    setBusy(name)
+    try {
+      await api(`/people/${actorId}`, { method: 'PATCH', body: JSON.stringify(PRESETS[name]) })
+    } catch {
+      // Left as it was; the panel below still shows the true state once reloaded.
+    } finally {
+      setBusy(null)
+      await onChanged()
+    }
+  }
+  const chip = (name: keyof typeof PRESETS, label: string) => (
+    <button
+      key={name}
+      type="button"
+      disabled={busy !== null}
+      onClick={() => void apply(name)}
+      className="h-8 shrink-0 rounded-full px-3 text-sm font-medium transition-colors disabled:opacity-40 bg-hover text-ink mouse:hover:bg-[var(--accent-soft)] mouse:hover:text-accent"
+    >
+      {busy === name ? `${label}…` : label}
+    </button>
+  )
+  return (
+    <div data-role-presets>
+      <GroupLabel>{W.rolePresets}</GroupLabel>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {chip('member', W.member)}
+        {chip('product_manager', W.presetProductManager)}
+        {chip('manager', W.presetManager)}
+        {chip('admin', W.presetAdmin)}
+      </div>
+    </div>
+  )
+}
+
 function MayStart({ who, onChanged }: { who: Person; onChanged: () => Promise<void> }) {
   const [said, setSaid] = useState<{
     projects?: boolean
@@ -503,25 +595,28 @@ function MayStart({ who, onChanged }: { who: Person; onChanged: () => Promise<vo
   }
   return (
     <div className="mt-5" data-may-start>
-      <GroupLabel>{W.canCreate}</GroupLabel>
-      <div className="mt-2">
-        <Panel>
-          <Allowed
-            testId="may-create-projects"
-            label={HEADS.projects}
-            hint={projects ? W.canProjects : W.cantProjects}
-            on={projects}
-            onChange={(on) => set('may_create_projects', on)}
-          />
-          <Hairline inset={16} />
-          <Allowed
-            testId="may-create-channels"
-            label={W.channels}
-            hint={channels ? W.canChannels : W.cantChannels}
-            on={channels}
-            onChange={(on) => set('may_create_channels', on)}
-          />
-        </Panel>
+      <RolePresets actorId={who.actor_id} onChanged={onChanged} />
+      <div className="mt-5">
+        <GroupLabel>{W.canCreate}</GroupLabel>
+        <div className="mt-2">
+          <Panel>
+            <Allowed
+              testId="may-create-projects"
+              label={HEADS.projects}
+              hint={projects ? W.canProjects : W.cantProjects}
+              on={projects}
+              onChange={(on) => set('may_create_projects', on)}
+            />
+            <Hairline inset={16} />
+            <Allowed
+              testId="may-create-channels"
+              label={W.channels}
+              hint={channels ? W.canChannels : W.cantChannels}
+              on={channels}
+              onChange={(on) => set('may_create_channels', on)}
+            />
+          </Panel>
+        </div>
       </div>
       {/* Whom they see and whom they bring in — the workspace's switches for
           everybody, said here about this one person. Members off is the

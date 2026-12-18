@@ -88,6 +88,13 @@ export const APP = say('app', 'APP', {
   ordinaryOnly: 'They’ll be able to create tasks and channels. Only someone who manages this project can give more.',
   adding: 'Adding…',
   addTo: (project: string | undefined) => `Add to ${project ?? 'project'}`,
+  /* Quick presets over the six toggles below — a starting point, not a
+     stored role: pressing one sends the same fields `MayStart` always
+     sent, and the owner can still change any of them after. */
+  rolePresets: 'Apply a role',
+  presetAdmin: 'Admin',
+  presetManager: 'Manager',
+  presetProductManager: 'Product manager',
   canCreate: 'Can create',
   channels: 'Channels',
   canProjects: 'Can create projects.',
